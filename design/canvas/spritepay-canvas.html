@@ -186,6 +186,12 @@ table.il img{width:56px;height:56px;object-fit:contain}
 .wc-foot{margin-top:12px;padding-top:11px;display:flex;align-items:center;gap:7px;font:600 12px var(--f-app)}
 .wc.a .wc-foot{border-top:1px solid rgba(255,255,255,.16);color:var(--lime)}
 .wc.b .wc-foot{border-top:1.5px dashed #E3B24F;color:#8A5A00}
+
+.wchip{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:20px;background:var(--deep);color:#fff}
+.wchip .ico{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.wchip .tx{flex:1;min-width:0}.wchip .k2{font:700 10.5px var(--f-app);letter-spacing:.08em;text-transform:uppercase;color:var(--mist)}
+.wchip .ad{font:500 14.5px var(--f-mono);letter-spacing:-.02em;margin-top:2px}.wchip .cp{color:var(--mist)}
+.wchip.u{background:#FFF6DE;color:var(--ink);border:1.5px dashed #E3B24F;padding:8.5px 12.5px 8.5px 8.5px}.wchip.u .ico{background:var(--marigold)}.wchip.u .k2,.wchip.u .cp{color:#8A5A00}
 @media (prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}}
 </style>
 
@@ -218,7 +224,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
 </defs></svg>
 
 <header class="bar">
-  <div><b>SpritePay</b> <span>Design canvas v7 · light scheme · Hugeicons · drag to pan, scroll or pinch to zoom</span></div>
+  <div><b>SpritePay</b> <span>Design canvas v8 · light scheme · Hugeicons · drag to pan, scroll or pinch to zoom</span></div>
   <div class="zoom"><button id="zo" type="button">−</button><button id="zfit" type="button">Fit</button><button id="z1" type="button">100%</button><button id="zi" type="button">+</button></div>
 </header>
 
@@ -286,7 +292,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
     </div>
 
     <div class="cs" style="width:440px"><h3>List row · 72 min, 44 avatar, 14 gap</h3>
-      <div class="grp" style="margin:0 -8px"><div class="li"><div class="av bad">NL<span class="vb"><svg class="i xxs"><use href="#i-unlink"/></svg></span></div><div><div class="n">Northline Logistics</div><div class="s r">Wallet differs from last time</div></div><div class="a">1,860.00<small>Due Fri</small></div></div><div class="li"><div class="av amb">EF<span class="vb"><svg class="i xxs"><use href="#i-warn"/></svg></span></div><div><div class="n">Efua Design Lab</div><div class="s a2">First payment to this payee</div></div><div class="a">780.00<small>Due 4 Dec</small></div></div><div class="li"><div class="av ">AM<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Ama Mensah Studio</div><div class="s ">INV-1039 · signed wallet</div></div><div class="a">450.00<small>2m ago</small></div></div></div>
+      <div class="grp" style="margin:0 -8px"><div class="li"><div class="av bad">NL<span class="vb"><svg class="i xxs"><use href="#i-unlink"/></svg></span></div><div><div class="n">Northline Logistics</div><div class="s r">Wallet differs from last time</div></div><div class="a">1,860.00<small>Due Fri</small></div></div><div class="li"><div class="av amb">EF<span class="vb"><svg class="i xxs"><use href="#i-warn"/></svg></span></div><div><div class="n">Efua Design Lab</div><div class="s a2">First payment to this payee</div></div><div class="a">780.00<small>Due 4 Dec</small></div></div><div class="li"><div class="av ">AM<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Ama Mensah Studio</div><div class="s "><span class="mono" style="font-size:11.5px">0x7A3f…91c2</span> · signed</div></div><div class="a">450.00<small>2m ago</small></div></div></div>
       <div class="spec-n" style="margin-top:14px">avatar badge: tick = signed · warn = new · broken link = changed</div></div>
 
     <div class="cs" style="width:420px"><h3>Type · Bricolage Grotesque, Instrument Sans, Geist Mono</h3>
@@ -311,6 +317,8 @@ table.il img{width:56px;height:56px;object-fit:contain}
           <div class="wc a"><div class="wc-top"><span class="wc-lbl">On file</span><span class="wc-tag"><svg class="i xxs"><use href="#i-tick"/></svg>Signed</span></div><div class="wc-who">Northline · 12 Aug</div><div class="wc-addr"><div>0xeBee<mark>A</mark>C<mark>6</mark>5Af<mark>E</mark><mark>D</mark></div><div>5<mark>3</mark>e942<mark>B</mark><mark>E</mark><mark>1</mark>D<mark>c</mark>e<mark>E</mark><mark>D</mark></div><div>E5D0<mark>A</mark>2<mark>1</mark>167D0ea</div></div></div>
           <div class="wc b"><div class="wc-top"><span class="wc-lbl">Invoice</span><span class="wc-tag">Unsigned</span></div><div class="wc-who">Asked for on INV-1042</div><div class="wc-addr"><div>0xeBee<mark>9</mark>C<mark>2</mark>5Af<mark>B</mark><mark>8</mark></div><div>5<mark>8</mark>e942<mark>D</mark><mark>A</mark><mark>3</mark>D<mark>8</mark>e<mark>a</mark><mark>0</mark></div><div>E5D0<mark>d</mark>2<mark>F</mark>167D0ea</div></div></div>
           <div class="wc-ne">≠</div></div><div class="spec-n" style="margin-top:14px;line-height:1.6">signed = deep + lime · unsigned = dashed marigold<br>the ≠ token sits on the seam</div></div>
+
+    <div class="cs" style="width:420px"><h3>Wallet chip · compact, 56 tall</h3><div style="display:grid;gap:10px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Signed wallet</div><div class="ad">0x4C1d…a83E</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div><div class="wchip u"><span class="ico"><svg class="i xs"><use href="#i-unlink"/></svg></span><div class="tx"><div class="k2">Unsigned</div><div class="ad">0x9e07…5B11</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-agent"/></svg></span><div class="tx"><div class="k2">Agent wallet · ERC-8004 #0017</div><div class="ad">0x7A3f…91c2</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div><div class="spec-n" style="margin-top:14px;line-height:1.6">used wherever one wallet is shown:<br>Agent, Setup, Tracker, Paid, custody sheet</div></div>
 
     <div class="cs" style="width:420px"><h3>Tab bar · active = lime pill</h3>
       <div style="margin:0 -26px -26px;border-radius:0 0 28px 28px;overflow:hidden;position:relative;height:92px"><div class="tabbar" style="position:relative;height:92px;background:var(--paper)"><div class="tab on"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></div></div>
@@ -416,7 +424,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
         <div class="pad" style="margin-top:14px"><div class="t-title">Set up safe payouts</div><div class="t-body" style="font-size:15px;margin-top:8px">Three short steps. You can pause everything later.</div></div>
         <div class="pad" style="margin-top:28px"><div class="stp">
           <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Name your business</div><div class="st-s">Kofi & Co.</div></div></div>
-          <div class="st-i"><span class="sd now">2</span><div><div class="st-t">Give your agent an ID</div><div class="st-s">One transaction. Unlocks auto-pay for routine invoices.</div></div></div>
+          <div class="st-i"><span class="sd now">2</span><div><div class="st-t">Give your agent an ID</div><div class="st-s">One transaction. Unlocks auto-pay for routine invoices.</div><div style="margin-top:12px"><div class="wchip u"><span class="ico"><svg class="i xs"><use href="#i-wallet"/></svg></span><div class="tx"><div class="k2">Agent wallet</div><div class="ad">Created when you confirm</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div></div></div>
           <div class="st-i todo"><span class="sd todo">3</span><div><div class="st-t">Sign its spending limits</div></div></div>
         </div></div>
         <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Create agent ID</div><div class="home-ind"></div>
@@ -448,7 +456,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
           <div style="display:flex;gap:12px;align-items:center"><div class="av l">KA</div><div><div style="font:700 16px var(--f-app)">Kofi & Co.</div><div class="t-lbl" style="margin-top:2px;display:flex;align-items:center;gap:6px"><i style="width:7px;height:7px;border-radius:50%;background:#2DBE60;display:inline-block"></i>Agent active</div></div></div>
           <span class="ib"><svg class="i s"><use href="#i-bell"/></svg></span></div>
         <div class="pad" style="margin-top:16px"><div class="band" style="padding:22px">
-          <div class="band-k">tUSD8 balance</div><div class="band-v num" style="font-size:52px;letter-spacing:-.035em;margin-top:2px">12,480.00</div>
+          <div class="band-k" style="display:flex;justify-content:space-between;align-items:center">tUSD8 balance<span class="chip" style="height:26px;background:#1C5F52;color:#fff;font-family:var(--f-mono);font-weight:500;letter-spacing:-.02em"><svg class="i xxs"><use href="#i-wallet"/></svg>0x4C1d…a83E</span></div><div class="band-v num" style="font-size:52px;letter-spacing:-.035em;margin-top:2px">12,480.00</div>
           <div style="display:flex;justify-content:space-between;margin-top:18px">
             <div class="qa" style="color:#fff"><b style="background:var(--lime);box-shadow:none"><svg class="i s" style="color:var(--ink)"><use href="#i-plus"/></svg></b>Request</div>
             <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg class="i s" style="color:var(--lime)"><use href="#i-send"/></svg></b>Pay</div>
@@ -473,7 +481,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
         <div class="sh"><span>Needs you</span><em class="num">2 invoices</em></div>
         <div class="grp"><div class="li"><div class="av bad">NL<span class="vb"><svg class="i xxs"><use href="#i-unlink"/></svg></span></div><div><div class="n">Northline Logistics</div><div class="s r">Wallet differs from last time</div></div><div class="a">1,860.00<small>Due Fri</small></div></div><div class="li"><div class="av amb">EF<span class="vb"><svg class="i xxs"><use href="#i-warn"/></svg></span></div><div><div class="n">Efua Design Lab</div><div class="s a2">First payment to this payee</div></div><div class="a">780.00<small>Due 4 Dec</small></div></div></div>
         <div class="sh"><span>Paid by agent</span><em>Today</em></div>
-        <div class="grp"><div class="li"><div class="av ">AM<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Ama Mensah Studio</div><div class="s ">INV-1039 · signed wallet</div></div><div class="a">450.00<small>2m ago</small></div></div><div class="li"><div class="av ">KP<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Kwame Prints</div><div class="s ">INV-1040 · signed wallet</div></div><div class="a">320.00<small>1h ago</small></div></div></div>
+        <div class="grp"><div class="li"><div class="av ">AM<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Ama Mensah Studio</div><div class="s "><span class="mono" style="font-size:11.5px">0x7A3f…91c2</span> · signed</div></div><div class="a">450.00<small>2m ago</small></div></div><div class="li"><div class="av ">KP<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Kwame Prints</div><div class="s "><span class="mono" style="font-size:11.5px">0x1Be4…c07d</span> · signed</div></div><div class="a">320.00<small>1h ago</small></div></div></div>
         <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab on"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
         <div class="home-ind"></div>
       </div></div>
@@ -502,6 +510,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
         <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="t-title">Agent</div><span class="ib"><svg class="i s"><use href="#i-bell"/></svg></span></div>
         <div class="pad" style="margin-top:16px"><div class="band" style="display:flex;gap:16px;align-items:center;padding:18px 20px">
           <img src="art/agent.png" alt="" style="width:88px"><div><div style="font:800 20px var(--f-disp);letter-spacing:-.02em">Payables agent</div><div class="mono" style="color:var(--mist);margin-top:4px">ERC-8004 · #0017</div><span class="chip l" style="margin-top:10px">Active</span></div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Agent wallet · ERC-8004 #0017</div><div class="ad">0x7A3f…91c2</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
         <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
           <div class="card" style="padding:16px 18px"><div class="t-lbl">Paid this week</div><div class="num" style="font:800 34px/1 var(--f-disp);letter-spacing:-.03em;margin-top:8px">14</div></div>
           <div class="card" style="padding:16px 18px"><div class="t-lbl">Held for you</div><div class="num" style="font:800 34px/1 var(--f-disp);letter-spacing:-.03em;margin-top:8px;color:#B57900">2</div></div></div>
@@ -550,7 +559,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
           <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Checked by agent</div><div class="st-s">New payee, so a person decides</div></div></div>
           <div class="st-i"><span class="sd wait"><i></i></span><div><div class="st-t">Waiting for approval</div><div class="st-s">Usually under an hour</div></div></div>
           <div class="st-i todo"><span class="sd todo"></span><div><div class="st-t">Paid</div></div></div></div></div></div>
-        <div class="pad" style="margin-top:12px"><div class="grp" style="margin:0;padding:2px 18px"><div class="kv"><span>Invoice</span><b>INV-1043</b></div><div class="kv"><span>Your wallet</span><b class="mono" style="font-size:13px">0x2B8c…E47a</b></div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Will be paid to your signed wallet</div><div class="ad">0x2B8c…E47a</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
         <div class="pad t-body" style="margin-top:14px;text-align:center;font-size:13px">We'll notify you the moment it lands.</div><div class="home-ind"></div>
       </div></div>
 
@@ -560,6 +569,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
         <div style="height:320px;display:grid;place-items:center"><img class="art float" src="art/coin-stack.png" alt="" style="width:230px"></div>
         <div class="pad" style="text-align:center"><div class="t-lbl" style="color:var(--deep);font-size:15px;font-weight:600">You received</div><div class="num" style="font:800 56px/1.05 var(--f-disp);letter-spacing:-.035em;margin-top:6px">780.00</div><div class="t-body" style="margin-top:8px;color:var(--deep)">from Kofi & Co. in 6 seconds</div></div>
         <div class="pad" style="margin-top:18px;display:flex;justify-content:center"><span class="chip" style="background:rgba(10,42,36,.1);color:var(--ink)">A bank wire: $25–50 and 2–3 days</span></div>
+        <div style="position:absolute;bottom:104px;left:20px;right:20px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Paid to your signed wallet</div><div class="ad">0x2B8c…E47a</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
         <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-ink">View receipt</div>
         <div class="home-ind"></div>
       </div></div>
@@ -582,7 +592,8 @@ table.il img{width:56px;height:56px;object-fit:contain}
         <div class="sheet" style="padding:0 0 40px;overflow:hidden;top:auto">
           <div style="height:200px;background:var(--deep);display:grid;place-items:center;position:relative"><img class="art" src="art/linked-rings.png" alt="" style="width:200px"><div class="x" style="position:absolute;right:16px;top:16px"><svg width="18" height="18"><use href="#i-x"/></svg></div></div>
           <div style="padding:22px 20px 0"><div class="t-h2">Only the payee can change where they're paid</div><div class="t-body" style="margin-top:8px">Every wallet change needs the payee's own signature. Your agent can't do it, and neither can an email.</div></div>
-          <div class="pill p-lime" style="margin:28px 20px 0">Got it</div>
+          <div style="padding:18px 20px 0;display:grid;gap:8px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Signed by the payee · paid</div><div class="ad">0x4C1d…a83E</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div><div class="wchip u"><span class="ico"><svg class="i xs"><use href="#i-unlink"/></svg></span><div class="tx"><div class="k2">Pasted from an email · blocked</div><div class="ad">0x9e07…5B11</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
+          <div class="pill p-lime" style="margin:20px 20px 0">Got it</div>
         </div>
         <div class="home-ind"></div>
       </div></div>
