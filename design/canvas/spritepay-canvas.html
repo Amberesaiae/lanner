@@ -181,6 +181,11 @@ table.il img{width:56px;height:56px;object-fit:contain}
 .wc-ne{position:absolute;left:50%;top:44px;margin-left:-17px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 17px var(--f-disp);box-shadow:0 0 0 4px var(--canvas)}
 .fab{overflow:hidden;background:var(--deep);width:64px;height:64px;bottom:106px}
 .fab img{width:100%;height:100%;object-fit:cover;transform:scale(1.12) translateY(4%);transform-origin:50% 30%}
+
+.wc-addr.wide{font-size:13.5px;line-height:1.7;margin-top:10px}
+.wc-foot{margin-top:12px;padding-top:11px;display:flex;align-items:center;gap:7px;font:600 12px var(--f-app)}
+.wc.a .wc-foot{border-top:1px solid rgba(255,255,255,.16);color:var(--lime)}
+.wc.b .wc-foot{border-top:1.5px dashed #E3B24F;color:#8A5A00}
 @media (prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}}
 </style>
 
@@ -213,7 +218,7 @@ table.il img{width:56px;height:56px;object-fit:contain}
 </defs></svg>
 
 <header class="bar">
-  <div><b>SpritePay</b> <span>Design canvas v6 · light scheme · Hugeicons · drag to pan, scroll or pinch to zoom</span></div>
+  <div><b>SpritePay</b> <span>Design canvas v7 · light scheme · Hugeicons · drag to pan, scroll or pinch to zoom</span></div>
   <div class="zoom"><button id="zo" type="button">−</button><button id="zfit" type="button">Fit</button><button id="z1" type="button">100%</button><button id="zi" type="button">+</button></div>
 </header>
 
@@ -524,16 +529,15 @@ table.il img{width:56px;height:56px;object-fit:contain}
 <section class="row">
   <div class="rowhead"><h2>Payee & public</h2><p>The payee signs once, follows the payment, and gets a receipt anyone can open without logging in.</p></div>
   <div class="boards">
-    <div class="ab"><div class="cap"><b>14 Invite</b>payee lands from a link</div>
+    <div class="ab"><div class="cap"><b>14 Invite</b>sign the wallet that gets paid</div>
       <div class="ph" style="background:#E8FFD2"><div class="sb"><span>9:41</span><i></i></div>
-        <div style="text-align:center;margin-top:18px"><div class="av" style="margin:0 auto;width:64px;height:64px;font-size:20px;background:var(--deep);color:var(--lime)">KA</div><div style="font:600 15px var(--f-app);margin-top:10px;color:var(--fg2)">Kofi & Co. wants to pay you</div></div>
-        <div class="pad" style="text-align:center;margin-top:6px"><div class="num" style="font:800 64px/1.05 var(--f-disp);letter-spacing:-.035em">780.00</div><div style="font:600 14px var(--f-app);color:var(--fg2);margin-top:2px">tUSD8</div></div>
-        <div style="margin:92px 20px 0;background:var(--white);border-radius:28px;padding:6px 18px;box-shadow:0 20px 40px -28px rgba(10,42,36,.45);position:relative">
-          <img class="art" src="art/signature-pen.png" alt="" style="position:absolute;right:18px;top:-90px;width:76px">
-          <div class="kv"><span>Invoice</span><b>INV-1043 · Brand refresh</b></div>
-          <div class="kv"><span>Due</span><b>4 Dec 2026</b></div>
-          <div class="kv"><span>Pay to</span><b class="mono" style="font-size:14px">0x2B8c…E47a</b></div></div>
-        <div class="pad" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px"><svg class="i s" style="color:var(--deep);margin-top:1px"><use href="#i-shield"/></svg><div class="t-body" style="font-size:13px;color:var(--deep)">Signing makes this the only wallet your money can go to.</div></div>
+        <div style="text-align:center;margin-top:16px"><div class="av" style="margin:0 auto;width:60px;height:60px;font-size:19px;background:var(--deep);color:var(--lime)">KA</div><div style="font:500 15px var(--f-app);margin-top:10px;color:var(--fg2)">Kofi & Co. wants to pay you</div></div>
+        <div class="pad" style="text-align:center;margin-top:4px"><div class="num" style="font:800 60px/1.05 var(--f-disp);letter-spacing:-.035em">780.00</div><div style="font:600 14px var(--f-app);color:var(--fg2);margin-top:2px">tUSD8</div></div>
+        <div class="pad" style="margin-top:16px"><div class="grp" style="margin:0;padding:0 16px"><div class="li" style="min-height:62px;padding:9px 0;grid-template-columns:1fr auto"><div><div class="n">INV-1043 · Brand refresh</div><div class="s">Due 4 Dec 2026</div></div><div class="a num">780.00<small>tUSD8</small></div></div></div></div>
+        <div class="pad" style="margin-top:76px;position:relative"><img class="art" src="art/signature-pen.png" alt="" style="position:absolute;right:34px;top:-92px;width:68px;z-index:2">
+          <div class="wc b"><div class="wc-top"><span class="wc-lbl">Your wallet</span><span class="wc-tag">Not signed yet</span></div><div class="wc-who">The only wallet this invoice can pay</div><div class="wc-addr wide"><div>0x920C9dcAb468e07De03</div><div>2fd0AEdb161CbF5D6bCbC</div></div>
+            <div class="wc-foot"><svg class="i xs"><use href="#i-link"/></svg>Signing locks it to this invoice</div></div></div>
+        <div class="pad" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px"><svg class="i s" style="color:var(--deep);margin-top:1px"><use href="#i-shield"/></svg><div class="t-body" style="font-size:13px;color:var(--deep)">After you sign, nobody can send your money anywhere else. Not Kofi's agent, and not an email.</div></div>
         <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Sign my wallet</div><div class="home-ind"></div>
       </div></div>
 
@@ -562,16 +566,11 @@ table.il img{width:56px;height:56px;object-fit:contain}
 
     <div class="ab"><div class="cap"><b>17 Public receipt</b>no login · shareable</div>
       <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
-        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><b style="font-size:16px">SpritePay receipt</b><span class="chip l"><svg class="i xxs"><use href="#i-shield"/></svg>Verified on Aevum</span></div>
-        <div style="margin:18px 20px 0;background:var(--white);border-radius:28px;padding:22px 20px 8px;box-shadow:0 20px 40px -28px rgba(10,42,36,.45)">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t-lbl" style="font-size:13px">Amount paid</div><div class="num" style="font:800 44px/1.05 var(--f-disp);letter-spacing:-.035em;margin-top:4px">780.00</div><div class="t-lbl" style="margin-top:2px">tUSD8</div></div><img src="art/shield.png" alt="" style="width:64px"></div>
-          <div style="margin-top:14px">
-            <div class="kv"><span>Payer</span><b>Kofi & Co.</b></div>
-            <div class="kv"><span>Payee</span><b>Efua Design Lab</b></div>
-            <div class="kv"><span>Approved by</span><b>Kofi Asante</b></div>
-            <div class="kv"><span>Time</span><b>4 Dec 2026, 14:06</b></div>
-            <div class="kv"><span>Invoice hash</span><b class="mono">0x5f2a…0b7d</b></div>
-            <div class="kv"><span>Transaction</span><b class="mono" style="display:flex;gap:6px;align-items:center">0xc91e…44af<svg class="i xs" style="color:var(--fg2)"><use href="#i-copy"/></svg></b></div></div></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><b style="font:700 16px var(--f-app)">SpritePay receipt</b><span class="chip l"><svg class="i xxs"><use href="#i-shield"/></svg>Verified on Aevum</span></div>
+        <div class="pad" style="margin-top:20px;display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t-lbl" style="font-size:14px">Kofi & Co. paid Efua Design Lab</div><div class="num" style="font:800 56px/1.05 var(--f-disp);letter-spacing:-.035em;margin-top:6px">780.00 <span style="font:600 16px var(--f-app);letter-spacing:0;color:var(--fg2)">tUSD8</span></div></div><img src="art/shield.png" alt="" style="width:58px;margin-bottom:4px"></div>
+        <div class="pad" style="margin-top:18px"><div class="wc a"><div class="wc-top"><span class="wc-lbl">Paid to</span><span class="wc-tag"><svg class="i xxs"><use href="#i-tick"/></svg>Signed wallet</span></div><div class="wc-who">Efua Design Lab · signed 12 Aug</div><div class="wc-addr wide"><div>0x0f3c4F143B7441F147B</div><div>eAd6C230ca66acbD766dC</div></div>
+          <div class="wc-foot"><svg class="i xs"><use href="#i-tick"/></svg>Matches the wallet on the invoice</div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="grp" style="margin:0;padding:2px 18px"><div class="kv"><span>Approved by</span><b>Kofi Asante</b></div><div class="kv"><span>Time</span><b>4 Dec 2026, 14:06</b></div><div class="kv"><span>Invoice hash</span><b class="mono">0x5f2a…0b7d</b></div><div class="kv"><span>Transaction</span><b class="mono">0xc91e…44af<svg class="i xs" style="color:var(--fg2);margin-left:6px;vertical-align:-3px"><use href="#i-copy"/></svg></b></div></div></div>
         <div class="pad" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--mist2);font:500 13px var(--f-app);color:var(--deep)"><svg class="i s"><use href="#i-key"/></svg>Post-quantum sealed · ML-DSA-65</div></div>
         <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Open in explorer</div><div class="home-ind"></div>
       </div></div>
