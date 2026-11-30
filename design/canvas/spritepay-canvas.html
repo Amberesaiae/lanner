@@ -1,0 +1,642 @@
+<title>SpritePay Midnight</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Big+Shoulders+Display:wght@700;800;900&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: an infinite-feeling dark canvas of 390×844 phone artboards, grouped in labelled rows (System → Onboarding → App core → Payee & public → Illustrations). */
+:root{
+  color-scheme:dark;
+  /* Midnight palette: one blue family at five depths, cobalt as the only action colour */
+  --abyss:#050918;      /* app ground */
+  --harbor:#0C1430;     /* card surface */
+  --deep:#111B3F;       /* settings / grouped panels (warmer = more violet) */
+  --rim:#1C2858;        /* raised chips, quick-action circles */
+  --cobalt:#4F7BFF;     /* THE action colour */
+  --cobalt-hi:#8FB0FF;  /* text on dark chips, selected labels */
+  --ice:#DCE6FF;        /* notice surface (light) */
+  --paper:#F6F8FF;      /* light-world specimen cards */
+  --marigold:#FFB547;   /* guest: seals, warnings, held state only */
+  --ruby:#FF5D6C;       /* wallet-changed risk only */
+  --mint:#3FE0A5;       /* positive data only */
+  --fg:#F3F6FF; --fg2:#9AA6C8; --fg3:#5E6A8F; --line:#1A2449;
+  --canvas:#03050D; --label:#6C78A0;
+  --f-app:"Onest",ui-sans-serif,system-ui,sans-serif;
+  --f-disp:"Big Shoulders Display","Arial Narrow",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--canvas);color:var(--fg);font-family:var(--f-app);margin:0;overflow:hidden}
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:12px;align-items:center;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  background:rgba(3,5,13,.85);backdrop-filter:blur(12px);border-bottom:1px solid #10183A}
+.bar b{font-weight:800;letter-spacing:-.02em}.bar span{color:var(--label);font-size:12px}
+.zoom{display:flex;gap:6px}.zoom button{background:#0E1633;color:var(--fg);border:1px solid #1C2858;border-radius:999px;padding:6px 12px;font:600 12px var(--f-app);cursor:pointer}
+.zoom button:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+#vp{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;padding:120px 80px 120px;width:max-content}
+.row{margin-bottom:110px}
+.rowhead{display:flex;align-items:baseline;gap:18px;margin-bottom:28px;max-width:1400px}
+.rowhead h2{font:800 44px/1 var(--f-app);letter-spacing:-.035em;margin:0}
+.rowhead p{color:var(--label);font-size:16px;line-height:1.5;margin:0;max-width:720px}
+.boards{display:flex;gap:56px;align-items:flex-start}
+.ab{display:flex;flex-direction:column;gap:14px}
+.ab>.cap{font-size:13px;color:var(--label);display:flex;gap:10px}.ab>.cap b{color:var(--fg);font-weight:600}
+.note{width:390px;font-size:13px;line-height:1.55;color:var(--fg2)}
+/* ───── phone ───── */
+.ph{width:390px;height:844px;border-radius:48px;overflow:hidden;position:relative;background:var(--abyss);
+  box-shadow:0 0 0 1px #1A2450,0 40px 80px -30px rgba(0,0,0,.8);font-family:var(--f-app);color:var(--fg)}
+.sb{height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font:600 15px var(--f-app);position:relative;z-index:3}
+.sb i{display:inline-block;width:26px;height:12px;border-radius:4px;border:1.5px solid currentColor;opacity:.9;position:relative}
+.sb i:after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:2px}
+.home-ind{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--fg);opacity:.85;z-index:5}
+.pad{padding:0 20px}
+.pill{display:flex;align-items:center;justify-content:center;height:56px;border-radius:999px;font:700 16px var(--f-app);letter-spacing:-.01em}
+.p-white{background:#fff;color:#050918}.p-black{background:#050918;color:#fff}.p-cobalt{background:var(--cobalt);color:#fff}
+.p-ghost{background:#1A2550;color:#fff}.p-line{border:1.5px solid #26336A;color:#fff}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font:600 12px var(--f-app);background:#17224D;color:var(--cobalt-hi)}
+.chip.m{background:#3A2A10;color:var(--marigold)}.chip.r{background:#3A1220;color:var(--ruby)}.chip.g{background:#0F3329;color:var(--mint)}
+.card{background:var(--harbor);border-radius:24px;padding:18px}
+.t-h1{font:800 30px/1.08 var(--f-app);letter-spacing:-.035em;text-wrap:balance}
+.t-h2{font:700 20px/1.2 var(--f-app);letter-spacing:-.02em}
+.t-body{font:400 14px/1.5 var(--f-app);color:var(--fg2)}
+.t-lbl{font:500 12px/1.3 var(--f-app);color:var(--fg2)}
+.mono{font-family:var(--f-mono);font-size:12.5px;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.disp{font-family:var(--f-disp);font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:.92}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.4)}.dots i.on{width:18px;background:#fff}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:92px;background:rgba(5,9,24,.88);backdrop-filter:blur(14px);border-top:1px solid #111A3A;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px 0;z-index:4}
+.tab{display:flex;flex-direction:column;align-items:center;gap:5px;font:500 11px var(--f-app);color:var(--fg3)}.tab.on{color:#fff}
+.tab svg{width:26px;height:26px}
+.fab{position:absolute;right:18px;bottom:108px;width:58px;height:58px;border-radius:50%;padding:2.5px;z-index:4;
+  background:conic-gradient(from 200deg,#4F7BFF,#8F6BFF,#FF7AC6,#FFB547,#3FE0A5,#4F7BFF)}
+.fab>div{width:100%;height:100%;border-radius:50%;background:#0A1130;display:grid;place-items:center}
+.qa{display:flex;flex-direction:column;align-items:center;gap:8px;font:600 12px var(--f-app);color:var(--cobalt-hi)}
+.qa b{width:56px;height:56px;border-radius:50%;background:var(--rim);display:grid;place-items:center}
+.row-i{display:flex;align-items:center;gap:12px;padding:12px 0}
+.row-i+.row-i{border-top:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-app);flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#0A1130;border-radius:32px 32px 0 0;padding:22px 20px 40px;z-index:6}
+.x{width:32px;height:32px;border-radius:50%;background:#1A2550;display:grid;place-items:center}
+.dim{position:absolute;inset:0;background:rgba(2,4,12,.62);z-index:5}
+/* swatches */
+.sw{width:180px;border-radius:24px;overflow:hidden;background:#0A1028;box-shadow:0 0 0 1px #1A2450}
+.sw .c{height:120px}.sw .m{padding:12px 14px;font-size:12px;color:var(--fg2);line-height:1.45}.sw .m b{display:block;color:var(--fg);font-size:14px;margin-bottom:2px}
+.spec{width:860px;background:#070C20;border-radius:28px;padding:32px;box-shadow:0 0 0 1px #1A2450}
+table.il{border-collapse:collapse;width:1320px;font-size:13.5px;line-height:1.45}
+table.il th{text-align:left;color:var(--label);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid #1A2450}
+table.il td{padding:14px;border-bottom:1px solid #10183A;vertical-align:top;color:var(--fg2)}
+table.il td:first-child{color:var(--fg);font-weight:700;white-space:nowrap}
+.reg{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.rA{background:#17224D;color:var(--cobalt-hi)}.rB{background:#2B2140;color:#D9B8FF}.rC{background:#12302A;color:#7FF0C6}.rD{background:#2A2A2A;color:#E8E8E8}
+@media (prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <radialGradient id="gloss" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#C9D8FF"/><stop offset=".22" stop-color="#7E9FFF"/><stop offset=".6" stop-color="#3D63F0"/><stop offset="1" stop-color="#1B2C8F"/></radialGradient>
+  <radialGradient id="glossDk" cx="40%" cy="30%" r="85%"><stop offset="0" stop-color="#5D7DF0"/><stop offset=".55" stop-color="#2440B8"/><stop offset="1" stop-color="#0E1A66"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3A3"/><stop offset=".45" stop-color="#FFB547"/><stop offset="1" stop-color="#C2770F"/></linearGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#9FAAC8"/><stop offset=".5" stop-color="#2A3358"/><stop offset=".62" stop-color="#E8EEFF"/><stop offset="1" stop-color="#6D7799"/></linearGradient>
+  <radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <!-- Seal: 12-point rosette, check -->
+  <symbol id="seal" viewBox="0 0 200 200">
+    <ellipse cx="100" cy="186" rx="62" ry="9" fill="url(#shadow)"/>
+    <path fill="url(#gloss)" d="M100 14l14 13 19-4 6 18 18 6-4 19 13 14-13 14 4 19-18 6-6 18-19-4-14 13-14-13-19 4-6-18-18-6 4-19-13-14 13-14-4-19 18-6 6-18 19 4z"/>
+    <circle cx="100" cy="100" r="50" fill="url(#glossDk)"/>
+    <path d="M76 101l16 16 33-35" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="74" cy="52" rx="22" ry="9" fill="#fff" opacity=".35" transform="rotate(-30 74 52)"/>
+  </symbol>
+  <!-- Coin with S -->
+  <symbol id="coin" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="66" rx="50" ry="50" fill="#1B2C8F"/>
+    <circle cx="60" cy="58" r="50" fill="url(#gloss)"/>
+    <circle cx="60" cy="58" r="38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+    <path d="M76 40c-5-5-11-7-18-7-11 0-18 6-18 14 0 18 37 10 37 28 0 9-8 15-20 15-8 0-15-3-20-8" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="coinG" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="66" rx="50" ry="50" fill="#9A5A08"/>
+    <circle cx="60" cy="58" r="50" fill="url(#gold)"/>
+    <circle cx="60" cy="58" r="38" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>
+    <path d="M76 40c-5-5-11-7-18-7-11 0-18 6-18 14 0 18 37 10 37 28 0 9-8 15-20 15-8 0-15-3-20-8" fill="none" stroke="#7A4500" stroke-width="10" stroke-linecap="round"/>
+  </symbol>
+  <!-- Shield -->
+  <symbol id="shield" viewBox="0 0 200 220">
+    <ellipse cx="100" cy="208" rx="60" ry="8" fill="url(#shadow)"/>
+    <path d="M100 12l78 28v58c0 52-34 86-78 104C56 184 22 150 22 98V40z" fill="#1B2C8F" transform="translate(6 6)"/>
+    <path d="M100 12l78 28v58c0 52-34 86-78 104C56 184 22 150 22 98V40z" fill="url(#gloss)"/>
+    <path d="M100 34l56 20v44c0 38-24 64-56 78-32-14-56-40-56-78V54z" fill="url(#glossDk)"/>
+    <circle cx="100" cy="102" r="28" fill="url(#gold)"/>
+    <path d="M87 103l9 9 18-19" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="62" cy="60" rx="18" ry="7" fill="#fff" opacity=".4" transform="rotate(-40 62 60)"/>
+  </symbol>
+  <!-- Agent: rounded robot head -->
+  <symbol id="agent" viewBox="0 0 200 200">
+    <ellipse cx="100" cy="188" rx="58" ry="8" fill="url(#shadow)"/>
+    <line x1="100" y1="22" x2="100" y2="46" stroke="#8FB0FF" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="100" cy="20" r="10" fill="url(#gold)"/>
+    <rect x="34" y="46" width="132" height="110" rx="40" fill="url(#gloss)"/>
+    <rect x="52" y="70" width="96" height="58" rx="26" fill="#0A1240"/>
+    <rect x="70" y="88" width="14" height="22" rx="7" fill="#8FE9FF"/><rect x="116" y="88" width="14" height="22" rx="7" fill="#8FE9FF"/>
+    <rect x="70" y="160" width="60" height="18" rx="9" fill="url(#glossDk)"/>
+    <ellipse cx="66" cy="60" rx="18" ry="6" fill="#fff" opacity=".4" transform="rotate(-20 66 60)"/>
+  </symbol>
+  <!-- Receipt -->
+  <symbol id="receipt" viewBox="0 0 200 220">
+    <ellipse cx="100" cy="208" rx="56" ry="8" fill="url(#shadow)"/>
+    <path d="M48 20h104v170l-13-10-13 10-13-10-13 10-13-10-13 10-13-10-13 10z" fill="#F6F8FF" transform="rotate(-6 100 100)"/>
+    <g transform="rotate(-6 100 100)"><rect x="66" y="46" width="68" height="8" rx="4" fill="#C3CEEF"/><rect x="66" y="64" width="48" height="8" rx="4" fill="#C3CEEF"/><rect x="66" y="82" width="58" height="8" rx="4" fill="#C3CEEF"/></g>
+    <use href="#seal" x="92" y="106" width="86" height="86"/>
+  </symbol>
+  <!-- Line-art key (register C) -->
+  <symbol id="keyline" viewBox="0 0 160 160">
+    <circle cx="62" cy="52" r="22" fill="none" stroke="#F3F6FF" stroke-width="4"/>
+    <path d="M24 132c0-24 17-40 38-40s38 16 38 40" fill="none" stroke="#F3F6FF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="112" cy="80" r="17" fill="#4F7BFF"/><circle cx="112" cy="80" r="6" fill="#050918"/>
+    <rect x="106" y="94" width="12" height="44" rx="4" fill="#4F7BFF"/><rect x="118" y="114" width="12" height="8" rx="2" fill="#4F7BFF"/><rect x="118" y="126" width="9" height="7" rx="2" fill="#4F7BFF"/>
+  </symbol>
+  <!-- Line-art pair (wallet match) -->
+  <symbol id="pairline" viewBox="0 0 200 120">
+    <rect x="12" y="24" width="78" height="56" rx="14" fill="none" stroke="#F3F6FF" stroke-width="4"/>
+    <rect x="110" y="24" width="78" height="56" rx="14" fill="#4F7BFF"/>
+    <path d="M90 52h20" stroke="#F3F6FF" stroke-width="4" stroke-dasharray="4 5"/>
+    <circle cx="66" cy="52" r="7" fill="none" stroke="#F3F6FF" stroke-width="4"/><circle cx="164" cy="52" r="7" fill="#050918"/>
+  </symbol>
+  <!-- Hand stop -->
+  <symbol id="hand" viewBox="0 0 160 180">
+    <ellipse cx="80" cy="170" rx="44" ry="7" fill="url(#shadow)"/>
+    <path d="M44 92V46a10 10 0 0120 0v36-50a10 10 0 0120 0v50-46a10 10 0 0120 0v48-30a10 10 0 0120 0v62c0 34-22 52-50 52-22 0-34-10-44-28l-20-34a10 10 0 0116-12z" fill="url(#gloss)"/>
+  </symbol>
+  <!-- Plane -->
+  <symbol id="plane" viewBox="0 0 220 160">
+    <path d="M12 82L208 16 150 146 104 104z" fill="url(#gloss)"/>
+    <path d="M104 104L208 16 94 140z" fill="url(#glossDk)"/>
+    <path d="M12 82L208 16 104 104z" fill="#C9D8FF" opacity=".55"/>
+  </symbol>
+  <!-- tab icons -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10l8-6 8 6v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-inv" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8h6M9 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-agent" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.5" cy="13" r="1.3" fill="currentColor"/><circle cx="14.5" cy="13" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="i-rcpt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="#fff"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h12M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.5 6.4a3 3 0 010 5.6M17.5 14.8c1.6.6 2.6 2 3 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="6" width="3.2" height="12" rx="1.2" fill="currentColor"/><rect x="13.8" y="6" width="3.2" height="12" rx="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 15V7a2 2 0 012-2h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+
+<header class="bar">
+  <div><b>SpritePay · Midnight</b> <span>Design canvas v1 · drag to pan, scroll or pinch to zoom</span></div>
+  <div class="zoom"><button id="zo" type="button">−</button><button id="zfit" type="button">Fit</button><button id="z1" type="button">100%</button><button id="zi" type="button">+</button></div>
+</header>
+
+<div id="vp"><div id="world">
+
+<!-- ═════════ ROW 0 · SYSTEM ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Midnight</h2><p>The new theme. Accrue runs one hot accent (orange) on warm black. We run one cool accent, cobalt, on a navy ground that gets deeper, not greyer. Marigold is the only guest colour and is spent on seals and "held" states. White pills stay the primary button on dark, as in Accrue.</p></div>
+  <div class="boards">
+    <div class="ab"><div class="sw"><div class="c" style="background:#050918;box-shadow:inset 0 0 0 1px #1A2450"></div><div class="m"><b>Abyss #050918</b>App ground. Every dark screen.</div></div></div>
+    <div class="ab"><div class="sw"><div class="c" style="background:#0C1430"></div><div class="m"><b>Harbor #0C1430</b>Cards on the ground.</div></div></div>
+    <div class="ab"><div class="sw"><div class="c" style="background:#111B3F"></div><div class="m"><b>Deep #111B3F</b>Grouped settings, sheets' inner rows.</div></div></div>
+    <div class="ab"><div class="sw"><div class="c" style="background:#1C2858"></div><div class="m"><b>Rim #1C2858</b>Quick-action circles, chip tracks.</div></div></div>
+    <div class="ab"><div class="sw"><div class="c" style="background:#4F7BFF"></div><div class="m"><b>Cobalt #4F7BFF</b>The action colour. Hero CTA, selected, glossy objects.</div></div></div>
+    <div class="ab"><div class="sw"><div class="c" style="background:#DCE6FF"></div><div class="m"><b>Ice #DCE6FF</b>Notice surface. Never an accent.</div></div></div>
+    <div class="ab"><div class="sw"><div class="c" style="background:#FFB547"></div><div class="m"><b>Marigold #FFB547</b>Guest. Seals, coins, "held".</div></div></div>
+    <div class="ab"><div class="sw"><div class="c" style="background:linear-gradient(90deg,#FF5D6C 50%,#3FE0A5 50%)"></div><div class="m"><b>Ruby / Mint</b>Data only: wallet changed / received.</div></div></div>
+  </div>
+  <div class="boards" style="margin-top:56px">
+    <div class="spec">
+      <div style="display:flex;gap:40px;align-items:flex-end;flex-wrap:wrap">
+        <div><div class="t-lbl" style="margin-bottom:8px">Display · Big Shoulders, rewards & marketing only</div><div class="disp" style="font-size:72px">They sign it.<br>It's locked.</div></div>
+        <div><div class="t-lbl" style="margin-bottom:8px">App · Onest 800, balances & titles</div><div style="font:800 64px/1 var(--f-app);letter-spacing:-.045em" class="num">$12,480.00</div><div class="t-h2" style="margin-top:10px">Review held payment</div><div class="t-body" style="margin-top:6px;max-width:300px">Body is Onest 400 in cool grey. Short lines, plain words.</div></div>
+        <div><div class="t-lbl" style="margin-bottom:8px">Mono · wallets & hashes</div><div class="mono" style="font-size:16px;color:var(--cobalt-hi)">0x7A3f…91c2</div><div class="mono" style="color:var(--fg2);margin-top:6px">chain 44005 · tUSD8</div></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;align-items:center">
+        <div class="pill p-white" style="width:180px">Approve & sign</div>
+        <div class="pill p-cobalt" style="width:180px">Pay invoice</div>
+        <div class="pill p-ghost" style="width:120px">Reject</div>
+        <span class="chip">Agent active</span><span class="chip m">Held · new payee</span><span class="chip r">Wallet changed</span><span class="chip g">+450.00</span>
+      </div>
+    </div>
+    <div class="spec" style="width:560px">
+      <div class="t-lbl" style="margin-bottom:16px">Three illustration registers, strictly assigned (Accrue's rule, our objects)</div>
+      <div style="display:flex;gap:26px;align-items:flex-end">
+        <div style="text-align:center"><svg width="130" height="130"><use href="#seal"/></svg><div class="t-lbl">A · Glossy cobalt 3D<br>product & heroes</div></div>
+        <div style="text-align:center"><div style="width:130px;height:130px;border-radius:20px;background:#F1ECFF;display:grid;place-items:center;overflow:hidden;position:relative"><div class="disp" style="font-size:48px;color:#3D2BB5;transform:rotate(-8deg);border:3px solid #1A1446;padding:2px 10px;border-radius:8px;background:#FFB547">0%</div></div><div class="t-lbl" style="margin-top:6px">B · Flat editorial<br>promo sheet headers</div></div>
+        <div style="text-align:center"><svg width="130" height="130"><use href="#keyline"/></svg><div class="t-lbl">C · Line art + one cobalt<br>keys, signing, trust</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ ROW 1 · ONBOARDING ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Onboarding</h2><p>Accrue's light world: full-bleed grounds that rotate per slide, one claim each, one hero object, Login / Create account pinned at the foot. Ours stays in the blue family (sky, periwinkle, ultramarine) so the light world and the dark app read as one product.</p></div>
+  <div class="boards">
+
+    <div class="ab"><div class="cap"><b>01 Splash</b>chrome mark · the one brand moment</div>
+      <div class="ph" style="background:#000">
+        <div class="sb" style="color:#fff"><span>9:41</span><i></i></div>
+        <div style="position:absolute;inset:0;display:grid;place-items:center">
+          <svg width="120" height="150" viewBox="0 0 120 150"><path d="M98 28C88 16 74 10 58 10 34 10 18 24 18 42c0 40 84 22 84 64 0 20-18 34-44 34-18 0-34-7-46-20" fill="none" stroke="url(#chrome)" stroke-width="22" stroke-linecap="round"/></svg>
+        </div>
+        <div style="position:absolute;bottom:64px;left:0;right:0;text-align:center"><div style="font:800 20px var(--f-app);letter-spacing:-.02em">SpritePay</div><div class="t-lbl" style="margin-top:4px">Invoices that can't be redirected</div></div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>02 Welcome · 1/4</b>sky · coin + seal</div>
+      <div class="ph" style="background:linear-gradient(180deg,#3E7BFF 0%,#79A8FF 38%,#C5B6FF 62%,#0A1030 92%)">
+        <div class="sb" style="color:#fff"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:8px"><span class="chip" style="background:rgba(5,9,24,.35);color:#fff">SpritePay Business</span></div>
+        <div class="dots" style="margin-top:18px"><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="float" style="position:relative;height:330px;margin-top:20px">
+          <svg style="position:absolute;left:92px;top:30px" width="210" height="210"><use href="#seal"/></svg>
+          <svg style="position:absolute;left:36px;top:40px;transform:rotate(-18deg)" width="64" height="64"><use href="#coinG"/></svg>
+          <svg style="position:absolute;right:34px;top:190px;transform:rotate(14deg)" width="76" height="76"><use href="#coinG"/></svg>
+          <svg style="position:absolute;left:64px;top:228px" width="44" height="44"><use href="#coin"/></svg>
+        </div>
+        <div class="pad" style="text-align:center"><div class="t-h1" style="font-size:28px">Get paid by the wallet you signed. No one else.</div><div class="t-body" style="color:#C9D3F2;margin-top:10px">Payees lock their wallet with one signature.</div></div>
+        <div style="position:absolute;bottom:72px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ghost">Log in</div><div class="pill p-white">Create account</div></div>
+        <div style="position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px var(--f-app);text-decoration:underline">I'm getting paid</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>03 Welcome · 2/4</b>periwinkle · agent</div>
+      <div class="ph" style="background:linear-gradient(180deg,#7C83FF 0%,#A99BFF 40%,#E0A9E6 64%,#0A1030 92%)">
+        <div class="sb" style="color:#fff"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:8px"><span class="chip" style="background:rgba(5,9,24,.35);color:#fff">SpritePay Business</span></div>
+        <div class="dots" style="margin-top:18px"><i></i><i class="on"></i><i></i><i></i></div>
+        <div class="float" style="position:relative;height:330px;margin-top:20px">
+          <svg style="position:absolute;left:95px;top:36px" width="200" height="200"><use href="#agent"/></svg>
+          <svg style="position:absolute;right:30px;top:60px;transform:rotate(12deg)" width="96" height="104"><use href="#receipt"/></svg>
+          <svg style="position:absolute;left:30px;top:200px" width="58" height="58"><use href="#coinG"/></svg>
+        </div>
+        <div class="pad" style="text-align:center"><div class="t-h1" style="font-size:28px">Your agent pays the routine bills. You approve the rest.</div><div class="t-body" style="color:#E3DDFA;margin-top:10px">Inside limits you sign, enforced on-chain.</div></div>
+        <div style="position:absolute;bottom:72px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ghost">Log in</div><div class="pill p-white">Create account</div></div>
+        <div style="position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px var(--f-app);text-decoration:underline">I'm getting paid</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>04 Welcome · 3/4</b>ultramarine · shield</div>
+      <div class="ph" style="background:radial-gradient(120% 70% at 50% 20%,#2D4BFF 0%,#16207A 55%,#050918 90%)">
+        <div class="sb" style="color:#fff"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:8px"><span class="chip" style="background:rgba(255,255,255,.12);color:#fff">SpritePay Business</span></div>
+        <div class="dots" style="margin-top:18px"><i></i><i></i><i class="on"></i><i></i></div>
+        <div class="float" style="position:relative;height:330px;margin-top:20px">
+          <svg style="position:absolute;left:90px;top:20px" width="210" height="230"><use href="#shield"/></svg>
+          <div style="position:absolute;left:22px;top:226px;transform:rotate(-6deg);background:#F6F8FF;color:#050918;border-radius:14px;padding:10px 12px;font:600 11px/1.35 var(--f-app);width:170px;box-shadow:0 14px 30px -10px #000"><span style="color:var(--ruby)">✕ Blocked</span><br>"We changed our bank details, please pay 0x9e…"</div>
+        </div>
+        <div class="pad" style="text-align:center"><div class="t-h1" style="font-size:28px">A fake "new bank details" email can't move a cent.</div><div class="t-body" style="color:#B8C4EE;margin-top:10px">Changed wallets always go to a human.</div></div>
+        <div style="position:absolute;bottom:72px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ghost">Log in</div><div class="pill p-white">Create account</div></div>
+        <div style="position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px var(--f-app);text-decoration:underline">I'm getting paid</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>05 Welcome · 4/4</b>ice · product as specimen card</div>
+      <div class="ph" style="background:#C9D8FF;color:#050918">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="margin-top:12px"><div style="font:700 36px/1.05 var(--f-app);letter-spacing:-.04em">Every payment leaves a receipt anyone can check.</div><div style="font:500 14px/1.45 var(--f-app);margin-top:12px;color:#283466">On-chain, public, and sealed. No login needed to verify.</div></div>
+        <div style="margin:26px 20px 0;background:var(--paper);border-radius:28px;padding:18px;box-shadow:0 30px 50px -30px #1B2C8F">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div style="font:700 15px var(--f-app)">Receipt #SP-0412</div><span class="chip g" style="background:#D8F7EA;color:#0B7A52">Verified</span></div>
+          <div style="font:800 34px var(--f-app);letter-spacing:-.04em;margin:14px 0 4px" class="num">450.00 <span style="font-size:16px;color:#5E6A8F">tUSD8</span></div>
+          <div style="font-size:12px;color:#5E6A8F">Paid by Agent #0017 · 6 s</div>
+          <div style="margin-top:14px;display:grid;gap:10px;font-size:12px">
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">To</span><b>Ama Mensah Studio</b></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">Signed wallet</span><span class="mono">0x7A3f…91c2</span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">Tx</span><span class="mono">0xb04e…ce19</span></div>
+          </div>
+          <div class="pill p-black" style="height:48px;margin-top:16px;font-size:14px">Verify on Aevum</div>
+        </div>
+        <div style="position:absolute;bottom:30px;left:20px;right:20px" class="pill p-black">Get started</div>
+        <div class="home-ind" style="background:#050918"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>06 Create account</b>sheet over carousel</div>
+      <div class="ph" style="background:linear-gradient(180deg,#3E7BFF 0%,#79A8FF 38%,#C5B6FF 62%,#0A1030 92%)">
+        <div class="sb" style="color:#fff"><span>9:41</span><i></i></div>
+        <svg style="position:absolute;left:92px;top:150px" width="210" height="210"><use href="#seal"/></svg>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div class="t-h2">Create your account</div><div class="x"><svg width="18" height="18"><use href="#i-x"/></svg></div></div>
+          <div style="display:grid;gap:10px;margin-top:20px">
+            <div class="pill p-line" style="justify-content:flex-start;padding:0 20px;gap:14px"><span style="width:22px;height:22px;border-radius:6px;background:#F6851B;display:inline-block"></span>Connect MetaMask</div>
+            <div class="pill p-line" style="justify-content:flex-start;padding:0 20px;gap:14px"><span style="width:22px;height:22px;border-radius:6px;background:#3B99FC;display:inline-block"></span>WalletConnect</div>
+            <div class="pill p-line" style="justify-content:flex-start;padding:0 20px;gap:14px"><span style="width:22px;height:22px;border-radius:50%;border:2px solid #fff;display:inline-block"></span>Continue with email</div>
+          </div>
+          <div class="t-lbl" style="margin-top:18px;line-height:1.5;color:var(--fg3)">Runs on Aevum Testnet (chain 44005). By continuing you agree to the <u>Terms</u> and <u>Privacy policy</u>.</div>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>07 Setup</b>step rail · line-art register</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad"><svg width="24" height="24"><use href="#i-back"/></svg></div>
+        <div style="margin:26px auto 0;width:170px;height:150px;position:relative">
+          <div style="position:absolute;inset:0;border:2px solid #26336A;border-radius:18px;clip-path:polygon(0 0,22% 0,22% 3%,78% 3%,78% 0,100% 0,100% 22%,97% 22%,97% 78%,100% 78%,100% 100%,78% 100%,78% 97%,22% 97%,22% 100%,0 100%,0 78%,3% 78%,3% 22%,0 22%)"></div>
+          <svg style="position:absolute;left:10px;top:20px" width="150" height="110"><use href="#pairline"/></svg>
+        </div>
+        <div class="pad" style="text-align:center;margin-top:26px"><div class="t-h1" style="font-size:26px">Set up safe payouts in 3 steps</div></div>
+        <div class="pad" style="margin-top:28px;display:grid;gap:18px">
+          <div style="display:flex;gap:14px;align-items:center"><span style="width:28px;height:28px;border-radius:50%;border:2px solid var(--cobalt);display:grid;place-items:center;color:var(--cobalt);font-weight:800">✓</span><b style="font-size:16px">Name your business</b></div>
+          <div style="display:flex;gap:14px;align-items:flex-start"><span style="width:28px;height:28px;border-radius:50%;background:#fff;color:#050918;display:grid;place-items:center;font-weight:800;flex:none">2</span><div><b style="font-size:16px">Give your agent an ID</b><div style="display:grid;gap:8px;margin-top:10px" class="t-body"><span><span style="color:var(--cobalt)">◆</span> Takes one transaction</span><span><span style="color:var(--cobalt)">◆</span> Unlocks auto-pay for routine invoices</span><span><span style="color:var(--cobalt)">◆</span> You can pause it any time</span></div></div></div>
+          <div style="display:flex;gap:14px;align-items:center;color:var(--fg3)"><span style="width:28px;height:28px;border-radius:50%;border:2px solid #26336A;display:grid;place-items:center;font-weight:800">3</span><b style="font-size:16px">Sign its spending limits</b></div>
+        </div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-white">Create agent ID</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>08 Spending limits</b>the one signature · passkey-sheet pattern</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="dim" style="background:rgba(2,4,12,.4)"></div>
+        <div class="sheet" style="top:70px">
+          <div style="display:flex;justify-content:flex-end"><div class="x"><svg width="18" height="18"><use href="#i-x"/></svg></div></div>
+          <div style="display:grid;place-items:center;margin-top:4px"><svg width="110" height="110"><use href="#keyline"/></svg></div>
+          <div class="t-h2" style="text-align:center;font-size:22px;margin-top:10px">Set what your agent can spend</div>
+          <div style="background:var(--deep);border-radius:20px;margin-top:22px;padding:4px 16px">
+            <div class="row-i" style="justify-content:space-between"><span class="t-body" style="color:var(--fg)">Per invoice</span><span class="chip">500 tUSD8</span></div>
+            <div class="row-i" style="justify-content:space-between"><span class="t-body" style="color:var(--fg)">Per day</span><span class="chip">2,000 tUSD8</span></div>
+            <div class="row-i" style="justify-content:space-between"><span class="t-body" style="color:var(--fg)">Only payees who signed</span><span class="chip">Always on</span></div>
+            <div class="row-i" style="justify-content:space-between"><span class="t-body" style="color:var(--fg)">Expires</span><span class="chip">31 Dec 2026</span></div>
+          </div>
+          <div class="t-body" style="margin-top:16px;font-size:13px">Your agent can pay up to 500 per invoice and 2,000 a day, only to payees who signed their own wallet.</div>
+          <div class="pill p-white" style="position:absolute;left:20px;right:20px;bottom:40px">Sign limits</div>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ═════════ ROW 2 · APP CORE ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>App core</h2><p>The dark world. Balance is the biggest type on Home. One cobalt hero action per screen, white pills everywhere else. The agent's door is the rainbow-ring FAB, the only multicolour thing in the app. Tabs: Home · Invoices · Agent · Receipts.</p></div>
+  <div class="boards">
+
+    <div class="ab"><div class="cap"><b>09 Home</b></div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:#1C2858;color:var(--cobalt-hi)">KA</div><b style="font-size:16px">Kofi & Co.</b></div>
+          <span class="chip"><span style="width:7px;height:7px;border-radius:50%;background:var(--mint)"></span>Agent active</span>
+        </div>
+        <div class="pad" style="margin-top:16px"><div style="background:var(--ice);color:#050918;border-radius:22px;padding:16px;display:flex;gap:14px;align-items:center">
+          <div style="flex:1"><b style="font-size:15px">2 payments need you</b><div style="font-size:13px;color:#33406F;margin-top:4px;line-height:1.4">One payee changed their wallet. One is new.</div><div class="pill p-black" style="height:34px;width:96px;font-size:13px;margin-top:10px">Review</div></div>
+          <svg width="74" height="74"><use href="#seal"/></svg></div></div>
+        <div style="text-align:center;margin-top:24px"><div class="t-lbl">tUSD8 balance</div><div class="num" style="font:800 46px/1.1 var(--f-app);letter-spacing:-.045em;margin-top:4px">12,480.00</div></div>
+        <div class="pad" style="display:flex;justify-content:space-between;margin-top:20px;padding:0 34px">
+          <div class="qa"><b><svg width="24" height="24" style="color:var(--cobalt-hi)"><use href="#i-plus"/></svg></b>Request</div>
+          <div class="qa"><b><svg width="24" height="24" style="color:var(--cobalt-hi)"><use href="#i-send"/></svg></b>Pay</div>
+          <div class="qa"><b><svg width="24" height="24" style="color:var(--cobalt-hi)"><use href="#i-people"/></svg></b>Payees</div>
+          <div class="qa"><b><svg width="22" height="22" style="color:var(--cobalt-hi)"><use href="#i-pause"/></svg></b>Pause</div>
+        </div>
+        <div class="pad" style="margin-top:22px"><div class="card">
+          <div style="display:flex;justify-content:space-between"><b style="font-size:15px">Agent spend today</b><span class="t-lbl num">1,240 / 2,000</span></div>
+          <div style="height:8px;border-radius:4px;background:var(--rim);margin-top:12px;overflow:hidden"><div style="width:62%;height:100%;background:var(--cobalt);border-radius:4px"></div></div>
+          <div class="row-i" style="margin-top:6px"><div class="av" style="background:#17224D;color:var(--cobalt-hi);font-size:12px">AM</div><div style="flex:1;min-width:0"><b style="font-size:14px">Ama Mensah Studio</b><div class="t-lbl">Paid by agent · 2m ago</div></div><b class="num" style="font-size:14px">−450.00</b></div>
+        </div></div>
+        <div class="fab"><div><svg width="24" height="24"><use href="#i-spark"/></svg></div></div>
+        <nav class="tabbar"><div class="tab on"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>10 Approvals</b>reason chips carry severity</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center"><div style="font:800 28px var(--f-app);letter-spacing:-.03em">Invoices</div><span class="chip">+ Request</span></div>
+        <div class="pad" style="display:flex;gap:8px;margin-top:16px"><span class="pill p-cobalt" style="height:36px;padding:0 16px;font-size:13px">Needs you · 2</span><span class="pill p-ghost" style="height:36px;padding:0 16px;font-size:13px;background:var(--harbor)">Scheduled</span><span class="pill p-ghost" style="height:36px;padding:0 16px;font-size:13px;background:var(--harbor)">Paid</span></div>
+        <div class="pad" style="display:grid;gap:12px;margin-top:18px">
+          <div class="card" style="box-shadow:inset 0 0 0 1px #4A1C2C">
+            <div style="display:flex;justify-content:space-between"><span class="chip r">Wallet changed</span><span class="t-lbl">Due Fri</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px"><div><b style="font-size:16px">Northline Logistics</b><div class="t-lbl" style="margin-top:3px">INV-1042 · Freight, Nov</div></div><b class="num" style="font-size:20px;letter-spacing:-.02em">1,860.00</b></div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between"><span class="chip m">New payee</span><span class="t-lbl">Due 4 Dec</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px"><div><b style="font-size:16px">Efua Design Lab</b><div class="t-lbl" style="margin-top:3px">INV-1043 · Brand refresh</div></div><b class="num" style="font-size:20px;letter-spacing:-.02em">780.00</b></div>
+          </div>
+          <div class="t-lbl" style="margin-top:8px">Paid by agent today</div>
+          <div class="card" style="padding:6px 18px">
+            <div class="row-i"><div class="av" style="background:#17224D;color:var(--cobalt-hi);font-size:12px">AM</div><div style="flex:1"><b style="font-size:14px">Ama Mensah Studio</b><div class="t-lbl">INV-1039</div></div><b class="num">450.00</b></div>
+            <div class="row-i"><div class="av" style="background:#17224D;color:var(--cobalt-hi);font-size:12px">KP</div><div style="flex:1"><b style="font-size:14px">Kwame Prints</b><div class="t-lbl">INV-1040</div></div><b class="num">320.00</b></div>
+          </div>
+        </div>
+        <div class="fab"><div><svg width="24" height="24"><use href="#i-spark"/></svg></div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab on"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>11 Review held payment</b>the hero screen</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center"><svg width="24" height="24"><use href="#i-back"/></svg><span class="chip r">Wallet changed</span></div>
+        <div class="pad" style="margin-top:16px"><div class="t-lbl">Northline Logistics · INV-1042</div><div class="num" style="font:800 40px/1.1 var(--f-app);letter-spacing:-.04em;margin-top:4px">1,860.00 <span style="font-size:16px;color:var(--fg2);letter-spacing:0">tUSD8</span></div></div>
+        <div class="pad" style="margin-top:18px;display:grid;gap:10px">
+          <div class="card" style="padding:14px 16px"><div class="t-lbl">Wallet on file · signed 12 Aug</div><div class="mono" style="font-size:15px;margin-top:6px">0x4C1d…<b style="color:var(--fg)">a83E</b></div></div>
+          <div style="display:grid;place-items:center;margin:-4px 0"><span style="background:var(--abyss);padding:0 8px;color:var(--ruby);font-weight:800">≠</span></div>
+          <div class="card" style="padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--ruby)"><div class="t-lbl">Wallet on this invoice</div><div class="mono" style="font-size:15px;margin-top:6px">0x9e07…<b style="color:var(--ruby)">5B11</b></div><div class="t-lbl" style="margin-top:6px;color:var(--ruby)">Not signed by Northline's key</div></div>
+        </div>
+        <div class="pad" style="margin-top:14px"><div class="card" style="background:var(--deep);display:flex;gap:12px">
+          <div class="av" style="background:#1C2858;width:34px;height:34px"><svg width="20" height="20" style="color:var(--cobalt-hi)"><use href="#i-agent"/></svg></div>
+          <div class="t-body" style="font-size:13px"><b style="color:var(--fg)">Why I held it.</b> The email says "we changed banks." The new wallet isn't signed by this payee, so I can't pay it.</div></div></div>
+        <div class="pad t-lbl" style="margin-top:14px;line-height:1.5;color:var(--fg3)">Approving sends money only to a wallet the payee signed. SpritePay can't send it anywhere else.</div>
+        <div style="position:absolute;bottom:30px;left:20px;right:20px;display:grid;gap:10px">
+          <div class="pill p-white">Ask Northline to re-sign</div>
+          <div class="pill p-ghost">Reject invoice</div>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>12 Agent</b>identity, limits, brake</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad"><div style="font:800 28px var(--f-app);letter-spacing:-.03em">Agent</div></div>
+        <div class="pad" style="margin-top:14px"><div class="card" style="display:flex;gap:16px;align-items:center;padding:20px">
+          <svg width="96" height="96"><use href="#agent"/></svg>
+          <div><b style="font-size:18px">Payables agent</b><div class="mono" style="color:var(--fg2);margin-top:4px">ERC-8004 · #0017</div><span class="chip g" style="margin-top:10px">Active</span></div></div></div>
+        <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <div class="card"><div class="t-lbl">Paid this week</div><div class="num" style="font:800 24px var(--f-app);margin-top:6px">14</div></div>
+          <div class="card"><div class="t-lbl">Held for you</div><div class="num" style="font:800 24px var(--f-app);margin-top:6px;color:var(--marigold)">2</div></div>
+        </div>
+        <div class="pad" style="margin-top:10px"><div style="background:var(--deep);border-radius:24px;padding:4px 18px">
+          <div class="row-i" style="justify-content:space-between"><span>Per invoice</span><span class="chip">500</span></div>
+          <div class="row-i" style="justify-content:space-between"><span>Per day</span><span class="chip">2,000</span></div>
+          <div class="row-i" style="justify-content:space-between"><span>Limits expire</span><span style="display:flex;gap:6px;align-items:center;color:var(--fg2)">31 Dec <svg width="18" height="18"><use href="#i-chev"/></svg></span></div>
+        </div></div>
+        <div style="position:absolute;bottom:110px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-white">Pause agent</div><div class="pill p-ghost" style="color:var(--ruby)">Revoke</div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab on"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>13 Empty state</b>one object, one sentence</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad"><div style="font:800 28px var(--f-app);letter-spacing:-.03em">Receipts</div></div>
+        <div class="pad" style="display:flex;gap:8px;margin-top:16px"><span class="pill p-white" style="height:36px;padding:0 16px;font-size:13px">All</span><span class="pill" style="height:36px;padding:0 16px;font-size:13px;background:var(--harbor)">By agent</span><span class="pill" style="height:36px;padding:0 16px;font-size:13px;background:var(--harbor)">By people</span></div>
+        <div style="display:grid;place-items:center;margin-top:120px;text-align:center" class="pad">
+          <svg class="float" width="140" height="154"><use href="#receipt"/></svg>
+          <b style="font-size:16px;margin-top:14px">No receipts yet.</b>
+          <div class="t-body" style="margin-top:6px;max-width:250px">Each payment you make shows up here with proof anyone can check.</div>
+        </div>
+        <div class="pad" style="position:absolute;bottom:120px;left:0;right:0"><div class="pill p-cobalt">Request your first invoice</div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab on"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
+        <div class="home-ind"></div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ═════════ ROW 3 · PAYEE & PUBLIC ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Payee & public</h2><p>Our deliberate inversion of Accrue: their verification is a quiet line-art moment. Ours is the product, so the signing moment gets the glossy hero register, and "Paid" stamps the seal.</p></div>
+  <div class="boards">
+    <div class="ab"><div class="cap"><b>14 Invite</b>payee lands from a link</div>
+      <div class="ph" style="background:linear-gradient(180deg,#3E7BFF 0%,#8AB2FF 45%,#0A1030 88%)">
+        <div class="sb" style="color:#fff"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:30px"><div class="av" style="margin:0 auto;width:72px;height:72px;font-size:22px;background:#050918;color:#fff">KA</div><div style="font:600 14px var(--f-app);margin-top:10px;color:#E6ECFF">Kofi & Co.</div></div>
+        <div class="pad" style="text-align:center;margin-top:12px"><div class="t-h1">wants to pay you 780.00 tUSD8</div></div>
+        <div style="margin:28px 20px 0;background:var(--paper);color:#050918;border-radius:28px;padding:18px">
+          <div style="font:700 14px var(--f-app)">INV-1043 · Brand refresh</div>
+          <div style="font-size:12px;color:#5E6A8F;margin-top:4px">Due 4 Dec 2026</div>
+          <div style="margin-top:14px;padding:12px;border-radius:16px;background:#EAF0FF"><div style="font-size:11px;color:#5E6A8F">Pay to your wallet</div><div class="mono" style="font-size:14px;margin-top:4px">0x2B8c…E47a</div></div>
+          <div style="font-size:12px;line-height:1.45;color:#33406F;margin-top:12px">Signing tells SpritePay this is the only wallet your money may go to.</div>
+        </div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-white">Sign my wallet</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>15 Payment tracker</b></div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad"><svg width="24" height="24"><use href="#i-back"/></svg></div>
+        <div class="pad" style="margin-top:14px"><div class="t-lbl">From Kofi & Co.</div><div class="num" style="font:800 40px/1.1 var(--f-app);letter-spacing:-.04em;margin-top:4px">780.00</div></div>
+        <div class="pad" style="margin-top:24px"><div class="card" style="padding:22px">
+          <div style="display:grid;gap:0">
+            <div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;border-radius:50%;background:var(--cobalt);display:grid;place-items:center;font-size:12px;font-weight:800">✓</span><span style="width:2px;height:34px;background:var(--cobalt)"></span></div><div><b>Signed</b><div class="t-lbl">You · 10:02</div></div></div>
+            <div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;border-radius:50%;background:var(--cobalt);display:grid;place-items:center;font-size:12px;font-weight:800">✓</span><span style="width:2px;height:34px;background:var(--rim)"></span></div><div><b>Checked by agent</b><div class="t-lbl">New payee · sent to a person</div></div></div>
+            <div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--marigold);display:grid;place-items:center"><span style="width:8px;height:8px;border-radius:50%;background:var(--marigold)"></span></span><span style="width:2px;height:34px;background:var(--rim)"></span></div><div><b>Waiting for approval</b><div class="t-lbl">Usually under an hour</div></div></div>
+            <div style="display:flex;gap:14px;color:var(--fg3)"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--rim)"></span><b>Paid</b></div>
+          </div></div></div>
+        <div class="pad t-body" style="margin-top:14px;font-size:13px">We'll notify you the moment it lands.</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>16 Paid</b>seal stamps · confetti of coins</div>
+      <div class="ph" style="background:radial-gradient(90% 55% at 50% 32%,#1D35C9 0%,#0B1350 55%,#050918 85%)">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div style="position:relative;height:330px;margin-top:20px">
+          <svg style="position:absolute;left:85px;top:40px" width="220" height="220"><use href="#seal"/></svg>
+          <svg style="position:absolute;left:34px;top:30px;transform:rotate(-20deg)" width="54" height="54"><use href="#coinG"/></svg>
+          <svg style="position:absolute;right:40px;top:76px;transform:rotate(18deg)" width="44" height="44"><use href="#coinG"/></svg>
+          <svg style="position:absolute;right:58px;top:240px" width="60" height="60"><use href="#coin"/></svg>
+          <svg style="position:absolute;left:62px;top:250px;transform:rotate(-8deg)" width="38" height="38"><use href="#coinG"/></svg>
+        </div>
+        <div class="pad" style="text-align:center"><div class="t-lbl" style="color:#B8C4EE">You received</div><div class="num" style="font:800 52px/1.05 var(--f-app);letter-spacing:-.045em;margin-top:6px">780.00</div><div class="t-body" style="margin-top:8px;color:#B8C4EE">from Kofi & Co. in 6 seconds</div></div>
+        <div class="pad" style="margin-top:18px;display:flex;justify-content:center"><span class="chip" style="background:rgba(255,255,255,.08);color:#fff">A bank wire: $25–50 and 2–3 days</span></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-white">View receipt</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>17 Public receipt</b>no login · shareable</div>
+      <div class="ph" style="background:#EEF2FF;color:#050918">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">SpritePay receipt</b><span class="chip g" style="background:#D8F7EA;color:#0B7A52">Verified on Aevum</span></div>
+        <div style="margin:18px 20px 0;background:#fff;border-radius:28px;padding:22px;box-shadow:0 20px 40px -24px #1B2C8F">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:12px;color:#5E6A8F">Amount</div><div class="num" style="font:800 36px var(--f-app);letter-spacing:-.04em">780.00</div><div style="font-size:12px;color:#5E6A8F">tUSD8</div></div><svg width="70" height="70"><use href="#seal"/></svg></div>
+          <div style="height:1px;background:#E3E8F7;margin:18px 0"></div>
+          <div style="display:grid;gap:12px;font-size:13px">
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">Payer</span><b>Kofi & Co.</b></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">Payee</span><b>Efua Design Lab</b></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">Approved by</span><b>Kofi Asante</b></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">Invoice hash</span><span class="mono">0x5f2a…0b7d</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#5E6A8F">Tx</span><span class="mono" style="display:flex;gap:6px;align-items:center">0xc91e…44af<svg width="16" height="16" style="color:#5E6A8F"><use href="#i-copy"/></svg></span></div>
+            <div style="display:flex;justify-content:space-between"><span style="color:#5E6A8F">Time</span><b>4 Dec 2026, 14:06</b></div>
+          </div>
+          <div style="margin-top:16px;padding:10px 12px;border-radius:14px;background:#EAF0FF;font-size:12px;color:#283466">Post-quantum sealed · ML-DSA-65</div>
+        </div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-black">Open in explorer</div>
+        <div class="home-ind" style="background:#050918"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>18 Promo sheet</b>register B header</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="dim" style="background:rgba(2,4,12,.5)"></div>
+        <div class="sheet" style="padding:0 0 40px;overflow:hidden">
+          <div style="height:210px;background:#F1ECFF;position:relative;overflow:hidden">
+            <div style="position:absolute;left:-30px;top:110px;width:240px;height:240px;border-radius:50%;background:#B9A8FF"></div>
+            <div class="disp" style="position:absolute;left:60px;top:48px;font-size:96px;color:#1A1446;background:#FFB547;border:4px solid #1A1446;border-radius:14px;padding:0 18px;transform:rotate(-7deg)">$0</div>
+            <svg style="position:absolute;right:26px;top:60px;transform:rotate(-12deg)" width="120" height="88"><use href="#plane"/></svg>
+            <svg style="position:absolute;right:18px;top:16px" width="32" height="32"><circle cx="16" cy="16" r="16" fill="#1A2550"/><use href="#i-x" x="4" y="4" width="24" height="24"/></svg>
+          </div>
+          <div style="padding:22px 20px 0"><div class="t-h2">Gas is on us this month 🎉</div><div class="t-body" style="margin-top:8px">Payments go through our relayer for free, up to 50 a day.</div></div>
+          <div class="pill p-white" style="margin:28px 20px 0">Pay my first invoice</div>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ═════════ ROW 4 · ILLUSTRATION LIST ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Illustration list</h2><p>26 pieces to make. The drawings on this canvas are vector stand-ins that fix size, pose and colour. Finals are glossy renders in cobalt glass with marigold props, transparent backgrounds, 3× export.</p></div>
+  <table class="il">
+    <thead><tr><th>#</th><th>Object</th><th>Register</th><th>Where it lives</th><th>Brief</th></tr></thead>
+    <tbody>
+      <tr><td>01 Chrome S</td><td>Liquid-metal S mark</td><td><span class="reg rD">Chrome</span></td><td>Splash only</td><td>Accrue's three-arc chrome mark, in our S. Pure black ground. Used once.</td></tr>
+      <tr><td>02 The Seal</td><td>12-point rosette with check</td><td><span class="reg rA">A</span></td><td>Welcome 1, Paid, receipts, Home notice</td><td>The hero object. Cobalt glass, deep-cobalt inner disc, white check. Stamps down at "Paid".</td></tr>
+      <tr><td>03 Coin</td><td>Cobalt token with S</td><td><span class="reg rA">A</span></td><td>Welcome, Paid confetti, balance</td><td>Re-render of the existing SVG coin in cobalt. Keep its striped rim geometry.</td></tr>
+      <tr><td>04 Gold coin</td><td>Marigold token</td><td><span class="reg rA">A</span></td><td>Props around heroes</td><td>Always a prop, never alone. Scattered at 3 sizes, tilted.</td></tr>
+      <tr><td>05 Agent</td><td>Rounded robot head, gold antenna</td><td><span class="reg rA">A</span></td><td>Welcome 2, Agent tab, FAB sheet</td><td>Friendly, not cute. Visor face, cyan eyes. Replaces the current paper robot.</td></tr>
+      <tr><td>06 Shield</td><td>Cobalt shield, gold check coin</td><td><span class="reg rA">A</span></td><td>Welcome 3, safety pages</td><td>Thick bevel. Pairs with a blocked "new bank details" email card.</td></tr>
+      <tr><td>07 Receipt</td><td>Paper receipt + small seal</td><td><span class="reg rA">A</span></td><td>Receipts empty state, Welcome 4</td><td>Paper is Paper #F6F8FF, zig-zag foot, seal overlapping bottom right.</td></tr>
+      <tr><td>08 Matching pair</td><td>Two wallet cards linked</td><td><span class="reg rA">A</span></td><td>Payee onboarding, "payee verified"</td><td>One outline, one solid cobalt card, joined by a dotted line that becomes solid on match.</td></tr>
+      <tr><td>09 Locked wallet</td><td>Wallet with cobalt padlock</td><td><span class="reg rA">A</span></td><td>Payee signs wallet</td><td>The payee's version of the seal moment.</td></tr>
+      <tr><td>10 Paper plane</td><td>Cobalt plane</td><td><span class="reg rA">A</span></td><td>Pay / send moment, promo sheets</td><td>Faceted, two-tone. Accrue's plane, our colour and angle.</td></tr>
+      <tr><td>11 Stop hand</td><td>Raised glossy hand</td><td><span class="reg rA">A</span></td><td>Pause agent, Reject</td><td>The brake. Never used for errors.</td></tr>
+      <tr><td>12 Hourglass</td><td>Cobalt hourglass, gold sand</td><td><span class="reg rA">A</span></td><td>Pending tx, waiting for approval</td><td>Can loop as a slow flip.</td></tr>
+      <tr><td>13 Signature pen</td><td>Fountain pen + cobalt stroke</td><td><span class="reg rA">A</span></td><td>Payee "Sign invoice"</td><td>Ink line is the cobalt accent.</td></tr>
+      <tr><td>14 Request</td><td>Invoice sheet + coin</td><td><span class="reg rA">A</span></td><td>Invoices empty state, Request</td><td>Stacked paper, coin leaning on it.</td></tr>
+      <tr><td>15 Chain links</td><td>Two interlocked rings</td><td><span class="reg rA">A</span></td><td>Chain of custody explainer</td><td>One cobalt, one marigold.</td></tr>
+      <tr><td>16 Key (line)</td><td>Person outline + solid cobalt key</td><td><span class="reg rC">C</span></td><td>Spending-limits sheet, agent key rotate</td><td>Accrue passkey icon grammar: cream outlines, exactly one solid cobalt object.</td></tr>
+      <tr><td>17 Pair (line)</td><td>Two wallets, one solid</td><td><span class="reg rC">C</span></td><td>Setup steps header</td><td>In a corner-bracket frame like Accrue's verify screen.</td></tr>
+      <tr><td>18 Network (line)</td><td>Globe + plug</td><td><span class="reg rC">C</span></td><td>Wrong network state</td><td>"Switch to Aevum Testnet".</td></tr>
+      <tr><td>19 Wallet (line)</td><td>Wallet outline, solid cobalt clasp</td><td><span class="reg rC">C</span></td><td>Connect wallet, disconnected state</td><td></td></tr>
+      <tr><td>20 Eye (line)</td><td>Eye + solid cobalt magnifier</td><td><span class="reg rC">C</span></td><td>"Suspicious invoice text" flag</td><td>Agent spotted a possible prompt injection.</td></tr>
+      <tr><td>21 Free gas</td><td>$0 tag, plane, blob</td><td><span class="reg rB">B</span></td><td>Relayer promo sheet</td><td>Lilac ground, marigold tag, ink outlines, hand-drawn doodles.</td></tr>
+      <tr><td>22 Invite payee</td><td>Envelope + hand</td><td><span class="reg rB">B</span></td><td>Invite promo sheet</td><td>"Invite your first payee".</td></tr>
+      <tr><td>23 What's new</td><td>Small A-objects at 48px</td><td><span class="reg rA">A</span></td><td>Changelog rows</td><td>Reuse 02–15, scaled down.</td></tr>
+      <tr><td>24 Onboarding grounds</td><td>Sky, periwinkle, ultramarine</td><td><span class="reg rD">Ground</span></td><td>Welcome 1–3, Invite, Paid</td><td>Painted sky with soft clouds in blue family; fades to Abyss at the foot so pills sit on dark.</td></tr>
+      <tr><td>25 Payee portraits</td><td>Circular medallions</td><td><span class="reg rD">Photo</span></td><td>Marketing, referrals</td><td>Real photos or painted portraits, same circular slot, as Accrue Rewards.</td></tr>
+      <tr><td>26 App icon</td><td>S on cobalt glass</td><td><span class="reg rD">Brand</span></td><td>Home screen</td><td>Abyss tile, cobalt glass S, faint top highlight.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div></div>
+
+<script>
+(function(){
+  const vp=document.getElementById('vp'),w=document.getElementById('world');
+  let s=.55,x=0,y=50;
+  const apply=()=>{w.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+  const fit=()=>{s=Math.min(1,Math.max(.18,innerWidth/(w.scrollWidth||4200)));x=0;y=50;apply()};
+  const zoomAt=(f,cx,cy)=>{const n=Math.min(2.5,Math.max(.12,s*f));x=cx-(cx-x)*n/s;y=cy-(cy-y)*n/s;s=n;apply()};
+  vp.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY);else{x-=e.deltaX;y-=e.deltaY;apply()}},{passive:false});
+  const pts=new Map();let last=null,pinch=null;
+  vp.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);vp.setPointerCapture(e.pointerId);vp.classList.add('drag');last={x:e.clientX,y:e.clientY}});
+  vp.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
+    if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);const cx=(a.clientX+b.clientX)/2,cy=(a.clientY+b.clientY)/2;if(pinch)zoomAt(d/pinch,cx,cy);pinch=d;return}
+    if(last){x+=e.clientX-last.x;y+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};apply()}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){last=null;vp.classList.remove('drag')}else{const p=[...pts.values()][0];last={x:p.clientX,y:p.clientY}}};
+  vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+  const c=()=>[innerWidth/2,innerHeight/2];
+  zi.onclick=()=>zoomAt(1.25,...c());zo.onclick=()=>zoomAt(.8,...c());z1.onclick=()=>{s=1;apply()};zfit.onclick=fit;
+  fit();
+})();
+</script>
