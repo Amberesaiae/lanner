@@ -20,6 +20,8 @@ The core promise: even if the agent is fooled by a fake *"we changed our bank de
 | [docs/screens.md](docs/screens.md) | Every UI/UX screen, its contents, states and actions |
 | [docs/flows.md](docs/flows.md) | Every user and system flow, with diagrams |
 | [docs/features.md](docs/features.md) | Feature list by priority (hackathon vs launch) |
+| [design/canvas](design/canvas/spritepay-canvas.html) | The design canvas (open the file in a browser) |
+| [frontend/](frontend/README.md) | The app: React + TypeScript, runs on a simulated chain until contracts are deployed |
 
 ## Roles
 
