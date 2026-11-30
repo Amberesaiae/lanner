@@ -143,6 +143,25 @@ table.il img{width:56px;height:56px;object-fit:contain}
 .tsc div{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:9px 0}
 .ig{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 10px;text-align:center;font:500 11px var(--f-mono);color:var(--fg2)}.ig span{display:grid;gap:8px;justify-items:center}
 .ig .ic{width:52px;height:52px;border-radius:16px;background:var(--canvas);display:grid;place-items:center;color:var(--ink)}
+
+.stp{display:grid}
+.st-i{display:grid;grid-template-columns:28px 1fr;gap:14px;position:relative;padding-bottom:22px}
+.st-i:last-child{padding-bottom:0}
+.st-i::before{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:2px;background:var(--mist)}
+.st-i:last-child::before{display:none}.st-i.done::before{background:var(--lime)}
+.sd{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f-app)}
+.sd.done{background:var(--lime);color:var(--ink)}.sd.now{background:var(--ink);color:#fff}.sd.todo{border:2px solid var(--mist);color:var(--fg3)}
+.sd.wait{border:2px solid var(--marigold);background:#FFF0CC}.sd.wait i{width:8px;height:8px;border-radius:50%;background:var(--marigold)}
+.st-t{font:700 16px/1.3 var(--f-app);letter-spacing:-.01em;padding-top:3px}.st-s{font:500 13px/1.45 var(--f-app);color:var(--fg2);margin-top:2px}
+.st-i.todo .st-t{color:var(--fg3)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:46px;font:500 13.5px var(--f-app)}
+.kv+.kv{border-top:1px solid var(--line)}.kv>span:first-child{color:var(--fg2)}.kv b{font-weight:700;text-align:right}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--mist);margin:-10px auto 16px}
+.lr{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;min-height:58px}
+.lr+.lr{border-top:1px solid var(--line)}
+.lr .ic2{width:36px;height:36px;border-radius:12px;background:var(--canvas);display:grid;place-items:center;color:var(--deep)}
+.lr b{font:700 15px var(--f-app);font-variant-numeric:tabular-nums}.lr>span:nth-child(2){font:500 14.5px var(--f-app)}
+.lr .v{display:flex;align-items:center;gap:6px;color:var(--fg2)}.lr .v b{color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}}
 </style>
 
@@ -170,10 +189,12 @@ table.il img{width:56px;height:56px;object-fit:contain}
 <symbol id="i-shield" viewBox="0 0 24 24" fill="none"><path d="M18.7088 3.49534C16.8165 2.55382 14.5009 2 12 2C9.4991 2 7.1835 2.55382 5.29116 3.49534C4.36318 3.95706 3.89919 4.18792 3.4496 4.91378C3 5.63965 3 6.34248 3 7.74814V11.2371C3 16.9205 7.54236 20.0804 10.173 21.4338C10.9067 21.8113 11.2735 22 12 22C12.7265 22 13.0933 21.8113 13.8269 21.4338C16.4576 20.0804 21 16.9205 21 11.2371L21 7.74814C21 6.34249 21 5.63966 20.5504 4.91378C20.1008 4.18791 19.6368 3.95706 18.7088 3.49534Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9 11.5C9 11.5 10.4079 11.7519 11 13.5C11 13.5 12.5 10.5 15 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24" fill="none"><path d="M20 18.5011L18.349 7.93407C17.8603 4.80601 15.166 2.5 12 2.5C8.83398 2.5 6.13971 4.80601 5.65098 7.93407L4 18.5011" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20 18.5C20 16.8431 16.4183 15.5 12 15.5C7.58172 15.5 4 16.8431 4 18.5C4 20.1569 7.58172 21.5 12 21.5C16.4183 21.5 20 20.1569 20 18.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 18.5H11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
 <symbol id="i-link" viewBox="0 0 24 24" fill="none"><path d="M10 13.229C10.1416 13.4609 10.3097 13.6804 10.5042 13.8828C11.7117 15.1395 13.5522 15.336 14.9576 14.4722C15.218 14.3121 15.4634 14.1157 15.6872 13.8828L18.9266 10.5114C20.3578 9.02184 20.3578 6.60676 18.9266 5.11718C17.4953 3.6276 15.1748 3.62761 13.7435 5.11718L13.03 5.85978" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M10.9703 18.14L10.2565 18.8828C8.82526 20.3724 6.50471 20.3724 5.07345 18.8828C3.64218 17.3932 3.64218 14.9782 5.07345 13.4886L8.31287 10.1172C9.74413 8.62761 12.0647 8.6276 13.4959 10.1172C13.6904 10.3195 13.8584 10.539 14 10.7708" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none"><path d="M2 6L8.91302 9.91697C11.4616 11.361 12.5384 11.361 15.087 9.91697L22 6" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M2.01577 13.4756C2.08114 16.5412 2.11383 18.0739 3.24496 19.2094C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C11.0393 20.5122 12.9607 20.5122 14.9012 20.4634C18.0497 20.3843 19.6239 20.3448 20.7551 19.2094C21.8862 18.0739 21.9189 16.5412 21.9842 13.4756C22.0053 12.4899 22.0053 11.5101 21.9842 10.5244C21.9189 7.45886 21.8862 5.92609 20.7551 4.79066C19.6239 3.65523 18.0497 3.61568 14.9012 3.53657C12.9607 3.48781 11.0393 3.48781 9.09882 3.53656C5.95033 3.61566 4.37608 3.65521 3.24495 4.79065C2.11382 5.92608 2.08114 7.45885 2.01576 10.5244C1.99474 11.5101 1.99475 12.4899 2.01577 13.4756Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24" fill="none"><path d="M16 2V6M8 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M3 10H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.1258 14H12.0008M12.1258 18H12.0008M7.625 14H7.5M7.625 18H7.5M16.625 14H16.5M12.2508 14C12.2508 14.1381 12.1389 14.25 12.0008 14.25C11.8628 14.25 11.7508 14.1381 11.7508 14C11.7508 13.8619 11.8628 13.75 12.0008 13.75C12.1389 13.75 12.2508 13.8619 12.2508 14ZM12.2508 18C12.2508 18.1381 12.1389 18.25 12.0008 18.25C11.8628 18.25 11.7508 18.1381 11.7508 18C11.7508 17.8619 11.8628 17.75 12.0008 17.75C12.1389 17.75 12.2508 17.8619 12.2508 18ZM7.75 14C7.75 14.1381 7.63807 14.25 7.5 14.25C7.36193 14.25 7.25 14.1381 7.25 14C7.25 13.8619 7.36193 13.75 7.5 13.75C7.63807 13.75 7.75 13.8619 7.75 14ZM7.75 18C7.75 18.1381 7.63807 18.25 7.5 18.25C7.36193 18.25 7.25 18.1381 7.25 18C7.25 17.8619 7.36193 17.75 7.5 17.75C7.63807 17.75 7.75 17.8619 7.75 18ZM16.75 14C16.75 14.1381 16.6381 14.25 16.5 14.25C16.3619 14.25 16.25 14.1381 16.25 14C16.25 13.8619 16.3619 13.75 16.5 13.75C16.6381 13.75 16.75 13.8619 16.75 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
 </defs></svg>
 
 <header class="bar">
-  <div><b>SpritePay</b> <span>Design canvas v4 · light scheme · Hugeicons · drag to pan, scroll or pinch to zoom</span></div>
+  <div><b>SpritePay</b> <span>Design canvas v5 · light scheme · Hugeicons · drag to pan, scroll or pinch to zoom</span></div>
   <div class="zoom"><button id="zo" type="button">−</button><button id="zfit" type="button">Fit</button><button id="z1" type="button">100%</button><button id="zi" type="button">+</button></div>
 </header>
 
@@ -344,55 +365,45 @@ table.il img{width:56px;height:56px;object-fit:contain}
       </div></div>
 
     <div class="ab"><div class="cap"><b>06 Create account</b>sheet</div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
         <div style="height:330px;display:grid;place-items:center;margin-top:60px"><img class="art" src="art/coin-hero.png" alt="" style="width:240px"></div>
         <div class="dim"></div>
-        <div class="sheet">
-          <div style="display:flex;justify-content:space-between;align-items:center"><div class="t-h2">Create your account</div><div class="x"><svg width="18" height="18"><use href="#i-x"/></svg></div></div>
+        <div class="sheet"><div class="grab"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><div class="t-h2" style="font-size:22px">Create your account</div><div class="x"><svg class="i xs"><use href="#i-x"/></svg></div></div>
+          <div class="t-body" style="margin-top:6px">Sign in with the wallet you get paid from.</div>
           <div style="display:grid;gap:10px;margin-top:20px">
-            <div class="pill p-line" style="justify-content:flex-start;padding:0 20px;gap:14px"><span style="width:22px;height:22px;border-radius:6px;background:#F6851B"></span>Connect MetaMask</div>
-            <div class="pill p-line" style="justify-content:flex-start;padding:0 20px;gap:14px"><span style="width:22px;height:22px;border-radius:6px;background:#3B99FC"></span>WalletConnect</div>
-            <div class="pill p-line" style="justify-content:flex-start;padding:0 20px;gap:14px"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)"></span>Continue with email</div>
+            <div class="pill p-lime"><svg class="i s"><use href="#i-wallet"/></svg>Connect wallet</div>
+            <div class="pill p-line"><svg class="i s"><use href="#i-link"/></svg>WalletConnect</div>
+            <div class="pill p-line"><svg class="i s"><use href="#i-mail"/></svg>Continue with email</div>
           </div>
-          <div class="t-lbl" style="margin-top:18px;line-height:1.5;color:var(--fg3)">Runs on Aevum Testnet (chain 44005). By continuing you agree to the <u>Terms</u> and <u>Privacy policy</u>.</div>
-        </div>
-        <div class="home-ind"></div>
+          <div class="t-lbl" style="margin-top:18px;line-height:1.5;color:var(--fg3);text-align:center">Runs on Aevum Testnet · chain 44005<br>By continuing you agree to the <u>Terms</u> and <u>Privacy policy</u>.</div>
+        </div><div class="home-ind"></div>
       </div></div>
 
-    <div class="ab"><div class="cap"><b>07 Setup</b>step rail</div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
-        <div class="pad"><svg width="24" height="24"><use href="#i-back"/></svg></div>
-        <div class="pad" style="margin-top:10px"><img class="art" src="art/wallet.png" alt="" style="width:120px"></div>
-        <div class="pad" style="margin-top:22px"><div class="t-h1" style="font-size:34px">Set up safe payouts in 3 steps</div></div>
-        <div class="pad" style="margin-top:28px;display:grid;gap:18px">
-          <div style="display:flex;gap:14px;align-items:center"><span style="width:28px;height:28px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-weight:800">✓</span><b style="font-size:16px">Name your business</b></div>
-          <div style="display:flex;gap:14px;align-items:flex-start"><span style="width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;flex:none">2</span><div><b style="font-size:16px">Give your agent an ID</b><div style="display:grid;gap:8px;margin-top:10px" class="t-body"><span>✓ Takes one transaction</span><span>✓ Unlocks auto-pay for routine invoices</span><span>✓ You can pause it any time</span></div></div></div>
-          <div style="display:flex;gap:14px;align-items:center;color:var(--fg3)"><span style="width:28px;height:28px;border-radius:50%;border:2px solid var(--mist);display:grid;place-items:center;font-weight:800">3</span><b style="font-size:16px">Sign its spending limits</b></div>
-        </div>
-        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Create agent ID</div>
-        <div class="home-ind"></div>
+    <div class="ab"><div class="cap"><b>07 Setup</b>stepper</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="ib"><svg class="i s"><use href="#i-back"/></svg></span><span class="chip">Step 2 of 3</span></div>
+        <div class="pad" style="margin-top:18px"><img class="art" src="art/wallet.png" alt="" style="width:104px"></div>
+        <div class="pad" style="margin-top:14px"><div class="t-title">Set up safe payouts</div><div class="t-body" style="font-size:15px;margin-top:8px">Three short steps. You can pause everything later.</div></div>
+        <div class="pad" style="margin-top:28px"><div class="stp">
+          <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Name your business</div><div class="st-s">Kofi & Co.</div></div></div>
+          <div class="st-i"><span class="sd now">2</span><div><div class="st-t">Give your agent an ID</div><div class="st-s">One transaction. Unlocks auto-pay for routine invoices.</div></div></div>
+          <div class="st-i todo"><span class="sd todo">3</span><div><div class="st-t">Sign its spending limits</div></div></div>
+        </div></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Create agent ID</div><div class="home-ind"></div>
       </div></div>
 
     <div class="ab"><div class="cap"><b>08 Spending limits</b>the one signature</div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
         <div class="dim" style="background:rgba(10,42,36,.3)"></div>
-        <div class="sheet" style="top:70px">
-          <div style="display:flex;justify-content:flex-end"><div class="x"><svg width="18" height="18"><use href="#i-x"/></svg></div></div>
-          <div style="display:grid;place-items:center"><img class="art" src="art/key.png" alt="" style="width:130px"></div>
-          <div class="t-h2" style="text-align:center;font-size:22px;margin-top:10px">Set what your agent can spend</div>
-          <div style="background:var(--white);border-radius:20px;margin-top:20px;padding:4px 16px;box-shadow:0 0 0 1px var(--line)">
-            <div class="row-i" style="justify-content:space-between"><span>Per invoice</span><b class="num" style="font-size:16px">500 tUSD8</b></div>
-            <div class="row-i" style="justify-content:space-between"><span>Per day</span><b class="num" style="font-size:16px">2,000 tUSD8</b></div>
-            <div class="row-i" style="justify-content:space-between"><span>Only payees who signed</span><span class="chip l">Always on</span></div>
-            <div class="row-i" style="justify-content:space-between"><span>Expires</span><b class="num" style="font-size:16px">31 Dec 2026</b></div>
-          </div>
+        <div class="sheet" style="top:70px"><div class="grab"></div>
+          <div style="display:flex;justify-content:flex-end"><div class="x"><svg class="i xs"><use href="#i-x"/></svg></div></div>
+          <div style="display:grid;place-items:center;margin-top:-8px"><img class="art" src="art/key.png" alt="" style="width:104px"></div>
+          <div class="t-h2" style="text-align:center;font-size:22px;margin-top:8px">Set what your agent can spend</div>
+          <div class="grp" style="margin:20px 0 0;padding:2px 16px"><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-inv"/></svg></span><span>Per invoice</span><span class="v"><b>500</b> tUSD8<svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-clock"/></svg></span><span>Per day</span><span class="v"><b>2,000</b> tUSD8<svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-shield"/></svg></span><span>Only signed payees</span><span class="v"><span class="chip l" style="height:24px">Always on</span></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-calendar"/></svg></span><span>Expires</span><span class="v"><b>31 Dec 2026</b><svg class="i xs"><use href="#i-chev"/></svg></span></div></div>
           <div style="margin-top:14px;background:var(--deep);color:#fff;border-radius:22px;padding:16px 18px;font:500 14px/1.5 var(--f-app)">Your agent can pay up to <b style="color:var(--lime)">500 per invoice</b> and <b style="color:var(--lime)">2,000 a day</b>, only to payees who signed their own wallet.</div>
           <div class="pill p-lime" style="position:absolute;left:20px;right:20px;bottom:40px">Sign limits</div>
-        </div>
-        <div class="home-ind"></div>
+        </div><div class="home-ind"></div>
       </div></div>
   </div>
 </section>
@@ -403,33 +414,23 @@ table.il img{width:56px;height:56px;object-fit:contain}
   <div class="boards">
 
     <div class="ab"><div class="cap"><b>09 Home</b></div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
-        <div class="pad" style="display:flex;justify-content:space-between;align-items:center">
-          <div style="display:flex;gap:10px;align-items:center"><div class="av">KA</div><b style="font-size:16px">Kofi & Co.</b></div>
-          <span class="chip d">● Agent active</span>
-        </div>
-        <div class="pad" style="margin-top:16px"><div style="background:var(--deep);color:#fff;border-radius:28px;padding:22px">
-          <div style="font-size:13px;color:var(--mist);font-weight:500">tUSD8 balance</div>
-          <div class="num" style="font:800 52px/1.1 var(--f-app);letter-spacing:-.05em;margin-top:2px">12,480.00</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+          <div style="display:flex;gap:12px;align-items:center"><div class="av l">KA</div><div><div style="font:700 16px var(--f-app)">Kofi & Co.</div><div class="t-lbl" style="margin-top:2px;display:flex;align-items:center;gap:6px"><i style="width:7px;height:7px;border-radius:50%;background:#2DBE60;display:inline-block"></i>Agent active</div></div></div>
+          <span class="ib"><svg class="i s"><use href="#i-bell"/></svg></span></div>
+        <div class="pad" style="margin-top:16px"><div class="band" style="padding:22px">
+          <div class="band-k">tUSD8 balance</div><div class="band-v num" style="font-size:52px;letter-spacing:-.05em;margin-top:2px">12,480.00</div>
           <div style="display:flex;justify-content:space-between;margin-top:18px">
-            <div class="qa" style="color:#fff"><b style="background:var(--lime);box-shadow:none"><svg width="22" height="22" style="color:var(--ink)"><use href="#i-plus"/></svg></b>Request</div>
-            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg width="22" height="22" style="color:var(--lime)"><use href="#i-send"/></svg></b>Pay</div>
-            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg width="22" height="22" style="color:var(--lime)"><use href="#i-people"/></svg></b>Payees</div>
-            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg width="20" height="20" style="color:var(--lime)"><use href="#i-pause"/></svg></b>Pause</div>
-          </div></div></div>
-        <div class="pad" style="margin-top:14px"><div style="background:#FFF4D6;border-radius:22px;padding:14px 16px;display:flex;gap:12px;align-items:center">
-          <img src="art/raised-hand.png" alt="" style="width:44px">
-          <div style="flex:1"><b style="font-size:15px">2 payments need you</b><div class="t-lbl" style="margin-top:2px">One changed wallet, one new payee</div></div>
-          <div class="pill p-ink" style="height:34px;padding:0 14px;font-size:13px">Review</div></div></div>
-        <div class="pad" style="margin-top:14px"><div class="card">
-          <div style="display:flex;justify-content:space-between"><b style="font-size:13px;color:var(--fg2);font-weight:600">Agent spend today</b><span class="t-lbl num">1,240 / 2,000</span></div>
-          <div style="height:8px;border-radius:4px;background:var(--mist2);margin-top:12px;overflow:hidden"><div style="width:62%;height:100%;background:var(--lime)"></div></div>
-          <div class="row-i" style="margin-top:6px"><div class="av" style="font-size:12px">AM</div><div style="flex:1"><b style="font-size:14px">Ama Mensah Studio</b><div class="t-lbl">Paid by agent · 2m ago</div></div><b class="num" style="font-size:14px">−450.00</b></div>
-        </div></div>
-        <div class="fab"><svg width="24" height="24"><use href="#i-spark"/></svg></div>
-        <nav class="tabbar"><div class="tab on"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
-        <div class="home-ind"></div>
+            <div class="qa" style="color:#fff"><b style="background:var(--lime);box-shadow:none"><svg class="i s" style="color:var(--ink)"><use href="#i-plus"/></svg></b>Request</div>
+            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg class="i s" style="color:var(--lime)"><use href="#i-send"/></svg></b>Pay</div>
+            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg class="i s" style="color:var(--lime)"><use href="#i-people"/></svg></b>Payees</div>
+            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg class="i s" style="color:var(--lime)"><use href="#i-pause"/></svg></b>Pause</div></div></div></div>
+        <div class="sh"><span>Needs you</span><em>2 invoices</em></div>
+        <div class="grp"><div class="li"><div class="av bad">NL<span class="vb"><svg class="i xxs"><use href="#i-unlink"/></svg></span></div><div><div class="n">Northline Logistics</div><div class="s r">Wallet differs from last time</div></div><div class="a">1,860.00<small>Due Fri</small></div></div><div class="li"><div class="av amb">EF<span class="vb"><svg class="i xxs"><use href="#i-warn"/></svg></span></div><div><div class="n">Efua Design Lab</div><div class="s a2">First payment to this payee</div></div><div class="a">780.00<small>Due 4 Dec</small></div></div></div>
+        <div class="sh"><span>Agent today</span><em>Resets at midnight</em></div>
+        <div class="grp" style="padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 15px var(--f-app)">Spent</span><span class="num" style="font:500 13px var(--f-app);color:var(--fg2)"><b style="color:var(--ink);font-size:15px">1,240</b> of 2,000</span></div><div style="height:10px;border-radius:5px;background:var(--mist2);overflow:hidden;margin-top:12px"><div style="width:62%;height:100%;background:var(--lime);border-radius:5px"></div></div></div>
+        <div class="fab"><svg class="i"><use href="#i-spark"/></svg></div>
+        <nav class="tabbar"><div class="tab on"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav><div class="home-ind"></div>
       </div></div>
 
     <div class="ab"><div class="cap"><b>10 Invoices</b>status band · rows carry their own verification</div>
@@ -471,39 +472,29 @@ table.il img{width:56px;height:56px;object-fit:contain}
       </div></div>
 
     <div class="ab"><div class="cap"><b>12 Agent</b>identity, limits, brake</div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
-        <div class="pad"><div style="font:800 28px var(--f-app);letter-spacing:-.03em">Agent</div></div>
-        <div class="pad" style="margin-top:14px"><div style="background:var(--deep);color:#fff;border-radius:28px;display:flex;gap:16px;align-items:center;padding:20px">
-          <img src="art/agent.png" alt="" style="width:92px">
-          <div><b style="font-size:18px">Payables agent</b><div class="mono" style="color:var(--mist);margin-top:4px">ERC-8004 · #0017</div><span class="chip l" style="margin-top:10px">Active</span></div></div></div>
-        <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-          <div class="card"><div class="t-lbl">Paid this week</div><div class="num" style="font:800 34px/1 var(--f-app);letter-spacing:-.03em;margin-top:8px">14</div></div>
-          <div class="card"><div class="t-lbl">Held for you</div><div class="num" style="font:800 34px/1 var(--f-app);letter-spacing:-.03em;margin-top:8px;color:#B57900">2</div></div>
-        </div>
-        <div class="pad" style="margin-top:10px"><div class="card" style="padding:4px 18px">
-          <div class="row-i" style="justify-content:space-between"><span>Per invoice</span><span class="chip">500</span></div>
-          <div class="row-i" style="justify-content:space-between"><span>Per day</span><span class="chip">2,000</span></div>
-          <div class="row-i" style="justify-content:space-between"><span>Limits expire</span><span style="display:flex;gap:6px;align-items:center;color:var(--fg2)">31 Dec <svg width="18" height="18"><use href="#i-chev"/></svg></span></div>
-        </div></div>
-        <div style="position:absolute;bottom:110px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ink">Pause agent</div><div class="pill p-mist" style="color:var(--ruby)">Revoke</div></div>
-        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab on"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
-        <div class="home-ind"></div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="t-title">Agent</div><span class="ib"><svg class="i s"><use href="#i-bell"/></svg></span></div>
+        <div class="pad" style="margin-top:16px"><div class="band" style="display:flex;gap:16px;align-items:center;padding:18px 20px">
+          <img src="art/agent.png" alt="" style="width:88px"><div><div style="font:800 20px var(--f-app);letter-spacing:-.02em">Payables agent</div><div class="mono" style="color:var(--mist);margin-top:4px">ERC-8004 · #0017</div><span class="chip l" style="margin-top:10px">Active</span></div></div></div>
+        <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+          <div class="card" style="padding:16px 18px"><div class="t-lbl">Paid this week</div><div class="num" style="font:800 34px/1 var(--f-app);letter-spacing:-.03em;margin-top:8px">14</div></div>
+          <div class="card" style="padding:16px 18px"><div class="t-lbl">Held for you</div><div class="num" style="font:800 34px/1 var(--f-app);letter-spacing:-.03em;margin-top:8px;color:#B57900">2</div></div></div>
+        <div class="sh"><span>Spending limits</span><em>Signed 12 Aug</em></div>
+        <div class="grp" style="padding:2px 16px"><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-inv"/></svg></span><span>Per invoice</span><span class="v"><b>500</b><svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-clock"/></svg></span><span>Per day</span><span class="v"><b>2,000</b><svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-calendar"/></svg></span><span>Expires</span><span class="v"><b>31 Dec</b><svg class="i xs"><use href="#i-chev"/></svg></span></div></div>
+        <div style="position:absolute;bottom:108px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="pill p-ink"><svg class="i s"><use href="#i-pause"/></svg>Pause</div><div class="pill p-mist" style="color:var(--ruby)">Revoke</div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab on"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav><div class="home-ind"></div>
       </div></div>
 
     <div class="ab"><div class="cap"><b>13 Empty state</b>one object, one sentence</div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
-        <div class="pad"><div style="font:800 28px var(--f-app);letter-spacing:-.03em">Receipts</div></div>
-        <div class="pad" style="display:flex;gap:8px;margin-top:16px"><span class="pill p-ink" style="height:36px;padding:0 16px;font-size:13px">All</span><span class="pill p-mist" style="height:36px;padding:0 16px;font-size:13px">By agent</span><span class="pill p-mist" style="height:36px;padding:0 16px;font-size:13px">By people</span></div>
-        <div class="pad" style="display:grid;place-items:center;margin-top:100px;text-align:center">
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="t-title">Receipts</div><span class="ib"><svg class="i s"><use href="#i-search"/></svg></span></div>
+        <div class="pad" style="margin-top:16px"><div class="seg"><b class="on">All</b><b>By agent</b><b>By people</b></div></div>
+        <div class="pad" style="display:grid;place-items:center;margin-top:84px;text-align:center">
           <img class="art float" src="art/receipt.png" alt="" style="width:150px">
-          <b style="font-size:16px;margin-top:14px">No receipts yet.</b>
-          <div class="t-body" style="margin-top:6px;max-width:250px">Each payment you make shows up here with proof anyone can check.</div>
-        </div>
-        <div class="pad" style="position:absolute;bottom:120px;left:0;right:0"><div class="pill p-lime">Request your first invoice</div></div>
-        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab on"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
-        <div class="home-ind"></div>
+          <div class="t-h2" style="margin-top:18px">No receipts yet</div>
+          <div class="t-body" style="margin-top:6px;max-width:250px;font-size:15px">Each payment you make shows up here with proof anyone can check.</div></div>
+        <div class="pad" style="position:absolute;bottom:112px;left:0;right:0"><div class="pill p-lime">Request your first invoice</div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab on"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav><div class="home-ind"></div>
       </div></div>
   </div>
 </section>
@@ -513,35 +504,29 @@ table.il img{width:56px;height:56px;object-fit:contain}
   <div class="rowhead"><h2>Payee & public</h2><p>The payee signs once, follows the payment, and gets a receipt anyone can open without logging in.</p></div>
   <div class="boards">
     <div class="ab"><div class="cap"><b>14 Invite</b>payee lands from a link</div>
-      <div class="ph" style="background:#E8FFD2">
-        <div class="sb"><span>9:41</span><i></i></div>
-        <div style="text-align:center;margin-top:24px"><div class="av" style="margin:0 auto;width:68px;height:68px;font-size:22px;background:var(--deep);color:var(--lime)">KA</div><div style="font:600 14px var(--f-app);margin-top:10px;color:var(--fg2)">Kofi & Co.</div></div>
-        <div class="pad" style="text-align:center;margin-top:10px"><div style="font:600 15px var(--f-app);color:var(--fg2)">wants to pay you</div><div class="num" style="font:800 64px/1.05 var(--f-app);letter-spacing:-.05em;margin-top:6px">780.00</div><div style="font:600 14px var(--f-app);color:var(--fg2);margin-top:2px">tUSD8 · due 4 Dec</div></div>
-        <div style="margin:60px 20px 0;background:var(--white);border-radius:28px;padding:18px;box-shadow:0 20px 40px -28px rgba(10,42,36,.45);position:relative">
-          <img class="art" src="art/signature-pen.png" alt="" style="position:absolute;right:10px;top:-62px;width:104px">
-          <div style="font:700 14px var(--f-app)">INV-1043 · Brand refresh</div>
-          <div class="t-lbl" style="margin-top:4px">Due 4 Dec 2026</div>
-          <div style="margin-top:12px;padding:12px;border-radius:16px;background:var(--canvas)"><div class="t-lbl">Pay to your wallet</div><div class="mono" style="font-size:14px;margin-top:4px">0x2B8c…E47a</div></div>
-          <div class="t-lbl" style="margin-top:12px;line-height:1.45">Signing tells SpritePay this is the only wallet your money may go to.</div>
-        </div>
-        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Sign my wallet</div>
-        <div class="home-ind"></div>
+      <div class="ph" style="background:#E8FFD2"><div class="sb"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:18px"><div class="av" style="margin:0 auto;width:64px;height:64px;font-size:20px;background:var(--deep);color:var(--lime)">KA</div><div style="font:600 15px var(--f-app);margin-top:10px;color:var(--fg2)">Kofi & Co. wants to pay you</div></div>
+        <div class="pad" style="text-align:center;margin-top:6px"><div class="num" style="font:800 64px/1.05 var(--f-app);letter-spacing:-.05em">780.00</div><div style="font:600 14px var(--f-app);color:var(--fg2);margin-top:2px">tUSD8</div></div>
+        <div style="margin:92px 20px 0;background:var(--white);border-radius:28px;padding:6px 18px;box-shadow:0 20px 40px -28px rgba(10,42,36,.45);position:relative">
+          <img class="art" src="art/signature-pen.png" alt="" style="position:absolute;right:18px;top:-90px;width:76px">
+          <div class="kv"><span>Invoice</span><b>INV-1043 · Brand refresh</b></div>
+          <div class="kv"><span>Due</span><b>4 Dec 2026</b></div>
+          <div class="kv"><span>Pay to</span><b class="mono" style="font-size:14px">0x2B8c…E47a</b></div></div>
+        <div class="pad" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px"><svg class="i s" style="color:var(--deep);margin-top:1px"><use href="#i-shield"/></svg><div class="t-body" style="font-size:13px;color:var(--deep)">Signing makes this the only wallet your money can go to.</div></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Sign my wallet</div><div class="home-ind"></div>
       </div></div>
 
     <div class="ab"><div class="cap"><b>15 Payment tracker</b></div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
-        <div class="pad"><svg width="24" height="24"><use href="#i-back"/></svg></div>
-        <div class="pad" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center"><div><div class="t-lbl">From Kofi & Co.</div><div class="num" style="font:800 40px/1.1 var(--f-app);letter-spacing:-.04em;margin-top:4px">780.00</div></div><img class="art" src="art/hourglass.png" alt="" style="width:70px"></div>
-        <div class="pad" style="margin-top:22px"><span class="chip m" style="height:32px;font-size:13px">Waiting for approval</span></div>
-        <div class="pad" style="margin-top:12px"><div class="card" style="padding:22px">
-          <div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-size:12px;font-weight:800">✓</span><span style="width:2px;height:34px;background:var(--lime)"></span></div><div><b>Signed</b><div class="t-lbl">You · 10:02</div></div></div>
-          <div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font-size:12px;font-weight:800">✓</span><span style="width:2px;height:34px;background:var(--mist)"></span></div><div><b>Checked by agent</b><div class="t-lbl">New payee · sent to a person</div></div></div>
-          <div style="display:flex;gap:14px"><div style="display:flex;flex-direction:column;align-items:center"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--marigold);display:grid;place-items:center"><span style="width:8px;height:8px;border-radius:50%;background:var(--marigold)"></span></span><span style="width:2px;height:34px;background:var(--mist)"></span></div><div><b>Waiting for approval</b><div class="t-lbl">Usually under an hour</div></div></div>
-          <div style="display:flex;gap:14px;color:var(--fg3)"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--mist)"></span><b>Paid</b></div>
-        </div></div>
-        <div class="pad t-body" style="margin-top:14px;font-size:13px">We'll notify you the moment it lands.</div>
-        <div class="home-ind"></div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="ib"><svg class="i s"><use href="#i-back"/></svg></span><span class="chip m"><svg class="i xxs"><use href="#i-clock"/></svg>Waiting for approval</span></div>
+        <div class="pad" style="margin-top:20px;display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t-lbl" style="font-size:14px">From Kofi & Co.</div><div class="num" style="font:800 52px/1.05 var(--f-app);letter-spacing:-.05em;margin-top:4px">780.00</div></div><img class="art" src="art/hourglass.png" alt="" style="width:64px;margin-bottom:6px"></div>
+        <div class="pad" style="margin-top:22px"><div class="card" style="padding:22px"><div class="stp">
+          <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Signed</div><div class="st-s">You · 10:02</div></div></div>
+          <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Checked by agent</div><div class="st-s">New payee, so a person decides</div></div></div>
+          <div class="st-i"><span class="sd wait"><i></i></span><div><div class="st-t">Waiting for approval</div><div class="st-s">Usually under an hour</div></div></div>
+          <div class="st-i todo"><span class="sd todo"></span><div><div class="st-t">Paid</div></div></div></div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="grp" style="margin:0;padding:2px 18px"><div class="kv"><span>Invoice</span><b>INV-1043</b></div><div class="kv"><span>Your wallet</span><b class="mono" style="font-size:13px">0x2B8c…E47a</b></div></div></div>
+        <div class="pad t-body" style="margin-top:14px;text-align:center;font-size:13px">We'll notify you the moment it lands.</div><div class="home-ind"></div>
       </div></div>
 
     <div class="ab"><div class="cap"><b>16 Paid</b>the reward moment</div>
@@ -555,31 +540,26 @@ table.il img{width:56px;height:56px;object-fit:contain}
       </div></div>
 
     <div class="ab"><div class="cap"><b>17 Public receipt</b>no login · shareable</div>
-      <div class="ph">
-        <div class="sb"><span>9:41</span><i></i></div>
-        <div class="pad" style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">SpritePay receipt</b><span class="chip l">Verified on Aevum</span></div>
-        <div style="margin:18px 20px 0;background:var(--white);border-radius:28px;padding:22px;box-shadow:0 20px 40px -28px rgba(10,42,36,.45)">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t-lbl">Amount</div><div class="num" style="font:800 36px var(--f-app);letter-spacing:-.04em">780.00</div><div class="t-lbl">tUSD8</div></div><img src="art/shield.png" alt="" style="width:64px"></div>
-          <div style="height:1px;background:var(--line);margin:18px 0"></div>
-          <div style="display:grid;gap:12px;font-size:13px">
-            <div style="display:flex;justify-content:space-between"><span class="t-lbl">Payer</span><b>Kofi & Co.</b></div>
-            <div style="display:flex;justify-content:space-between"><span class="t-lbl">Payee</span><b>Efua Design Lab</b></div>
-            <div style="display:flex;justify-content:space-between"><span class="t-lbl">Approved by</span><b>Kofi Asante</b></div>
-            <div style="display:flex;justify-content:space-between"><span class="t-lbl">Invoice hash</span><span class="mono">0x5f2a…0b7d</span></div>
-            <div style="display:flex;justify-content:space-between;align-items:center"><span class="t-lbl">Tx</span><span class="mono" style="display:flex;gap:6px;align-items:center">0xc91e…44af<svg width="16" height="16" style="color:var(--fg2)"><use href="#i-copy"/></svg></span></div>
-            <div style="display:flex;justify-content:space-between"><span class="t-lbl">Time</span><b>4 Dec 2026, 14:06</b></div>
-          </div>
-          <div style="margin-top:16px;padding:10px 12px;border-radius:14px;background:var(--canvas);font-size:12px;color:var(--deep)">Post-quantum sealed · ML-DSA-65</div>
-        </div>
-        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Open in explorer</div>
-        <div class="home-ind"></div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><b style="font-size:16px">SpritePay receipt</b><span class="chip l"><svg class="i xxs"><use href="#i-shield"/></svg>Verified on Aevum</span></div>
+        <div style="margin:18px 20px 0;background:var(--white);border-radius:28px;padding:22px 20px 8px;box-shadow:0 20px 40px -28px rgba(10,42,36,.45)">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="t-lbl" style="font-size:13px">Amount paid</div><div class="num" style="font:800 44px/1.05 var(--f-app);letter-spacing:-.05em;margin-top:4px">780.00</div><div class="t-lbl" style="margin-top:2px">tUSD8</div></div><img src="art/shield.png" alt="" style="width:64px"></div>
+          <div style="margin-top:14px">
+            <div class="kv"><span>Payer</span><b>Kofi & Co.</b></div>
+            <div class="kv"><span>Payee</span><b>Efua Design Lab</b></div>
+            <div class="kv"><span>Approved by</span><b>Kofi Asante</b></div>
+            <div class="kv"><span>Time</span><b>4 Dec 2026, 14:06</b></div>
+            <div class="kv"><span>Invoice hash</span><b class="mono">0x5f2a…0b7d</b></div>
+            <div class="kv"><span>Transaction</span><b class="mono" style="display:flex;gap:6px;align-items:center">0xc91e…44af<svg class="i xs" style="color:var(--fg2)"><use href="#i-copy"/></svg></b></div></div></div>
+        <div class="pad" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--mist2);font:500 13px var(--f-app);color:var(--deep)"><svg class="i s"><use href="#i-key"/></svg>Post-quantum sealed · ML-DSA-65</div></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Open in explorer</div><div class="home-ind"></div>
       </div></div>
 
     <div class="ab"><div class="cap"><b>18 Chain of custody</b>explainer sheet</div>
       <div class="ph">
         <div class="sb"><span>9:41</span><i></i></div>
         <div class="dim" style="background:rgba(10,42,36,.3)"></div>
-        <div class="sheet" style="padding:0 0 40px;overflow:hidden">
+        <div class="sheet" style="padding:0 0 40px;overflow:hidden;top:auto">
           <div style="height:200px;background:var(--deep);display:grid;place-items:center;position:relative"><img class="art" src="art/linked-rings.png" alt="" style="width:200px"><div class="x" style="position:absolute;right:16px;top:16px"><svg width="18" height="18"><use href="#i-x"/></svg></div></div>
           <div style="padding:22px 20px 0"><div class="t-h2">Only the payee can change where they're paid</div><div class="t-body" style="margin-top:8px">Every wallet change needs the payee's own signature. Your agent can't do it, and neither can an email.</div></div>
           <div class="pill p-lime" style="margin:28px 20px 0">Got it</div>
