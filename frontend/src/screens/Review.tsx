@@ -10,6 +10,16 @@ import { useApp } from '../state/app';
 import { invoiceById } from '../state/selectors';
 import { reviewModel } from '../state/review';
 import { dayShort } from '../domain/format';
+import type { HoldReason } from '../domain/types';
+
+/** The illustration that shows what went wrong. Only the look-alike pair carries meaning on its own, so only it has alt text. */
+const REASON_ART: Partial<Record<HoldReason, { name: string; w: number; alt: string }>> = {
+  'wallet-mismatch': { name: 'lookalike-pair', w: 180, alt: 'Two wallet addresses that look the same but differ in the middle' },
+  'recent-change': { name: 'rotate-wallet', w: 120, alt: '' },
+  'recovery-pending': { name: 'recovery-lock', w: 120, alt: '' },
+  funds: { name: 'allowance-tap', w: 120, alt: '' },
+  'agent-inactive': { name: 'agent-paused', w: 110, alt: '' },
+};
 
 /** The hero screen: verdict → evidence → action. What it says depends on why the agent stopped. */
 export function Review() {
@@ -49,6 +59,11 @@ export function Review() {
         <span />
       </div>
 
+      {held && m.reason && REASON_ART[m.reason] && (
+        <div className="pad" style={{ marginTop: 14 }}>
+          <img className="art" src={`/art/${REASON_ART[m.reason]!.name}.png`} alt={REASON_ART[m.reason]!.alt} width={REASON_ART[m.reason]!.w} style={{ display: 'block' }} />
+        </div>
+      )}
       <div className="pad" style={{ marginTop: 20 }}>
         <h1 className="t-title" style={{ fontSize: 38, lineHeight: 1 }}>{held ? <>{m.headline[0]}{m.headline[1] && <>{' '}<br />{m.headline[1]}</>}</> : inv.status === 'rejected' ? 'You rejected this invoice' : 'Waiting for the payee'}</h1>
         <p className="t-body" style={{ marginTop: 10 }}>{held ? m.sub : 'Nothing has been sent.'}</p>

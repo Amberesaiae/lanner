@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './state/app';
 import type { Services } from './services';
 import { BusinessLayout, Device, ErrorState, Loading, Rail } from './ui/shell';
+import { RequestSheet } from './screens/Sheets';
 import { Welcome } from './screens/Welcome';
 import { Setup } from './screens/Setup';
 import { Home } from './screens/Home';
@@ -36,7 +37,7 @@ export function Routing() {
       <Route path="/" element={<Index />} />
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/setup" element={<Setup />} />
-      <Route element={<BusinessLayout />}>
+      <Route element={<BusinessLayout compose={(close) => <RequestSheet onClose={close} />} />}>
         <Route path="/home" element={<Home />} />
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/invoices/:id" element={<Review />} />

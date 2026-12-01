@@ -15,6 +15,22 @@ export const HOLD_LINE: Record<HoldReason, { line: string; tone: Tone }> = {
   unregistered: { line: 'Waiting for their payout wallet', tone: 'neutral' },
 };
 
+/** Two-word status for list chips. The full sentence lives on the review screen. */
+export const HOLD_CHIP: Record<HoldReason, string> = {
+  'wallet-mismatch': 'Wallet differs', 'recent-change': 'Wallet changed', 'recovery-pending': 'Change pending', 'new-payee': 'New payee',
+  'over-limit': 'Over limit', 'daily-cap': 'Daily cap', funds: 'Low funds', 'agent-inactive': 'Agent off', unregistered: 'No wallet yet',
+};
+
+export function invoiceChip(i: Invoice): { label: string; tone: Tone | 'paid' } {
+  switch (i.status) {
+    case 'held': return { label: HOLD_CHIP[i.hold?.reason ?? 'new-payee'], tone: HOLD_LINE[i.hold?.reason ?? 'new-payee'].tone };
+    case 'awaiting-payee': return i.confirmationRequested ? { label: 'Asked to confirm', tone: 'new' } : { label: 'Waiting', tone: 'neutral' };
+    case 'ready': return { label: 'Queued', tone: 'neutral' };
+    case 'rejected': return { label: 'Rejected', tone: 'neutral' };
+    case 'paid': return { label: i.paid?.by === 'agent' ? 'Agent paid' : 'You paid', tone: 'paid' };
+  }
+}
+
 export function invoiceLine(i: Invoice): { line: string; tone: Tone } {
   switch (i.status) {
     case 'held': return HOLD_LINE[i.hold?.reason ?? 'new-payee'];

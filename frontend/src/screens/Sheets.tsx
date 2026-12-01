@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isAddress } from 'viem';
 import { Art, Avatar, Button, Field, Group, Sheet } from '../ui/primitives';
-import { Icon } from '../ui/Icon';
+import { Icon, type IconName } from '../ui/Icon';
 import { WalletChip } from '../ui/wallet';
 import { useApp } from '../state/app';
 import { payees as listPayees } from '../state/selectors';
@@ -17,13 +17,13 @@ import { FLAG_COPY, mergeDrafts, parseEmail, type IntakeDraft } from '../domain/
 const dateInput = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 /** Business asks a payee for an invoice and gets a link to send (screen 2.3). */
-export function RequestSheet({ onClose }: { onClose: () => void }) {
+export function RequestSheet({ onClose, start = 'form' }: { onClose: () => void; start?: 'form' | 'paste' }) {
   const { actions, token, now, services, snapshot } = useApp();
   const toast = useToast();
   const { busy, error, run } = useTask();
   const real = services.chain.kind === 'viem';
   const [f, setF] = useState({ payee: '', address: '', claimed: '', amount: '', memo: '', due: dateInput(now + 7 * 86_400_000) });
-  const [step, setStep] = useState<'form' | 'paste'>('form');
+  const [step, setStep] = useState<'form' | 'paste'>(start);
   const [draft, setDraft] = useState<IntakeDraft | null>(null);
 
   const fromEmail = (d: IntakeDraft) => {
@@ -242,6 +242,31 @@ export function PaySheet({ invoiceId, expectedWallet, amountLabel, who, onPaid, 
           {check.state === 'checking' ? 'Checking…' : 'Pay now'}
         </Button>
         <Button variant="mist" onClick={onClose}>Cancel</Button>
+      </div>
+    </Sheet>
+  );
+}
+
+/** OKX's "Share this image": the thing being shared, then round exits. No account, no tracking. */
+export function ShareSheet({ url, text, card, onClose }: { url: string; text: string; card: React.ReactNode; onClose: () => void }) {
+  const toast = useToast();
+  const enc = encodeURIComponent;
+  const canNative = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const exits: { icon: IconName; label: string; go: () => void | Promise<void> }[] = [
+    { icon: 'copy', label: 'Copy link', go: async () => toast.say((await copyText(url)) ? 'Receipt link copied' : 'Copy failed') },
+    { icon: 'twitter', label: 'X', go: () => void window.open(`https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}`, '_blank', 'noopener') },
+    { icon: 'whatsapp', label: 'WhatsApp', go: () => void window.open(`https://wa.me/?text=${enc(`${text} ${url}`)}`, '_blank', 'noopener') },
+    { icon: 'mail', label: 'Email', go: () => { location.href = `mailto:?subject=${enc('Payment receipt')}&body=${enc(`${text}\n${url}`)}`; } },
+    ...(canNative ? [{ icon: 'more' as IconName, label: 'More', go: async () => { try { await navigator.share({ title: 'Payment receipt', text, url }); } catch { /* dismissed */ } } }] : []),
+  ];
+  return (
+    <Sheet title="Share this receipt" onClose={onClose}>
+      <div style={{ marginTop: 14 }}>{card}</div>
+      <p className="t-small" style={{ marginTop: 10, textAlign: 'center' }}>Anyone with the link can check it against the chain. No sign-in.</p>
+      <div className="share-exits">
+        {exits.map((e) => (
+          <button key={e.label} type="button" onClick={() => void e.go()}><span><Icon name={e.icon} size={20} /></span>{e.label}</button>
+        ))}
       </div>
     </Sheet>
   );

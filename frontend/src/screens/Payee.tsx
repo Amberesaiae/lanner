@@ -63,7 +63,7 @@ function RecoverySheet({ payee, onClose }: { payee: Address; onClose: () => void
 }
 
 function BadLink() {
-  return <ErrorState title="This invoice link isn’t valid" body="Ask the business to send it again. The link has to be copied in full." />;
+  return <ErrorState art="link-broken" title="This invoice link isn’t valid" body="Ask the business to send it again. The link has to be copied in full." />;
 }
 
 /** The payee's view of what they are asked to sign (flow F2/F3). */

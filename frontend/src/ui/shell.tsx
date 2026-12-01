@@ -43,15 +43,24 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: '/receipts', label: 'Receipts', icon: 'receipts' },
 ];
 
-export function TabBar() {
+/** Four destinations and one raised action in the middle: asking for an invoice, from anywhere. */
+export function TabBar({ onCompose }: { onCompose?: () => void }) {
+  const tab = (t: (typeof TABS)[number]) => (
+    <NavLink key={t.to} to={t.to} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}>
+      <span className="pillico"><Icon name={t.icon} size={24} /></span>
+      {t.label}
+    </NavLink>
+  );
   return (
-    <nav className="tabbar" aria-label="Main">
-      {TABS.map((t) => (
-        <NavLink key={t.to} to={t.to} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}>
-          <span className="pillico"><Icon name={t.icon} size={24} /></span>
-          {t.label}
-        </NavLink>
-      ))}
+    <nav className={`tabbar ${onCompose ? 'five' : ''}`} aria-label="Main">
+      {TABS.slice(0, 2).map(tab)}
+      {onCompose && (
+        <button type="button" className="tab compose" onClick={onCompose} aria-label="Request an invoice">
+          <span className="disc"><Icon name="add" size={24} /></span>
+          Request
+        </button>
+      )}
+      {TABS.slice(2).map(tab)}
     </nav>
   );
 }
@@ -65,15 +74,17 @@ export function AgentFab() {
 }
 
 /** Business area: needs a signed-in business. Detail screens hide the tab bar. */
-export function BusinessLayout() {
+export function BusinessLayout({ compose }: { compose?: (close: () => void) => ReactNode }) {
   const { onboarded, phase } = useApp();
   const { pathname } = useLocation();
+  const [composing, setComposing] = useState(false);
   if (phase === 'booting') return <Loading />;
   if (!onboarded) return <Navigate to="/welcome" replace />;
   return (
     <>
       <Outlet />
-      {!/^\/invoices\/.+/.test(pathname) && <TabBar />}
+      {!/^\/invoices\/.+/.test(pathname) && <TabBar onCompose={compose ? () => setComposing(true) : undefined} />}
+      {composing && compose?.(() => setComposing(false))}
     </>
   );
 }
@@ -103,10 +114,10 @@ export function EmptyState({ art, title, body, action }: { art: ReactNode; title
   );
 }
 
-export function ErrorState({ title, body, onRetry }: { title: string; body: string; onRetry?: () => void }) {
+export function ErrorState({ title, body, onRetry, art }: { title: string; body: string; onRetry?: () => void; art?: string }) {
   return (
     <div className="state" role="alert">
-      <Icon name="warn" size={24} />
+      {art ? <img src={`/art/${art}.png`} alt="" width={120} style={{ display: 'block' }} /> : <Icon name="warn" size={24} />}
       <h1 className="t-h2">{title}</h1>
       <p className="t-body">{body}</p>
       {onRetry && <div style={{ width: 200 }}><Button variant="ink" onClick={onRetry}>Try again</Button></div>}

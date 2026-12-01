@@ -4,6 +4,7 @@ import { Art, Button, Chip, Group, KeyValue } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { WalletBlock, plain } from '../ui/wallet';
 import { ErrorState, Loading, useToast } from '../ui/shell';
+import { ShareSheet } from './Sheets';
 import { useApp } from '../state/app';
 import { explorerTx } from '../config';
 import { fromInvoiceRef, sameAddress } from '../domain/invoice';
@@ -16,6 +17,7 @@ export function PublicReceipt() {
   const { hash = '' } = useParams();
   const app = useApp();
   const nav = useNavigate();
+  const [sharing, setSharing] = useState(false);
   const toast = useToast();
   const [r, setR] = useState<PaymentReceipt | null | 'loading'>('loading');
   const [hist, setHist] = useState<WalletEvent[]>([]);
@@ -32,7 +34,7 @@ export function PublicReceipt() {
   }, [app.services.chain, hash]);
 
   if (r === 'loading') return <Loading label="Loading receipt" />;
-  if (!r) return <ErrorState title="No receipt for this payment" body="The link may be wrong, or the transaction isn’t a SpritePay payment." />;
+  if (!r) return <ErrorState art="link-broken" title="No receipt for this payment" body="The link may be wrong, or the transaction isn’t a SpritePay payment." />;
 
   const local = app.snapshot.invoices.find((i) => i.paid?.txHash === r.txHash);
   const id = fromInvoiceRef(r.invoiceRef);
@@ -52,7 +54,7 @@ export function PublicReceipt() {
           <div className="t-lbl" style={{ fontSize: 14 }}>{local ? `${app.snapshot.businessName} paid ${local.payeeName}` : `${id} was paid`}</div>
           <div className="fig num" style={{ fontSize: 56, marginTop: 6 }}>{app.fmt.amount(r.amount)}<small>{app.fmt.symbol}</small></div>
         </div>
-        <Art name="shield" width={58} />
+        <Art name="paid-seal" width={64} />
       </div>
       <div className="pad" style={{ marginTop: 18 }}>
         <WalletBlock wide tone="signed" label="Paid to" tag="Registered wallet" who={`${local?.payeeName ?? short(r.payee)}${registeredAt ? ` · registered ${dayTime(registeredAt.at)}` : ''}`} chars={plain(r.wallet)} foot="The only wallet this payee registered" />
@@ -71,9 +73,21 @@ export function PublicReceipt() {
           </div>
         </Group>
       </div>
+      {sharing && (
+        <ShareSheet url={here} onClose={() => setSharing(false)}
+          text={`Paid ${app.fmt.amount(r.amount)} ${app.fmt.symbol} to the wallet ${local?.payeeName ?? 'the payee'} registered. Verify it:`}
+          card={<div className="share-card">
+            <div className="sc-top"><img src="/art/logo-mark.png" alt="" width={28} height={28} /><b>SpritePay</b><span className="chip lime"><Icon name="shield" size={13} />Verified</span></div>
+            <div className="sc-amt num">{app.fmt.amount(r.amount)}<small>{app.fmt.symbol}</small></div>
+            <div className="sc-row"><span>Paid to</span><b className="mono">{short(r.wallet)}</b></div>
+            <div className="sc-row"><span>Invoice</span><b>{id}</b></div>
+            <div className="sc-row"><span>When</span><b>{dayTime(r.at)}</b></div>
+            <img className="sc-seal" src="/art/paid-seal.png" alt="" width={70} />
+          </div>} />
+      )}
       <div className="foot">
         {explorer && <a className="btn lime" href={explorer} target="_blank" rel="noreferrer">Open in explorer</a>}
-        <Button variant={explorer ? 'mist' : 'lime'} icon="copy" onClick={async () => toast.say((await copyText(here)) ? 'Receipt link copied' : 'Copy failed')}>Copy receipt link</Button>
+        <Button variant={explorer ? 'mist' : 'lime'} icon="share" onClick={() => setSharing(true)}>Share receipt</Button>
         {app.onboarded && <Button variant="ghost" size="md" onClick={() => nav('/receipts')}>Back to receipts</Button>}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Art, Button, Chip, Sheet } from '../ui/primitives';
+import { WalletLogos } from '../ui/web3';
 import { useApp } from '../state/app';
 import { useTask } from '../lib/hooks';
 
@@ -82,9 +83,8 @@ function AuthSheet({ onClose }: { onClose: () => void }) {
       <p className="t-body" style={{ marginTop: 6 }}>Sign in with the wallet you pay from.</p>
       <div className="stack" style={{ marginTop: 20 }}>
         <Button icon="wallet" loading={busy} onClick={go}>Connect wallet</Button>
-        <Button variant="line" icon="link" disabled>WalletConnect · soon</Button>
-        <Button variant="line" icon="mail" disabled>Continue with email · soon</Button>
       </div>
+      <div style={{ marginTop: 16 }}><WalletLogos walletConnect={!!services.config.walletConnectProjectId} /></div>
       {error && <p className="inline-err" role="alert">{error}</p>}
       <p className="t-lbl" style={{ textAlign: 'center', marginTop: 18, lineHeight: 1.5, color: 'var(--fg3)' }}>
         Runs on {network.name} · chain {network.chainId}.{services.demo && <><br />Demo build: the wallet and chain are simulated.</>}
