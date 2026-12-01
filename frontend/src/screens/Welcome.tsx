@@ -34,7 +34,7 @@ export function Welcome() {
   if (splash)
     return (
       <div className="splash" role="img" aria-label="SpritePay">
-        <Pic name="logo-mark" alt="" width={104} />
+        <div className="splash-hero"><span className="splash-halo" /><Pic name="agent" alt="" width={150} /></div>
         <div className="nm"><div style={{ font: '800 20px var(--f-disp)' }}>SpritePay</div><div style={{ fontSize: 12, color: 'var(--mist)', marginTop: 4 }}>Invoices that can’t be redirected</div></div>
       </div>
     );

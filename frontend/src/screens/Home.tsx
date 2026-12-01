@@ -33,6 +33,31 @@ export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: st
   return dest ? <Link to={dest} className="li">{body}</Link> : <div className="li">{body}</div>;
 }
 
+/**
+ * A held payment, verdict first: why the agent stopped, then who and how much, then the one way forward.
+ * Amber marks "a person should look" (wallet changed, recovery); a quiet outline marks routine policy holds.
+ */
+export function HeldCard({ invoice }: { invoice: Invoice }) {
+  const { fmt } = useApp();
+  const { line, tone } = invoiceLine(invoice);
+  const urgent = tone === 'hold';
+  return (
+    <Link to={`/invoices/${invoice.id}`} className={`held ${urgent ? 'urgent' : ''}`}>
+      <div className="held-why">
+        <span className="held-dot" aria-hidden><Icon name={urgent ? 'warn' : 'clock'} size={16} /></span>
+        <b>{line}</b>
+        <span className="held-when">{invoice.hold ? fmt.relative(invoice.hold.at) : ''}</span>
+      </div>
+      <div className="held-what">
+        <Avatar name={invoice.payeeName} />
+        <div className="held-who"><span>{invoice.payeeName}</span><small>{invoice.id} · {invoice.memo}</small></div>
+        <div className="held-amt num">{fmt.amount(invoice.amount)}<small>due {fmt.due(invoice.dueAt).replace(/^Due /, '')}</small></div>
+      </div>
+      <div className="held-go"><span>Review</span><Icon name="chev" size={16} /></div>
+    </Link>
+  );
+}
+
 function Quick({ icon, label, main, onClick }: { icon: IconName; label: string; main?: boolean; onClick: () => void }) {
   return <button className={`qa ${main ? 'main' : ''}`} onClick={onClick}><b><Icon name={icon} size={20} /></b>{label}</button>;
 }
@@ -132,11 +157,12 @@ export function Home() {
       ))}</div>}
 
       <SectionHeader meta={needs.length ? `${needs.length} invoice${needs.length > 1 ? 's' : ''}` : undefined}>Needs you</SectionHeader>
-      <Group>
-        {needs.length ? needs.map((i) => <InvoiceRow key={i.id} invoice={i} />) : (
+      {needs.length > 0 && <div className="held-list">{needs.slice(0, 3).map((i) => <HeldCard key={i.id} invoice={i} />)}{needs.length > 3 && <Link className="held-more" to="/invoices">See all {needs.length} held payments</Link>}</div>}
+      {needs.length === 0 && <Group>
+        {(
           <div className="li nogrid allclear"><Pic name="all-clear" alt="" width={48} height={48} /><div><b>Nothing needs you</b><span>Your agent is handling the routine ones.</span></div></div>
         )}
-      </Group>
+      </Group>}
 
       <SectionHeader meta="Resets at midnight UTC">Agent today</SectionHeader>
       <div className="grp" style={{ padding: '16px 18px' }}>
