@@ -49,7 +49,7 @@ sequenceDiagram
 | [`docs/demo-script.md`](docs/demo-script.md) | The 3-minute demo, click by click |
 | [`docs/deploy.md`](docs/deploy.md) | Deploying to Aevum (Node, Foundry or Remix) and verifying on the explorer |
 | [`docs/strategy.md`](docs/strategy.md) | Challenge criteria, positioning, plan, open decisions |
-| [`docs/illustrations.md`](docs/illustrations.md) · [`delivery`](docs/illustrations-delivery.md) | Illustration brief and what was delivered |
+| [`docs/illustrations.md`](docs/illustrations.md) · [`delivery`](docs/illustrations-delivery.md) · [`recolour`](docs/illustrations-recolour.md) | Illustration brief, what was delivered, and the recolour to the neutral palette |
 | [`design/`](design) | Design canvas, UI references (Accrue, OKX), illustration proofs |
 
 `docs/screens.md`, `docs/flows.md` and `docs/features.md` describe the first concept and are **superseded** by the app and the docs above.
