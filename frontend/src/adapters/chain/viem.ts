@@ -252,6 +252,14 @@ export class ViemChain implements ChainPort {
   vetoRecovery(p: Address) { return this.registry('vetoRecovery', [p]); }
   finalizeRecovery(p: Address) { return this.registry('finalizeRecovery', [p]); }
 
+  async signMessage(message: string) {
+    const wallet = this.o.wallet.client();
+    const account = this.o.wallet.account();
+    if (!wallet || !account) throw new NoWallet();
+    try { return await wallet.signMessage({ account: this.o.wallet.signerFor(account), message }); }
+    catch (e) { throw translateError(e); }
+  }
+
   async registerAgent(uri: string) {
     if (!this.a.identityRegistry) throw new Unsupported('Agent identity');
     const r = await this.send(this.a.identityRegistry, identityRegistryAbi, 'register', [uri]);

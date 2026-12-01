@@ -117,6 +117,12 @@ export class DemoChain implements ChainPort {
   vetoRecovery(p: Address) { return this.write((s) => this.ledger.vetoRecovery(s, p)); }
   finalizeRecovery(p: Address) { return this.write((s) => this.ledger.finalizeRecovery(s, p)); }
 
+  /** Simulated people don't hold keys; the demo never signs in to a server. */
+  async signMessage(message: string): Promise<`0x${string}`> {
+    this.me();
+    return keccak256(stringToHex(`demo-signature:${this.acct}:${message}`));
+  }
+
   async registerAgent(uri: string) {
     const sender = this.me();
     await sleep(this.latency);

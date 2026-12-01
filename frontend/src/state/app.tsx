@@ -161,6 +161,12 @@ export function AppProvider({ services, children }: { services: Services; childr
       refresh,
       async connectOwner() {
         const a = await chain.connect();
+        if (repo.signIn) {
+          // Remote store: prove wallet ownership once, then load this owner's business from the server.
+          await repo.signIn(a, (m) => chain.signMessage(m));
+          const s = await repo.load();
+          snap.current = s; setSnapshot(s);
+        }
         const cur = snap.current.owner;
         if (cur && !sameAddress(cur, a)) { await chain.connect({ as: cur }).catch(() => undefined); throw new WrongAccount(cur); }
         if (!cur) await mutate((s) => ({ ...s, owner: a }));

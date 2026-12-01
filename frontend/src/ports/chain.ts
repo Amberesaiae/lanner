@@ -75,6 +75,9 @@ export interface ChainPort {
   vetoRecovery(payee: Address): Promise<TxResult>;
   finalizeRecovery(payee: Address): Promise<TxResult>;
 
+  /** Sign a plain message as the connected account (Sign-In with Ethereum). */
+  signMessage(message: string): Promise<`0x${string}`>;
+
   /* agent identity (ERC-8004-style). Registered by the agent's own wallet. */
   registerAgent(metadataURI: string): Promise<TxResult & { agentId: bigint }>;
 

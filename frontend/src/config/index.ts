@@ -31,6 +31,8 @@ export interface AppConfig {
   walletUi: 'connectkit' | 'injected';
   /** Optional: enables WalletConnect (mobile wallets) in the ConnectKit picker. */
   walletConnectProjectId: string | null;
+  /** Chain mode: where the business's data lives. "local" = this browser; "remote" = the SpritePay backend (/api). */
+  dataStore: 'local' | 'remote';
   /** Optional endpoint that reads pasted emails with a model. Rules-only when unset. */
   intakeApi: string | null;
   /** Chain polling interval. 0 disables polling. */
@@ -150,6 +152,7 @@ export function parseConfig(env: Env): AppConfig {
     rules: { recentChangeMs: num('VITE_RECENT_CHANGE_HOURS', DEFAULTS.recentChangeHours, 0) * 3_600_000 },
     agentMode,
     intakeApi: get('VITE_INTAKE_API') ?? null,
+    dataStore: get('VITE_DATA_STORE') === 'remote' ? 'remote' : 'local',
     walletUi,
     walletConnectProjectId: get('VITE_WALLETCONNECT_PROJECT_ID') ?? null,
     agentGas: { min: gasMin, topUp: gasTopUp },
