@@ -1,3 +1,4 @@
+import { reportError } from './lib/report';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './state/app';
@@ -16,7 +17,7 @@ import { PublicReceipt } from './screens/PublicReceipt';
 class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
-  componentDidCatch(error: Error, info: ErrorInfo) { console.error(error, info.componentStack); }
+  componentDidCatch(error: Error, info: ErrorInfo) { console.error(error, info.componentStack); reportError(error); }
   render() {
     return this.state.error
       ? <ErrorState title="Something broke" body="Nothing was sent. Reload to try again." onRetry={() => window.location.reload()} />
