@@ -1,4 +1,4 @@
-import { createPublicClient, createTestClient, createWalletClient, encodeFunctionData, http, type Address } from 'viem';
+import { createPublicClient, createTestClient, createWalletClient, encodeFunctionData, http, serializeErc6492Signature, type Address } from 'viem';
 import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from 'viem/accounts';
 import { describe, expect, it } from 'vitest';
 import { compileContracts } from '../../../scripts/compile.mjs';
@@ -200,5 +200,57 @@ describe('smart-wallet rotations (ERC-1271, real contracts)', () => {
     await s.wait(await s.as(s.walletOwner).writeContract({ address: s.smart, abi: artifacts.MockSmartWallet.abi, functionName: 'exec', args: [s.d.payeeRegistry, data] } as never));
     const rec = await pub.readContract({ address: s.d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'pendingRecovery', args: [s.payee.address] } as never) as readonly [Address, bigint, boolean];
     expect(rec[2]).toBe(false);
+  });
+});
+
+/* ── ERC-6492: smart wallets that aren't deployed yet ── */
+describe('undeployed smart-wallet rotations (ERC-6492, real contracts)', () => {
+  const ROT = { Rotate: [{ name: 'payee', type: 'address' }, { name: 'newWallet', type: 'address' }, { name: 'nonce', type: 'uint256' }] } as const;
+
+  async function setup() {
+    const d = await deploy();
+    const payee = privateKeyToAccount(generatePrivateKey()), walletOwner = privateKeyToAccount(generatePrivateKey()), next = privateKeyToAccount(generatePrivateKey());
+    for (const a of [payee, walletOwner]) await test.setBalance({ address: a.address, value: 10n ** 20n });
+    const as = (acct: typeof payee) => createWalletClient({ account: acct, chain: toViemChain(network), transport: http(URL) });
+    const wait = (hash: `0x${string}`) => pub.waitForTransactionReceipt({ hash, pollingInterval: 20 });
+    const factory = (await wait(await as(walletOwner).deployContract({ abi: artifacts.MockSmartWalletFactory.abi, bytecode: artifacts.MockSmartWalletFactory.bytecode } as never))).contractAddress as Address;
+    const salt = `0x${'11'.repeat(32)}` as const;
+    const predicted = await pub.readContract({ address: factory, abi: artifacts.MockSmartWalletFactory.abi, functionName: 'predict', args: [walletOwner.address, salt] } as never) as Address;
+    await wait(await as(payee).writeContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'register', args: [predicted] } as never));
+    const inner = (by: typeof payee) => by.signTypedData({ domain: { name: 'PayeeRegistry', version: '1', chainId: network.chainId, verifyingContract: d.payeeRegistry }, types: ROT, primaryType: 'Rotate', message: { payee: payee.address, newWallet: next.address, nonce: 0n } });
+    const deployData = (s = salt) => encodeFunctionData({ abi: artifacts.MockSmartWalletFactory.abi, functionName: 'deploy', args: [walletOwner.address, s] } as never);
+    const wrap = async (o: { by?: typeof payee; data?: `0x${string}`; to?: Address } = {}) => serializeErc6492Signature({ address: o.to ?? factory, data: o.data ?? deployData(), signature: await inner(o.by ?? walletOwner) });
+    const rotate = async (sig: `0x${string}`) => { try { await wait(await as(payee).writeContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'rotate', args: [next.address, sig], gas: 3_000_000n } as never)); return null; } catch (e) { return translateError(e); } };
+    const simulate = async (sig: `0x${string}`) => { try { await pub.simulateContract({ account: payee, address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'rotate', args: [next.address, sig] } as never); return null; } catch (e) { return translateError(e); } };
+    const payout = () => pub.readContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'payoutWalletOf', args: [payee.address] } as never);
+    return { d, factory, predicted, salt, next, walletOwner, wrap, rotate, simulate, payout, deployData };
+  }
+
+  it('deploys the wallet from the signature, then accepts its ERC-1271 answer', async () => {
+    const s = await setup();
+    expect(await pub.getCode({ address: s.predicted })).toBeUndefined();
+    expect(await s.rotate(await s.wrap())).toBeNull();
+    expect(await pub.getCode({ address: s.predicted })).toMatch(/^0x[0-9a-f]+$/);
+    expect(await s.payout()).toBe(s.next.address);
+  });
+
+  it('refuses a wrapped signature from the wrong key, and a factory that deploys a different address', async () => {
+    const s = await setup();
+    expect(await s.simulate(await s.wrap({ by: privateKeyToAccount(generatePrivateKey()) }))).toMatchObject({ code: 'InvalidSignature' });
+    expect(await s.simulate(await s.wrap({ data: s.deployData(`0x${'22'.repeat(32)}`) }))).toMatchObject({ code: 'InvalidSignature' });
+  });
+
+  it('a factory call can’t re-enter the registry', async () => {
+    const s = await setup();
+    const reenter = encodeFunctionData({ abi: artifacts.MockSmartWalletFactory.abi, functionName: 'callInto', args: [s.d.payeeRegistry, encodeFunctionData({ abi: artifacts.PayeeRegistry.abi, functionName: 'register', args: [s.next.address] } as never)] } as never);
+    expect(await s.simulate(await s.wrap({ data: reenter }))).toMatchObject({ code: 'InvalidSignature' });
+  });
+
+  it('still accepts a wrapped signature once the wallet is already deployed (no second deploy)', async () => {
+    const s = await setup();
+    const owner = createWalletClient({ account: s.walletOwner, chain: toViemChain(network), transport: http(URL) });
+    await pub.waitForTransactionReceipt({ hash: await owner.sendTransaction({ to: s.factory, data: s.deployData() }), pollingInterval: 20 });
+    expect(await s.rotate(await s.wrap())).toBeNull();
+    expect(await s.payout()).toBe(s.next.address);
   });
 });

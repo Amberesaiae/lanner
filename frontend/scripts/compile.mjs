@@ -11,6 +11,7 @@ const FILES = ['MockERC20.sol', 'PayeeRegistry.sol', 'SpritePayRouter.sol', 'Ide
 const TEST_FILES = {
   'mocks/OddERC20.sol': path.resolve(here, '../../contracts/test/mocks/OddERC20.sol'),
   'mocks/MockSmartWallet.sol': path.resolve(here, '../../contracts/test/mocks/MockSmartWallet.sol'),
+  'mocks/MockSmartWalletFactory.sol': path.resolve(here, '../../contracts/test/mocks/MockSmartWalletFactory.sol'),
 };
 
 export function compileContracts() {
@@ -32,5 +33,5 @@ export function compileContracts() {
     const c = out.contracts[file][name];
     return { abi: c.abi, bytecode: `0x${c.evm.bytecode.object}` };
   };
-  return { MockERC20: pick('MockERC20'), PayeeRegistry: pick('PayeeRegistry'), SpritePayRouter: pick('SpritePayRouter'), IdentityRegistry: pick('IdentityRegistry'), OddERC20: pick('OddERC20'), MockSmartWallet: pick('MockSmartWallet') };
+  return { MockERC20: pick('MockERC20'), PayeeRegistry: pick('PayeeRegistry'), SpritePayRouter: pick('SpritePayRouter'), IdentityRegistry: pick('IdentityRegistry'), OddERC20: pick('OddERC20'), MockSmartWallet: pick('MockSmartWallet'), MockSmartWalletFactory: pick('MockSmartWalletFactory') };
 }

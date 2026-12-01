@@ -539,6 +539,11 @@ export const payeeRegistryAbi = [
   },
   {
     "inputs": [],
+    "name": "Reentrancy",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "ZeroAddress",
     "type": "error"
   },

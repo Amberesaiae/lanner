@@ -8,6 +8,7 @@ import {IdentityRegistry} from "../src/IdentityRegistry.sol";
 import {MockERC20} from "../src/MockERC20.sol";
 import {OddERC20} from "./mocks/OddERC20.sol";
 import {MockSmartWallet} from "./mocks/MockSmartWallet.sol";
+import {MockSmartWalletFactory} from "./mocks/MockSmartWalletFactory.sol";
 
 contract SpritePayTest is Test {
     // Redeclared for expectEmit matching.
@@ -390,6 +391,28 @@ contract SpritePayTest is Test {
         smart.setRefuse(false);
         vm.prank(payee2);
         registry.rotate(wallet2, abi.encodePacked(r, s, v));
+        assertEq(registry.payoutWalletOf(payee2), wallet2);
+    }
+
+    /// ERC-6492 — An undeployed smart wallet approves a rotation: the signature deploys it, then ERC-1271 decides.
+    function testRotate_undeployedSmartWallet_erc6492() public {
+        MockSmartWalletFactory factory = new MockSmartWalletFactory();
+        address keyHolder = vm.addr(WALLET1_PK);
+        bytes32 salt = bytes32(uint256(7));
+        address predicted = factory.predict(keyHolder, salt);
+        address payee2 = address(0xCAFE);
+        vm.prank(payee2);
+        registry.register(predicted);
+        assertEq(predicted.code.length, 0);
+
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(WALLET1_PK, registry.rotationDigest(payee2, wallet2));
+        bytes memory wrapped = abi.encodePacked(
+            abi.encode(address(factory), abi.encodeCall(MockSmartWalletFactory.deploy, (keyHolder, salt)), abi.encodePacked(r, s, v)),
+            bytes32(0x6492649264926492649264926492649264926492649264926492649264926492)
+        );
+        vm.prank(payee2);
+        registry.rotate(wallet2, wrapped);
+        assertGt(predicted.code.length, 0);
         assertEq(registry.payoutWalletOf(payee2), wallet2);
     }
 

@@ -18,6 +18,7 @@ contract PayeeRegistry {
     error NotCurrentWallet();
     error NotPayee();
     error RecoveryPending();
+    error Reentrancy();
 
     // ── Events ──────────────────────────────────────────────────────────────
     event Registered(address indexed payee, address payoutWallet);
@@ -34,6 +35,20 @@ contract PayeeRegistry {
     bytes32 private immutable _domainSeparator;
     /// @dev ERC-1271: `isValidSignature(bytes32,bytes)` selector, returned by a contract wallet that approves.
     bytes4 private constant _ERC1271_MAGIC = 0x1626ba7e;
+    /// @dev ERC-6492: a signature from a not-yet-deployed wallet ends with this 32-byte marker and wraps
+    ///      abi.encode(factory, factoryCalldata, innerSignature).
+    bytes32 private constant _ERC6492_SUFFIX = 0x6492649264926492649264926492649264926492649264926492649264926492;
+
+    uint256 private _lock = 1;
+
+    /// @dev Verifying an ERC-6492 signature calls a factory the signature names. Every state-changing
+    ///      function holds this lock, so that call can't re-enter the registry.
+    modifier nonReentrant() {
+        if (_lock != 1) revert Reentrancy();
+        _lock = 2;
+        _;
+        _lock = 1;
+    }
     /// @dev secp256k1n / 2: signatures with a larger `s` are the malleable twin of a valid one (F-4).
     uint256 private constant _HALF_ORDER = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
 
@@ -69,7 +84,7 @@ contract PayeeRegistry {
     // ── Registration ────────────────────────────────────────────────────────
 
     /// @notice Register msg.sender as a payee with an initial payout wallet.
-    function register(address payoutWallet) external {
+    function register(address payoutWallet) external nonReentrant {
         if (payoutWallet == address(0)) revert ZeroAddress();
         PayeeRecord storage rec = _payees[msg.sender];
         if (rec.registered) revert AlreadyRegistered();
@@ -86,8 +101,9 @@ contract PayeeRegistry {
     ///         EIP-712 signature by the current payout wallet over
     ///         (payee, newWallet, nonce). Anyone else's signature reverts.
     ///         A smart-contract payout wallet (Safe, account-abstraction wallet)
-    ///         approves through ERC-1271 `isValidSignature` instead.
-    function rotate(address newWallet, bytes calldata signature) external {
+    ///         approves through ERC-1271 `isValidSignature` instead; one that is not
+    ///         deployed yet sends an ERC-6492 signature, and is deployed here first.
+    function rotate(address newWallet, bytes calldata signature) external nonReentrant {
         if (newWallet == address(0)) revert ZeroAddress();
         PayeeRecord storage rec = _payees[msg.sender];
         if (!rec.registered) revert NotRegistered();
@@ -108,7 +124,7 @@ contract PayeeRegistry {
     ///         wallet is lost. The new wallet only takes effect after RECOVERY_DELAY, and only if the
     ///         current payout wallet does not veto. A pending recovery can't be replaced or restarted,
     ///         so nobody can keep resetting the timer (F-1).
-    function requestRecovery(address payee, address newWallet) external {
+    function requestRecovery(address payee, address newWallet) external nonReentrant {
         if (newWallet == address(0)) revert ZeroAddress();
         if (!_payees[payee].registered) revert NotRegistered();
         if (msg.sender != payee) revert NotPayee();
@@ -120,7 +136,7 @@ contract PayeeRegistry {
 
     /// @notice Cancel a pending recovery. Callable ONLY by the payee's
     ///         current payout wallet.
-    function vetoRecovery(address payee) external {
+    function vetoRecovery(address payee) external nonReentrant {
         if (msg.sender != _payees[payee].payoutWallet) revert NotCurrentWallet();
         Recovery storage rec = _recoveries[payee];
         if (!rec.pending) revert NoPendingRecovery();
@@ -130,7 +146,7 @@ contract PayeeRegistry {
 
     /// @notice After the 72h delay, set the payout wallet to the requested
     ///         one. Reverts if there is no pending recovery or it is too early.
-    function finalizeRecovery(address payee) external {
+    function finalizeRecovery(address payee) external nonReentrant {
         Recovery storage rec = _recoveries[payee];
         if (!rec.pending) revert NoPendingRecovery();
         if (block.timestamp < rec.executableAt) revert RecoveryTooEarly(rec.executableAt);
@@ -188,13 +204,28 @@ contract PayeeRegistry {
 
     // ── Internals ───────────────────────────────────────────────────────────
 
-    /// @dev EOA: canonical ECDSA by `signer`. Contract: ERC-1271 `isValidSignature` must return the magic value.
-    ///      The contract check is a staticcall, so the wallet can't change state or re-enter. A contract that
-    ///      doesn't implement ERC-1271 (or reverts) simply fails the check.
-    function _isValidSignature(address signer, bytes32 digest, bytes calldata signature) internal view returns (bool) {
+    /// @dev Who may approve as `signer`:
+    ///      - ERC-6492-wrapped: deploy the wallet through the named factory if it has no code yet, then ERC-1271.
+    ///      - a contract: ERC-1271 `isValidSignature` (staticcall) must return the magic value.
+    ///      - a key: canonical ECDSA.
+    ///      Anything else, including a factory that fails or deploys a different address, is a refusal.
+    function _isValidSignature(address signer, bytes32 digest, bytes calldata signature) internal returns (bool) {
+        if (signature.length >= 96 && bytes32(signature[signature.length - 32:]) == _ERC6492_SUFFIX) {
+            (address factory, bytes memory factoryCalldata, bytes memory inner) =
+                abi.decode(signature[:signature.length - 32], (address, bytes, bytes));
+            if (signer.code.length == 0) {
+                // Deploys the counterfactual wallet. Guarded by nonReentrant; the registry holds no funds.
+                (bool deployed,) = factory.call(factoryCalldata);
+                if (!deployed || signer.code.length == 0) return false;
+            }
+            return _isValid1271(signer, digest, inner);
+        }
         if (signer.code.length == 0) return _recover(digest, signature) == signer;
-        (bool ok, bytes memory ret) =
-            signer.staticcall(abi.encodeWithSelector(_ERC1271_MAGIC, digest, signature));
+        return _isValid1271(signer, digest, signature);
+    }
+
+    function _isValid1271(address signer, bytes32 digest, bytes memory signature) internal view returns (bool) {
+        (bool ok, bytes memory ret) = signer.staticcall(abi.encodeWithSelector(_ERC1271_MAGIC, digest, signature));
         return ok && ret.length >= 32 && bytes4(abi.decode(ret, (bytes32))) == _ERC1271_MAGIC;
     }
 
