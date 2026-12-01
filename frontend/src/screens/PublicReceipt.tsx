@@ -46,7 +46,7 @@ export function PublicReceipt() {
   return (
     <div className="screen has-foot">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Link to="/" className="brand"><Pic name="logo-mark" alt="" width={24} height={24} />SpritePay receipt</Link>
+        <Link to="/" className="brand"><Pic name="logo-mark" alt="" width={24} height={24} />Receipt</Link>
         <Chip tone="lime" icon="shield">Verified on {app.services.config.network.name}</Chip>
       </div>
       <div className="pad" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>

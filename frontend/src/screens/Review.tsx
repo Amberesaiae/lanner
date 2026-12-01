@@ -14,11 +14,11 @@ import type { HoldReason } from '../domain/types';
 
 /** The illustration that shows what went wrong. Only the look-alike pair carries meaning on its own, so only it has alt text. */
 const REASON_ART: Partial<Record<HoldReason, { name: string; w: number; alt: string }>> = {
-  'wallet-mismatch': { name: 'lookalike-pair', w: 180, alt: 'Two wallet addresses that look the same but differ in the middle' },
-  'recent-change': { name: 'rotate-wallet', w: 120, alt: '' },
-  'recovery-pending': { name: 'recovery-lock', w: 120, alt: '' },
-  funds: { name: 'allowance-tap', w: 120, alt: '' },
-  'agent-inactive': { name: 'agent-paused', w: 110, alt: '' },
+  'wallet-mismatch': { name: 'lookalike-pair', w: 132, alt: 'Two wallet addresses that look the same but differ in the middle' },
+  'recent-change': { name: 'rotate-wallet', w: 96, alt: '' },
+  'recovery-pending': { name: 'recovery-lock', w: 96, alt: '' },
+  funds: { name: 'allowance-tap', w: 96, alt: '' },
+  'agent-inactive': { name: 'agent-paused', w: 88, alt: '' },
 };
 
 /** The hero screen: verdict → evidence → action. What it says depends on why the agent stopped. */

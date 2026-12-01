@@ -11,26 +11,25 @@ import { short } from '../domain/format';
 import { PayeesSheet, RequestSheet } from './Sheets';
 import type { Invoice } from '../domain/types';
 
+/** Every list row: name and amount, then one tinted pill and quiet sub-values (OKX asset-list grammar). */
 export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: string; onClick?: () => void }) {
   const { fmt } = useApp();
   const { line, tone } = invoiceLine(invoice);
   const chip = invoiceChip(invoice);
-  const verify = invoice.status === 'paid' ? 'signed' : invoice.status === 'held' ? (tone === 'hold' ? 'hold' : 'new') : invoice.status === 'awaiting-payee' && invoice.confirmationRequested ? 'new' : 'none';
-  const note = invoice.status === 'paid' && invoice.paid ? fmt.relative(invoice.paid.at) : fmt.due(invoice.dueAt);
-  const dest = to ?? (invoice.status === 'held' ? `/invoices/${invoice.id}` : invoice.status === 'paid' && invoice.paid ? `/receipt/${invoice.paid.txHash}` : null);
+  const paid = invoice.status === 'paid' && invoice.paid ? invoice.paid : null;
+  const dest = to ?? (invoice.status === 'held' ? `/invoices/${invoice.id}` : paid ? `/receipt/${paid.txHash}` : null);
   const body = (
     <>
-      <Avatar name={invoice.payeeName} verify={verify} />
-      <div>
-        <div className="n">{invoice.payeeName}</div>
-        <div className="s nrow" title={line}><span className={`stchip ${chip.tone}`}>{chip.label}</span><span className="nm">{invoice.status === 'paid' && invoice.paid ? `${short(invoice.paid.wallet)} · ${invoice.paid.by === 'agent' ? 'by agent' : 'by you'}` : `${invoice.id} · ${invoice.memo}`}</span></div>
-        <span className="sr-only">{line}</span>
-      </div>
-      <div className="a num">{fmt.amount(invoice.amount)}<small>{note}</small></div>
+      <span className="hrow-av">{initials(invoice.payeeName)}{tone === 'hold' && <i aria-hidden />}{paid && <i className="ok" aria-hidden />}</span>
+      <span className="hrow-n">{invoice.payeeName}</span>
+      <span className="hrow-a num">{fmt.amount(invoice.amount)}</span>
+      <span className="hrow-c"><em className={tone === 'hold' ? 'u' : chip.tone === 'paid' ? 'p' : ''}>{chip.label}</em><span className={paid ? 'mono' : ''}>{paid ? short(paid.wallet) : invoice.id}</span></span>
+      <span className="hrow-d">{paid ? fmt.relative(paid.at) : fmt.due(invoice.dueAt)}</span>
+      <span className="sr-only">{line}</span>
     </>
   );
-  if (onClick) return <button className="li" onClick={onClick}>{body}</button>;
-  return dest ? <Link to={dest} className="li">{body}</Link> : <div className="li">{body}</div>;
+  if (onClick) return <button type="button" className="hrow" onClick={onClick}>{body}</button>;
+  return dest ? <Link to={dest} className="hrow">{body}</Link> : <div className="hrow">{body}</div>;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Group, IconButton, SectionHeader, Segmented } from '../ui/primitives';
+import { Group, SectionHeader, Segmented } from '../ui/primitives';
 import { Art } from '../ui/primitives';
 import { EmptyState, Loading } from '../ui/shell';
 import { useApp } from '../state/app';
@@ -28,7 +28,6 @@ export function Invoices() {
     <div className="screen has-tabs">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 className="t-title">Invoices</h1>
-        <IconButton lime icon="add" label="Request an invoice" onClick={() => setReq(true)} />
       </div>
 
       {empty ? (
@@ -63,13 +62,13 @@ export function Invoices() {
           {show('waiting') && waiting.length + ready.length > 0 && (
             <>
               <SectionHeader meta="Tap for the link">Waiting on payee</SectionHeader>
-              <Group>{[...ready, ...waiting].map((i) => <InvoiceRow key={i.id} invoice={i} onClick={() => setLink(i.id)} />)}</Group>
+              <div className="hlist">{[...ready, ...waiting].map((i) => <InvoiceRow key={i.id} invoice={i} onClick={() => setLink(i.id)} />)}</div>
             </>
           )}
           {show('paid') && paid.length > 0 && (
             <>
               <SectionHeader meta="Latest">Paid</SectionHeader>
-              <Group>{paid.slice(0, tab === 'paid' ? 30 : 3).map((i) => <InvoiceRow key={i.id} invoice={i} />)}</Group>
+              <div className="hlist">{paid.slice(0, tab === 'paid' ? 30 : 3).map((i) => <InvoiceRow key={i.id} invoice={i} />)}</div>
             </>
           )}
         </>

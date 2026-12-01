@@ -143,7 +143,7 @@ try {
   await page.fill('#rq-payee', 'Real Payee'); await page.fill('#rq-amt', '250'); await page.fill('#rq-memo', 'Logo work'); await page.fill('#rq-addr', people.payee.address);
   await page.click('.sheet .btn:has-text("Create request link")'); await page.waitForSelector('.sheet', { state: 'detached' });
   await page.goto(APP + '/invoices'); await page.waitForSelector('text=Waiting on payee');
-  await page.click('button.li:has-text("Real Payee")'); await page.waitForSelector('text=Copy link');
+  await page.click('button.hrow:has-text("Real Payee")'); await page.waitForSelector('text=Copy link');
   const link = await page.evaluate(() => document.querySelector('.sheet .card').textContent);
   ok('invoice request created, link built');
 
@@ -185,7 +185,7 @@ try {
   const paidLogs = await pub.getContractEvents({ address: router, abi: art.SpritePayRouter.abi, eventName: 'Paid', fromBlock: 0n });
   const last = paidLogs.at(-1);
   if (getAddress(last.args.paidBy) !== agentAddr) await die('second payment was not sent by the agent');
-  await page.goto(APP + '/invoices'); await page.click('[role=tab]:has-text("Paid"), button:has-text("Paid")'); await page.waitForSelector('.li:has-text("by agent")', { timeout: 20000 });
+  await page.goto(APP + '/invoices'); await page.click('[role=tab]:has-text("Paid"), button:has-text("Paid")'); await page.waitForSelector('.hrow:has-text("Agent paid")', { timeout: 20000 });
   ok('routine invoice paid by the agent itself (its key, its gas), to the registered wallet');
   await shot('7-agent-paid');
 

@@ -29,7 +29,7 @@ export function PayEntry() {
     setErr('That doesn’t look like an invoice link from SpritePay.');
   };
   return (
-    <div className="screen" style={{ background: '#e8ffd2' }}>
+    <div className="screen" style={{ background: 'var(--canvas)' }}>
       <div className="pad"><IconButton icon="back" label="Back" onClick={() => nav('/welcome')} /></div>
       <div className="pad" style={{ marginTop: 18 }}><Art name="signature-pen" width={110} /></div>
       <form className="pad stack" style={{ marginTop: 14 }} onSubmit={go}>
@@ -93,7 +93,7 @@ export function Invite() {
   const walletOk = isAddress(wallet);
 
   return (
-    <div className="screen has-foot" style={{ background: '#e8ffd2' }}>
+    <div className="screen has-foot" style={{ background: 'var(--canvas)' }}>
       <div style={{ textAlign: 'center', marginTop: 8 }}>
         <div style={{ display: 'grid', placeItems: 'center' }}><Avatar name={invite.business || '?'} size="xl" /></div>
         <div style={{ font: '500 15px var(--f-app)', marginTop: 10, color: 'var(--fg2)' }}>{invite.business} {mismatch ? 'asked you to confirm a new wallet for' : 'wants to pay you'}</div>
@@ -132,7 +132,7 @@ export function Invite() {
         {identity && connected && <button className="linkish" onClick={() => setRec(true)}>I lost access to my wallet</button>}
       </div>
 
-      <div className="foot" style={{ background: 'linear-gradient(to top,#e8ffd2 70%,rgba(232,255,210,0))' }}>
+      <div className="foot" style={{ background: 'var(--canvas)' }}>
         {!connected && <Button loading={busy} onClick={async () => { await run(() => app.actions.connectPayee(inv)); }}>Connect wallet</Button>}
         {connected && !mismatch && <Button loading={busy} disabled={!walletOk} onClick={async () => { const r = await run(() => app.actions.registerPayout(inv.id, wallet as Address)); if (r.ok) { toast.say('Wallet registered'); nav(`/pay/${encodeURIComponent(id)}/status${location.search}`); } }}>Sign my wallet</Button>}
         {connected && mismatch && <Button loading={busy} onClick={async () => { const r = await run(() => app.actions.confirmWallet(identity!, inv.claimedWallet!)); if (r.ok) { toast.say('New wallet confirmed'); status.reload(); } }}>Confirm the new wallet</Button>}

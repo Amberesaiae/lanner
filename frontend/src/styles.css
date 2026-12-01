@@ -48,9 +48,9 @@ a { color: inherit; text-decoration: none; }
 .screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: calc(var(--safe-t) + 14px) 0 32px; scrollbar-width: none; }
 .screen::-webkit-scrollbar { display: none; }
 .screen.has-tabs { padding-bottom: calc(var(--tab-h) + 28px); }
-.screen.has-foot { padding-bottom: 190px; }
+.screen.has-foot { padding-bottom: 260px; }
 .pad { padding-left: 20px; padding-right: 20px; }
-.foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(var(--safe-b) + 26px); display: grid; gap: 10px; background: linear-gradient(to top, var(--canvas) 70%, rgba(247, 255, 240, 0)); z-index: 4; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(var(--safe-b) + 26px); display: grid; gap: 10px; background: var(--canvas); box-shadow: 0 -1px 0 var(--line); z-index: 4; }
 .stack { display: grid; gap: 12px; }
 
 /* ── Type ─────────────────────────────────────────── */
@@ -357,3 +357,8 @@ select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--mist);
 .hrow-c em.u { background: #fff1c7; }
 .hrow-d { font: 500 13px var(--f-app); color: var(--fg3); text-align: right; white-space: nowrap; }
 .held-more { display: block; text-align: center; font: 600 13px var(--f-app); color: var(--fg2); padding: 10px 0 4px; border-top: 1px solid var(--line); }
+
+button.hrow { width: 100%; text-align: left; }
+.hrow-av i.ok { background: var(--lime); }
+.hrow-c em.p { background: #e9ffd4; }
+.hrow-c .mono { font-family: var(--f-mono); font-size: 12px; }
