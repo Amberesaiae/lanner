@@ -12,16 +12,32 @@ import { describeError } from '../domain/errors';
 import { short } from '../domain/format';
 import { sameAddress } from '../domain/invoice';
 import type { Address } from '../domain/types';
+import { FLAG_COPY, mergeDrafts, parseEmail, type IntakeDraft } from '../domain/intake';
 
 const dateInput = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 /** Business asks a payee for an invoice and gets a link to send (screen 2.3). */
 export function RequestSheet({ onClose }: { onClose: () => void }) {
-  const { actions, token, now, services } = useApp();
+  const { actions, token, now, services, snapshot } = useApp();
   const toast = useToast();
   const { busy, error, run } = useTask();
   const real = services.chain.kind === 'viem';
   const [f, setF] = useState({ payee: '', address: '', claimed: '', amount: '', memo: '', due: dateInput(now + 7 * 86_400_000) });
+  const [step, setStep] = useState<'form' | 'paste'>('form');
+  const [draft, setDraft] = useState<IntakeDraft | null>(null);
+
+  const fromEmail = (d: IntakeDraft) => {
+    // A payee we already know by name keeps their account; the email's wallet is only ever a claim.
+    const known = d.payeeName ? listPayees(snapshot).find((p) => p.name.toLowerCase() === d.payeeName!.toLowerCase()) : undefined;
+    setF({
+      payee: d.payeeName ?? '', address: known?.address ?? '', claimed: d.claimedWallet ?? '', amount: d.amount ?? '',
+      memo: [d.invoiceNumber, d.memo].filter(Boolean).join(' · ').slice(0, 80),
+      due: d.dueAt && d.dueAt > now ? dateInput(d.dueAt) : dateInput(now + 7 * 86_400_000),
+    });
+    setDraft(d);
+    setStep('form');
+  };
+  if (step === 'paste') return <EmailIntake onBack={() => setStep('form')} onDraft={fromEmail} onClose={onClose} />;
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const amount = parseAmount(f.amount, token.decimals);
   const addrOk = f.address === '' ? !real : isAddress(f.address);
@@ -42,6 +58,8 @@ export function RequestSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title="Request an invoice" onClose={onClose}>
+      {!draft && <button type="button" className="linkish" style={{ marginTop: 10 }} onClick={() => setStep('paste')}><Icon name="mail" size={16} /> Fill from a supplier email</button>}
+      {draft && <IntakeFlags draft={draft} />}
       <form className="stack" style={{ marginTop: 16 }} onSubmit={submit}>
         <Field id="rq-payee" label="Payee" placeholder="Name on the invoice" value={f.payee} onChange={set('payee')} autoComplete="off" />
         <Field id="rq-amt" label={`Amount (${token.symbol})`} inputMode="decimal" placeholder="0.00" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.,]/g, '') })} hint={f.amount && !amount ? `Use up to ${token.decimals} decimals.` : undefined} />
@@ -52,6 +70,51 @@ export function RequestSheet({ onClose }: { onClose: () => void }) {
         {error && <p className="inline-err" role="alert">{error}</p>}
         <div style={{ marginTop: 6 }}><Button type="submit" disabled={!valid} loading={busy}>Create request link</Button></div>
       </form>
+    </Sheet>
+  );
+}
+
+/** What the email tried to do, in plain words. Marigold, never red: a person should look, nothing is broken. */
+function IntakeFlags({ draft }: { draft: IntakeDraft }) {
+  const shown = draft.flags.filter((f) => f !== 'no-amount' || !draft.amount);
+  if (!shown.length) return <p className="t-small" style={{ marginTop: 10 }}>Filled from the email{draft.source === 'model' ? ' (read by a model, checked by rules)' : ''}. Check each field.</p>;
+  return (
+    <div className="intake-flags" role="note" aria-label="Warnings from the email">
+      <div className="t-lbl" style={{ color: '#7a5200' }}>{shown.length === 1 ? 'One thing in this email needs a look' : `${shown.length} things in this email need a look`}</div>
+      {shown.map((f) => (
+        <div key={f} className="if-row"><Icon name="warn" size={16} /><div><b>{FLAG_COPY[f].title}</b><span>{FLAG_COPY[f].body}</span></div></div>
+      ))}
+    </div>
+  );
+}
+
+function EmailIntake({ onBack, onDraft, onClose }: { onBack: () => void; onDraft: (d: IntakeDraft) => void; onClose: () => void }) {
+  const { services } = useApp();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const api = services.config.intakeApi;
+  const read = async () => {
+    setBusy(true);
+    try {
+      const rules = parseEmail(text);
+      const model = api ? await (await import('../adapters/intake/model')).extractWithModel(api, text) : null;
+      onDraft(mergeDrafts(text, rules, model));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet title="Fill from an email" onClose={onClose}>
+      <p className="t-body" style={{ marginTop: 8 }}>Paste the supplier’s email. We draft the request and point out anything suspicious. A wallet in the email is only a claim: payments still go to the wallet the payee registered.</p>
+      <div className="field" style={{ marginTop: 14 }}>
+        <label htmlFor="rq-email">Email text</label>
+        <textarea id="rq-email" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'From: …\nSubject: …\n\nInvoice #… Total due: …'} />
+        <span className="hint">{api ? 'Read by rules, then by a model on our server. Nothing is stored.' : 'Read on this device by rules. Nothing leaves your browser.'}</span>
+      </div>
+      <div className="stack" style={{ marginTop: 16 }}>
+        <Button disabled={text.trim().length < 12} loading={busy} onClick={read}>Draft the request</Button>
+        <Button variant="mist" onClick={onBack}>Fill it in myself</Button>
+      </div>
     </Sheet>
   );
 }

@@ -27,6 +27,8 @@ export interface AppConfig {
   agentMode: 'browser' | 'external';
   /** Chain mode: the agent's gas, in native units. Below `min` it stops and asks for a top-up of `topUp`. */
   agentGas: { min: string; topUp: string };
+  /** Optional endpoint that reads pasted emails with a model. Rules-only when unset. */
+  intakeApi: string | null;
   /** Chain polling interval. 0 disables polling. */
   pollMs: number;
   /** Demo only: simulated network latency. */
@@ -140,6 +142,7 @@ export function parseConfig(env: Env): AppConfig {
     },
     rules: { recentChangeMs: num('VITE_RECENT_CHANGE_HOURS', DEFAULTS.recentChangeHours, 0) * 3_600_000 },
     agentMode,
+    intakeApi: get('VITE_INTAKE_API') ?? null,
     agentGas: { min: gasMin, topUp: gasTopUp },
     pollMs: num('VITE_POLL_SECONDS', DEFAULTS.pollSeconds, 0) * 1000,
     demoLatencyMs: num('VITE_DEMO_LATENCY_MS', DEFAULTS.demoLatencyMs, 0),
