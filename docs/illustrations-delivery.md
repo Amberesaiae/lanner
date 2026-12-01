@@ -80,3 +80,24 @@ bundle — inline it for React; check its CSS against
 Key colour · PNG vs WebP as the served format · photography (none used)
 · retiring the unused bundle assets. `lookalike-pair` was briefed and
 built as Register A.
+
+---
+
+## Addendum — fix pass + §6 decisions (2026-12-01, Rafael: "address all")
+
+Every flaw flagged in the first delivery was redone, re-cut and re-proofed:
+
+- **agent-paused / agent-expired / agent-revoked** — regenerated with the v3 agent attached as the character anchor. The robot now matches the shipped agent exactly (paper head, extruded side, chest stripe, arm bands); only the state cue differs. The first versions' square-visor redesign is gone.
+- **allowance-tap** — regenerated as a real tap with a low marigold gauge dispensing one S-coin into a tray. The hourglass reading is gone.
+- **splash-mark** — regenerated from the settled logo-mark shape; both leaf terminals and the separation cuts are present, in liquid chrome on #124D42.
+- **avatars** — regenerated to brief: balanced 3 women / 3 men, avatar-4 is the older grey-haired, grey-bearded man. Avatar-1's pale hair was recoloured deep brown mechanically, and all six medallions carry a clean circular alpha mask.
+- **coin-flight** — trail redrawn as a straight dashed payment path arriving into the coin (was an orbit curve). Minor: the hollow dashes carry a faint dark outline.
+- **dream2-shield onboarding scene** — rings are now smooth interlocked rings and the small coin carries the S (was chain links + a blank coin). In the repo under `design/onboarding-scenes/`.
+- **Logo** — mark, lockup and app icon re-tinted programmatically to the exact scheme hexes (lime #91FF2C, deep #124D42, wordmark paper #FBFDF6), measured back exact. `frontend/public/art/logo-mark.png` and the app icons now use the retinted mark; full logo set in the repo under `design/logo-v2-tint/`.
+
+### §6 decisions (resolved, best-practice defaults)
+1. **Key colour: keep marigold.** The key appears only at custody moments (rotate, recovery, agent authority) — exactly what marigold means in the app's semantic colour law.
+2. **Served format: WebP primary, PNG fallback** (both delivered for every piece).
+3. **Lookalike-pair: Register A**, as built — it lives with the other token pieces.
+4. **Photography: none in app art.** Photos stay on the welcome slide and marketing surfaces only.
+5. **Unused bundle assets: retired from the app, kept in the design archive.** The sky scenes and MyStack set ship nothing to users (not in `frontend/public/`); they remain under `design/` as the programme record.
