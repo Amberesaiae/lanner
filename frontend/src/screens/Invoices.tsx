@@ -57,7 +57,7 @@ export function Invoices() {
           {show('needs') && (
             <>
               <SectionHeader meta={`${needs.length} invoice${needs.length === 1 ? '' : 's'}`}>Needs you</SectionHeader>
-              {needs.length ? <div className="held-list">{needs.map((i) => <HeldCard key={i.id} invoice={i} />)}</div> : <Group><div className="t-body" style={{ padding: '18px 0' }}>Nothing is held. Your agent is handling it.</div></Group>}
+              {needs.length ? <div className="hlist">{needs.map((i) => <HeldCard key={i.id} invoice={i} />)}</div> : <Group><div className="t-body" style={{ padding: '18px 0' }}>Nothing is held. Your agent is handling it.</div></Group>}
             </>
           )}
           {show('waiting') && waiting.length + ready.length > 0 && (

@@ -160,8 +160,8 @@ try {
 
   // business: the agent can't act from here, so a person approves; the contract pays the REGISTERED wallet
   await switchTo('owner');
-  await page.goto(APP + '/invoices'); await page.waitForSelector('a.held:has-text("Real Payee")', { timeout: 20000 });
-  await page.click('a.held:has-text("Real Payee")'); await page.waitForSelector('text=First payment to');
+  await page.goto(APP + '/invoices'); await page.waitForSelector('a.hrow:has-text("Real Payee")', { timeout: 20000 });
+  await page.click('a.hrow:has-text("Real Payee")'); await page.waitForSelector('text=First payment to');
   await shot('5-review');
   await page.click('.foot .btn:has-text("Approve and pay")'); await page.waitForSelector('.sheet .btn:has-text("Pay now")');
   await page.waitForSelector('.sheet >> text=Checked on the chain', { timeout: 20000 });

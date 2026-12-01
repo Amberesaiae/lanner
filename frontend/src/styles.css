@@ -332,23 +332,6 @@ select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--mist);
 
 .li > div:nth-child(2) { min-width: 0; }
 
-/* held payments: verdict first */
-.held-list { display: grid; gap: 10px; padding: 0 20px; }
-.held { display: block; background: var(--white); border-radius: 22px; padding: 14px 16px 12px; box-shadow: 0 1px 0 var(--line), 0 14px 26px -22px rgba(13, 15, 14, 0.45); border: 1px solid var(--line); }
-.held.urgent { box-shadow: inset 4px 0 0 var(--marigold), 0 14px 26px -22px rgba(13, 15, 14, 0.45); }
-.held-why { display: flex; align-items: center; gap: 8px; font: 700 14px var(--f-app); }
-.held-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--mist2); color: var(--ink); flex: none; }
-.held.urgent .held-dot { background: var(--marigold); }
-.held-when { margin-left: auto; font: 500 12px var(--f-app); color: var(--fg3); white-space: nowrap; }
-.held-what { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 12px; }
-.held-what .av { width: 38px; height: 38px; font-size: 13px; }
-.held-who { min-width: 0; }
-.held-who span { display: block; font: 600 15px var(--f-app); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.held-who small { display: block; font: 500 12.5px var(--f-app); color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.held-amt { text-align: right; font: 800 20px/1 var(--f-disp); letter-spacing: -0.02em; }
-.held-amt small { display: block; font: 500 11.5px var(--f-app); color: var(--fg3); margin-top: 4px; letter-spacing: 0; }
-.held-go { display: flex; justify-content: flex-start; align-items: center; gap: 2px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font: 700 13px var(--f-app); color: var(--ink); }
-.held-more { display: block; text-align: center; font: 600 13px var(--f-app); color: var(--fg2); padding: 6px 0 2px; text-decoration: underline; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font: 700 16px var(--f-app); }
 
 .splash-hero { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -361,3 +344,16 @@ select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--mist);
 .splash .splash-hero img { margin: 0; }
 .splash-hero img { grid-area: 1 / 1; align-self: center; justify-self: center; }
 .splash-hero { grid-template-rows: 1fr; height: 100%; align-items: center; padding-bottom: 80px; }
+
+/* held payments: OKX list grammar (flat rows, one tinted pill, quiet sub-values) */
+.hlist { margin: 0 20px; background: var(--white); border-radius: 24px; padding: 6px 16px; }
+.hrow { display: grid; grid-template-columns: 44px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 6px; align-items: center; padding: 14px 0; }
+.hrow-av { grid-row: 1 / 3; position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--mist2); display: grid; place-items: center; font: 700 14px var(--f-app); color: var(--ink); }
+.hrow-av i { position: absolute; right: -1px; bottom: -1px; width: 13px; height: 13px; border-radius: 50%; background: var(--marigold); box-shadow: 0 0 0 2.5px var(--white); }
+.hrow-n { font: 600 16px var(--f-app); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hrow-a { font: 700 16px var(--f-app); text-align: right; }
+.hrow-c { display: flex; align-items: center; gap: 8px; min-width: 0; font: 500 13px var(--f-app); color: var(--fg3); white-space: nowrap; }
+.hrow-c em { font-style: normal; font: 600 12px/1 var(--f-app); padding: 5px 8px; border-radius: 7px; background: var(--mist2); color: var(--ink); }
+.hrow-c em.u { background: #fff1c7; }
+.hrow-d { font: 500 13px var(--f-app); color: var(--fg3); text-align: right; white-space: nowrap; }
+.held-more { display: block; text-align: center; font: 600 13px var(--f-app); color: var(--fg2); padding: 10px 0 4px; border-top: 1px solid var(--line); }

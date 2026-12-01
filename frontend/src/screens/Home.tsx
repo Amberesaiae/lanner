@@ -40,23 +40,20 @@ export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: st
 export function HeldCard({ invoice }: { invoice: Invoice }) {
   const { fmt } = useApp();
   const { line, tone } = invoiceLine(invoice);
+  const chip = invoiceChip(invoice);
   const urgent = tone === 'hold';
   return (
-    <Link to={`/invoices/${invoice.id}`} className={`held ${urgent ? 'urgent' : ''}`}>
-      <div className="held-why">
-        <span className="held-dot" aria-hidden><Icon name={urgent ? 'warn' : 'clock'} size={16} /></span>
-        <b>{line}</b>
-        <span className="held-when">{invoice.hold ? fmt.relative(invoice.hold.at) : ''}</span>
-      </div>
-      <div className="held-what">
-        <Avatar name={invoice.payeeName} />
-        <div className="held-who"><span>{invoice.payeeName}</span><small>{invoice.id} · {invoice.memo}</small></div>
-        <div className="held-amt num">{fmt.amount(invoice.amount)}<small>due {fmt.due(invoice.dueAt).replace(/^Due /, '')}</small></div>
-      </div>
-      <div className="held-go"><span>Review</span><Icon name="chev" size={16} /></div>
+    <Link to={`/invoices/${invoice.id}`} className="hrow" aria-label={`${invoice.payeeName}, ${fmt.amount(invoice.amount)}: ${line}`}>
+      <span className="hrow-av">{initials(invoice.payeeName)}{urgent && <i aria-hidden />}</span>
+      <span className="hrow-n">{invoice.payeeName}</span>
+      <span className="hrow-a num">{fmt.amount(invoice.amount)}</span>
+      <span className="hrow-c"><em className={urgent ? 'u' : ''}>{chip.label}</em><span>{invoice.id}</span></span>
+      <span className="hrow-d">{fmt.due(invoice.dueAt)}</span>
     </Link>
   );
 }
+
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
 
 function Quick({ icon, label, main, onClick }: { icon: IconName; label: string; main?: boolean; onClick: () => void }) {
   return <button className={`qa ${main ? 'main' : ''}`} onClick={onClick}><b><Icon name={icon} size={20} /></b>{label}</button>;
@@ -157,7 +154,7 @@ export function Home() {
       ))}</div>}
 
       <SectionHeader meta={needs.length ? `${needs.length} invoice${needs.length > 1 ? 's' : ''}` : undefined}>Needs you</SectionHeader>
-      {needs.length > 0 && <div className="held-list">{needs.slice(0, 3).map((i) => <HeldCard key={i.id} invoice={i} />)}{needs.length > 3 && <Link className="held-more" to="/invoices">See all {needs.length} held payments</Link>}</div>}
+      {needs.length > 0 && <div className="hlist">{needs.slice(0, 3).map((i) => <HeldCard key={i.id} invoice={i} />)}{needs.length > 3 && <Link className="held-more" to="/invoices">See all {needs.length} held payments</Link>}</div>}
       {needs.length === 0 && <Group>
         {(
           <div className="li nogrid allclear"><Pic name="all-clear" alt="" width={48} height={48} /><div><b>Nothing needs you</b><span>Your agent is handling the routine ones.</span></div></div>
