@@ -14,7 +14,7 @@ export function compileContracts() {
     solc.compile(JSON.stringify({
       language: 'Solidity',
       sources,
-      settings: { evmVersion: 'shanghai', optimizer: { enabled: true, runs: 200 }, outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object'] } } },
+      settings: { evmVersion: 'paris', optimizer: { enabled: true, runs: 200 }, outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object'] } } },
     })),
   );
   const errors = (out.errors ?? []).filter((e) => e.severity === 'error');

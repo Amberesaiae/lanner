@@ -12,7 +12,8 @@
     "abi": "node scripts/gen-abi.mjs",
     "test:chain": "vitest run --config vitest.chain.config.ts",
     "test:all": "vitest run && vitest run --config vitest.chain.config.ts",
-    "smoke:chain": "node scripts/chain-smoke.mjs"
+    "smoke:chain": "node scripts/chain-smoke.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",

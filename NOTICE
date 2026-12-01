@@ -1,0 +1,37 @@
+SpritePay
+Copyright (c) 2026 The SpritePay authors. Licensed under the MIT License (see LICENSE).
+
+This product uses third-party software. No third-party source code is copied into
+this repository; dependencies are installed from npm and keep their own licences.
+
+Runtime (frontend/)
+  react, react-dom 18 ............ MIT        (c) Meta Platforms, Inc. and affiliates
+  react-router-dom 6 ............. MIT        (c) Remix Software Inc.
+  viem 2 ......................... MIT        (c) weth, LLC
+  wagmi 2 ........................ MIT        (c) weth, LLC
+  @tanstack/react-query 5 ........ MIT        (c) Tanner Linsley
+  connectkit 1.9 ................. BSD-2-Clause (c) Family / Avara
+  @aave/account (via connectkit) . Apache-2.0 (c) Aave
+  styled-components 5 (via connectkit) MIT
+  framer-motion 6 (via connectkit) MIT
+  @hugeicons/react, @hugeicons/core-free-icons ... MIT (c) 2025 Hugeicons
+
+Fonts (loaded from Google Fonts, not redistributed)
+  Bricolage Grotesque, Instrument Sans, Geist Mono ... SIL Open Font License 1.1
+
+Development and testing only
+  vite, vitest, typescript, @vitejs/plugin-react, @testing-library/* ... MIT
+  hardhat (local EVM for tests) ... MIT
+  solc (solc-js compiler) ......... MIT
+
+Contracts (contracts/)
+  forge-std (Foundry test helpers, installed with `forge install`) ... MIT OR Apache-2.0
+
+Artwork
+  The illustrations in frontend/public/art and the SpritePay mark are original
+  SpritePay artwork made for this project.
+
+Design reference
+  The Accrue app screenshots in design/ui-references are third-party material kept
+  for design study only. They are not used in the product and are not covered by
+  this repository's licence.
