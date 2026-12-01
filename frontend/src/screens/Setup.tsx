@@ -1,35 +1,32 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { isAddress } from 'viem';
 import { Art, Button, Chip, Field, IconButton, Stepper } from '../ui/primitives';
 import { WalletChip } from '../ui/wallet';
 import { LimitsSheet } from './LimitsSheet';
-import { useStore } from '../state/store';
-import { useTask } from '../lib/hooks';
+import { Loading } from '../ui/shell';
+import { useApp } from '../state/app';
 import { useToast } from '../ui/shell';
-import { EXPLORER } from '../lib/chain';
-import { short } from '../lib/format';
+import { short } from '../domain/format';
+import type { Address } from '../domain/types';
 
 export function Setup() {
-  const { state, registerAgent, finishOnboarding } = useStore();
+  const { snapshot, services, actions, view, phase } = useApp();
   const nav = useNavigate();
   const toast = useToast();
-  const [name, setName] = useState(state.business.name === 'Kofi & Co.' ? '' : state.business.name);
-  const [step, setStep] = useState<1 | 2 | 3>(state.agent.agentId ? 3 : 1);
-  const [tx, setTx] = useState<string | null>(null);
-  const [limits, setLimits] = useState(false);
-  const { busy, error, run } = useTask();
+  const demoAgent = services.agent?.account() ?? null;
+  const [name, setName] = useState(snapshot.businessName ?? '');
+  const [agent, setAgent] = useState<string>(snapshot.agentAddress ?? demoAgent ?? '');
+  const [step, setStep] = useState<1 | 2 | 3>(snapshot.businessName ? (snapshot.agentAddress ? 3 : 2) : 1);
+  const [sheet, setSheet] = useState(false);
 
-  const createAgent = async () => {
-    const r = await run(registerAgent);
-    if (r.ok) {
-      setTx(r.value.txHash);
-      setStep(3);
-    }
-  };
+  if (phase === 'booting') return <Loading />;
+  if (!snapshot.owner) return <Navigate to="/welcome" replace />;
 
-  const done = () => {
-    finishOnboarding(name.trim() || state.business.name);
-    toast('Your agent is ready');
+  const agentOk = isAddress(agent);
+  const done = async () => {
+    toast.say('Your agent is ready');
+    if (demoAgent && !view?.agentId) await actions.registerAgentIdentity().catch(() => undefined);
     nav('/home', { replace: true });
   };
 
@@ -45,38 +42,31 @@ export function Setup() {
         <p className="t-body" style={{ marginTop: 8 }}>Three short steps. You can pause everything later.</p>
       </div>
       <div className="pad" style={{ marginTop: 26 }}>
-        <Stepper
-          steps={[
-            {
-              title: 'Name your business',
-              state: step > 1 ? 'done' : 'now',
-              n: 1,
-              sub: step > 1 ? name.trim() || state.business.name : undefined,
-              extra: step === 1 && (
-                <div style={{ marginTop: 12 }}>
-                  <Field id="biz" label="Business name" placeholder="Kofi & Co." value={name} onChange={(e) => setName(e.target.value)} autoComplete="organization" />
-                </div>
-              ),
-            },
-            {
-              title: 'Give your agent an ID',
-              state: step > 2 ? 'done' : step === 2 ? 'now' : 'todo',
-              n: 2,
-              sub: step === 2 ? 'One transaction. Unlocks auto-pay for routine invoices.' : step > 2 && tx ? <>Confirmed · <a href={EXPLORER + tx} target="_blank" rel="noreferrer" className="mono">{short(tx)}</a></> : undefined,
-              extra: step === 2 && <div style={{ marginTop: 12 }}><WalletChip tone="unsigned" label="Agent wallet" address="Created when you confirm" icon="wallet" /></div>,
-            },
-            { title: 'Sign its spending limits', state: step === 3 ? 'now' : 'todo', n: 3, sub: step === 3 ? 'Per invoice, per day, and an expiry.' : undefined },
-          ]}
-        />
-        {state.agent.wallet && step === 3 && <div style={{ marginTop: 16 }}><WalletChip label={`Agent wallet · ERC-8004 #${state.agent.agentId}`} address={state.agent.wallet} /></div>}
-        {error && <p className="t-body" role="alert" style={{ color: 'var(--amber-ink)', marginTop: 12 }}>{error}</p>}
+        <Stepper steps={[
+          {
+            title: 'Name your business', n: 1, state: step > 1 ? 'done' : 'now', sub: step > 1 ? name : undefined,
+            extra: step === 1 && <div style={{ marginTop: 12 }}><Field id="biz" label="Business name" placeholder="Your business" value={name} onChange={(e) => setName(e.target.value)} autoComplete="organization" /></div>,
+          },
+          {
+            title: 'Choose your agent', n: 2, state: step > 2 ? 'done' : step === 2 ? 'now' : 'todo',
+            sub: step === 2 ? 'The wallet your payables agent signs with. It can pay inside your limits, and nothing else.' : step > 2 ? agent : undefined,
+            extra: step === 2 && (
+              <div style={{ marginTop: 12 }}>
+                <Field id="agent" label="Agent wallet" className="mono-in" placeholder="0x…" value={agent} onChange={(e) => setAgent(e.target.value.trim())} readOnly={!!demoAgent}
+                  hint={agent && !agentOk ? 'That isn’t a valid address.' : demoAgent ? 'A built-in demo agent.' : undefined} />
+              </div>
+            ),
+          },
+          { title: 'Sign its spending limits', n: 3, state: step === 3 ? 'now' : 'todo', sub: step === 3 ? 'Per invoice, per day, an allowance and an expiry.' : undefined },
+        ]} />
+        {snapshot.agentAddress && step === 3 && <div style={{ marginTop: 16 }}><WalletChip label="Agent wallet" address={snapshot.agentAddress} display={short(snapshot.agentAddress, 8, 6)} /></div>}
       </div>
       <div className="foot">
-        {step === 1 && <Button disabled={name.trim().length < 2} onClick={() => setStep(2)}>Continue</Button>}
-        {step === 2 && <Button loading={busy} onClick={createAgent}>Create agent ID</Button>}
-        {step === 3 && <Button onClick={() => setLimits(true)}>Review and sign limits</Button>}
+        {step === 1 && <Button disabled={name.trim().length < 2} onClick={async () => { await actions.saveBusiness(name); setStep(2); }}>Continue</Button>}
+        {step === 2 && <Button disabled={!agentOk} onClick={async () => { await actions.saveBusiness(name); setStep(3); }}>Continue</Button>}
+        {step === 3 && <Button onClick={() => setSheet(true)}>Review and sign limits</Button>}
       </div>
-      {limits && <LimitsSheet onClose={() => setLimits(false)} onSigned={done} />}
+      {sheet && <LimitsSheet agent={agent as Address} onClose={() => setSheet(false)} onSigned={done} />}
     </div>
   );
 }

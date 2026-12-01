@@ -2,110 +2,100 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar, Group, IconButton, SectionHeader } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
-import { AgentFab, useToast } from '../ui/shell';
-import { selectors, useStore } from '../state/store';
-import { describe } from '../lib/present';
-import { money, short, whole } from '../lib/format';
+import { AgentFab, Loading, useToast } from '../ui/shell';
+import { useApp } from '../state/app';
+import { needsYou } from '../state/selectors';
+import { deriveNotices } from '../domain/notices';
+import { invoiceLine } from '../domain/copy';
+import { short } from '../domain/format';
 import { PayeesSheet, RequestSheet } from './Sheets';
+import type { Invoice } from '../domain/types';
 
-export function InvoiceRow({ id }: { id: string }) {
-  const { state } = useStore();
-  const toast = useToast();
-  const inv = selectors.invoice(state, id)!;
-  const payee = selectors.payee(state, inv.payeeId)!;
-  const d = describe(inv, payee);
-  const to = inv.status === 'held' ? `/invoices/${inv.id}` : inv.status === 'paid' ? `/receipt/${inv.id}` : null;
+export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: string; onClick?: () => void }) {
+  const { fmt } = useApp();
+  const { line, tone } = invoiceLine(invoice);
+  const verify = invoice.status === 'paid' ? 'signed' : invoice.status === 'held' ? (tone === 'hold' ? 'hold' : 'new') : invoice.status === 'awaiting-payee' && invoice.confirmationRequested ? 'new' : 'none';
+  const note = invoice.status === 'paid' && invoice.paid ? fmt.relative(invoice.paid.at) : fmt.due(invoice.dueAt);
+  const dest = to ?? (invoice.status === 'held' ? `/invoices/${invoice.id}` : invoice.status === 'paid' && invoice.paid ? `/receipt/${invoice.paid.txHash}` : null);
   const body = (
     <>
-      <Avatar name={payee.name} verify={d.verify} />
+      <Avatar name={invoice.payeeName} verify={verify} />
       <div>
-        <div className="n">{payee.name}</div>
-        <div className={`s ${d.tone}`}>{d.line}</div>
+        <div className="n">{invoice.payeeName}</div>
+        <div className={`s ${tone === 'hold' ? 'hold' : tone === 'new' ? 'new' : ''}`}>{invoice.status === 'paid' && invoice.paid ? `${short(invoice.paid.wallet)} · ${invoice.paid.by === 'agent' ? 'by agent' : 'by you'}` : line}</div>
       </div>
-      <div className="a num">{money(inv.amount)}<small>{d.note}</small></div>
+      <div className="a num">{fmt.amount(invoice.amount)}<small>{note}</small></div>
     </>
   );
-  if (to) return <Link to={to} className="li">{body}</Link>;
-  return (
-    <button
-      className="li"
-      onClick={async () => {
-        const ok = await navigator.clipboard?.writeText(`${window.location.origin}/pay/${inv.id}`).then(() => true, () => false);
-        toast(ok ? `Link for ${inv.id} copied` : `Send ${window.location.origin}/pay/${inv.id}`);
-      }}
-    >
-      {body}
-    </button>
-  );
+  if (onClick) return <button className="li" onClick={onClick}>{body}</button>;
+  return dest ? <Link to={dest} className="li">{body}</Link> : <div className="li">{body}</div>;
 }
 
 function Quick({ icon, label, main, onClick }: { icon: IconName; label: string; main?: boolean; onClick: () => void }) {
-  return (
-    <button className={`qa ${main ? 'main' : ''}`} onClick={onClick}>
-      <b><Icon name={icon} size={20} /></b>
-      {label}
-    </button>
-  );
+  return <button className={`qa ${main ? 'main' : ''}`} onClick={onClick}><b><Icon name={icon} size={20} /></b>{label}</button>;
 }
 
 export function Home() {
-  const { state, setPaused } = useStore();
+  const { snapshot, view, actions, fmt, account, phase } = useApp();
   const nav = useNavigate();
   const toast = useToast();
   const [sheet, setSheet] = useState<'request' | 'payees' | null>(null);
-  const needs = selectors.needsYou(state);
-  const spent = selectors.spentToday(state);
-  const cap = state.agent.limits?.perDay ?? 0;
-  const pct = cap ? Math.min(100, (spent / cap) * 100) : 0;
-  const status = state.agent.revoked ? 'Agent revoked' : state.agent.paused ? 'Agent paused' : 'Agent active';
+  if (phase === 'booting' || !view) return <Loading />;
+
+  const needs = needsYou(snapshot);
+  const notices = deriveNotices(view, fmt);
+  const cap = view.intent?.maxPerDay ?? 0n;
+  const pct = cap > 0n ? Math.min(100, Number((view.spentToday * 10_000n) / cap) / 100) : 0;
+  const status = !view.intent ? 'No agent limits' : view.paused ? 'Agent paused' : 'Agent active';
+  const run = async (f: () => Promise<unknown>, ok: string) => { try { await f(); toast.say(ok); } catch (e) { toast.fail(e); } };
 
   return (
     <div className="screen has-tabs" style={{ paddingBottom: 'calc(var(--tab-h) + 104px)' }}>
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Avatar name={state.business.name} />
+          <Avatar name={snapshot.businessName ?? ''} />
           <div>
-            <div style={{ font: '700 16px var(--f-app)' }}>{state.business.name}</div>
+            <div style={{ font: '700 16px var(--f-app)' }}>{snapshot.businessName}</div>
             <div className="t-lbl" style={{ marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <i style={{ width: 7, height: 7, borderRadius: '50%', background: state.agent.paused || state.agent.revoked ? 'var(--marigold)' : '#2dbe60' }} />
-              {status}
+              <i style={{ width: 7, height: 7, borderRadius: '50%', background: view.intent && !view.paused ? '#2dbe60' : 'var(--marigold)' }} />{status}
             </div>
           </div>
         </div>
-        <IconButton icon="bell" label="Notifications" onClick={() => toast(needs.length ? `${needs.length} payment${needs.length > 1 ? 's' : ''} need you` : 'You’re all caught up')} />
+        <IconButton icon="bell" label="Notifications" onClick={() => toast.say(needs.length ? `${needs.length} payment${needs.length > 1 ? 's' : ''} need you` : 'You’re all caught up')} />
       </div>
 
       <div className="pad" style={{ marginTop: 16 }}>
         <div className="band" style={{ padding: 22 }}>
-          <div className="band-k">
-            tUSD8 balance
-            {state.business.wallet && <span className="chip on-dark"><Icon name="wallet" size={13} />{short(state.business.wallet)}</span>}
-          </div>
-          <div className="band-v big num">{money(state.balance)}</div>
+          <div className="band-k">{fmt.symbol} balance{account && <span className="chip on-dark"><Icon name="wallet" size={13} />{short(account)}</span>}</div>
+          <div className="band-v big num">{fmt.amount(view.balance)}</div>
           <div className="qa-row">
             <Quick main icon="add" label="Request" onClick={() => setSheet('request')} />
             <Quick icon="send" label="Pay" onClick={() => nav(needs[0] ? `/invoices/${needs[0].id}` : '/invoices')} />
             <Quick icon="people" label="Payees" onClick={() => setSheet('payees')} />
-            <Quick icon="pause" label={state.agent.paused ? 'Resume' : 'Pause'} onClick={() => { setPaused(!state.agent.paused); toast(state.agent.paused ? 'Agent resumed' : 'Agent paused. Every payment now needs a person.'); }} />
+            <Quick icon="pause" label={view.paused ? 'Resume' : 'Pause'} onClick={() => run(view.paused ? actions.resume : actions.pause, view.paused ? 'Payments resumed' : 'Paused. Every payment now needs a person.')} />
           </div>
         </div>
       </div>
 
+      {notices.length > 0 && <div style={{ marginTop: 14 }}>{notices.map((n) => (
+        <div key={n.id} className={`notice ${n.tone === 'info' ? 'info' : ''}`}>
+          <div><b>{n.title}</b><span>{n.body}</span></div>
+          <Link to={n.action.to}>{n.action.label}</Link>
+        </div>
+      ))}</div>}
+
       <SectionHeader meta={needs.length ? `${needs.length} invoice${needs.length > 1 ? 's' : ''}` : undefined}>Needs you</SectionHeader>
       <Group>
-        {needs.length ? needs.map((i) => <InvoiceRow key={i.id} id={i.id} />) : (
-          <div className="li nogrid" style={{ minHeight: 64 }}>
-            <div className="t-body">Nothing needs you. Your agent is handling it.</div>
-            <Icon name="tick" size={20} />
-          </div>
+        {needs.length ? needs.map((i) => <InvoiceRow key={i.id} invoice={i} />) : (
+          <div className="li nogrid" style={{ minHeight: 64 }}><div className="t-body">Nothing needs you. Your agent is handling it.</div><Icon name="tick" size={20} /></div>
         )}
       </Group>
 
-      <SectionHeader meta="Resets at midnight">Agent today</SectionHeader>
+      <SectionHeader meta="Resets at midnight UTC">Agent today</SectionHeader>
       <div className="grp" style={{ padding: '16px 18px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <span style={{ font: '700 15px var(--f-app)' }}>Spent</span>
-          <span className="num t-lbl" style={{ fontSize: 13 }}><b style={{ color: 'var(--ink)', fontSize: 15 }}>{whole(spent)}</b>{cap ? ` of ${whole(cap)}` : ''}</span>
+          <span className="num t-lbl" style={{ fontSize: 13 }}><b style={{ color: 'var(--ink)', fontSize: 15 }}>{fmt.amount(view.spentToday)}</b>{view.intent ? ` of ${fmt.whole(cap)}` : ''}</span>
         </div>
         <div style={{ height: 10, borderRadius: 5, background: 'var(--mist2)', overflow: 'hidden', marginTop: 12 }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Agent spend today">
           <div style={{ width: `${pct}%`, height: '100%', background: 'var(--lime)', borderRadius: 5, transition: 'width .4s' }} />

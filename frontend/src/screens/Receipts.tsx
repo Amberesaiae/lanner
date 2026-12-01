@@ -1,39 +1,32 @@
 import { useState } from 'react';
-import { Art, Group, IconButton, Segmented } from '../ui/primitives';
-import { Button } from '../ui/primitives';
+import { Art, Button, Group, IconButton, Segmented } from '../ui/primitives';
+import { EmptyState, Loading } from '../ui/shell';
 import { InvoiceRow } from './Home';
 import { RequestSheet } from './Sheets';
-import { selectors, useStore } from '../state/store';
-import { useToast } from '../ui/shell';
+import { useApp } from '../state/app';
+import { paidInvoices } from '../state/selectors';
 
 type Tab = 'all' | 'agent' | 'people';
 
 export function Receipts() {
-  const { state } = useStore();
-  const toast = useToast();
+  const { snapshot, phase } = useApp();
   const [tab, setTab] = useState<Tab>('all');
   const [req, setReq] = useState(false);
-  const all = selectors.paid(state);
-  const list = all.filter((i) => tab === 'all' || (tab === 'agent' ? i.paidBy === 'agent' : i.paidBy === 'person'));
-
+  if (phase === 'booting') return <Loading />;
+  const list = paidInvoices(snapshot).filter((i) => tab === 'all' || (tab === 'agent' ? i.paid!.by === 'agent' : i.paid!.by === 'owner'));
   return (
     <div className="screen has-tabs">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 className="t-title">Receipts</h1>
-        <IconButton icon="search" label="Search receipts" onClick={() => toast('Search is coming soon')} />
+        <IconButton icon="add" lime label="Request an invoice" onClick={() => setReq(true)} />
       </div>
       <div className="pad" style={{ marginTop: 16 }}>
-        <Segmented<Tab> value={tab} onChange={setTab} options={[{ id: 'all', label: 'All' }, { id: 'agent', label: 'By agent' }, { id: 'people', label: 'By people' }]} />
+        <Segmented<Tab> value={tab} onChange={setTab} options={[{ id: 'all', label: 'All' }, { id: 'agent', label: 'By agent' }, { id: 'people', label: 'By you' }]} />
       </div>
       {list.length ? (
-        <div style={{ marginTop: 18 }}><Group>{list.map((i) => <InvoiceRow key={i.id} id={i.id} />)}</Group></div>
+        <div style={{ marginTop: 18 }}><Group>{list.map((i) => <InvoiceRow key={i.id} invoice={i} />)}</Group></div>
       ) : (
-        <div className="pad" style={{ display: 'grid', placeItems: 'center', textAlign: 'center', marginTop: 70 }}>
-          <Art name="receipt" width={150} float />
-          <h2 className="t-h2" style={{ marginTop: 18 }}>No receipts yet</h2>
-          <p className="t-body" style={{ marginTop: 6, maxWidth: 250 }}>Each payment you make shows up here with proof anyone can check.</p>
-          <div style={{ marginTop: 22, width: '100%' }}><Button onClick={() => setReq(true)}>Request your first invoice</Button></div>
-        </div>
+        <EmptyState art={<Art name="receipt" width={150} float />} title="No receipts yet" body="Each payment you make shows up here with proof anyone can check." action={<Button onClick={() => setReq(true)}>Request your first invoice</Button>} />
       )}
       {req && <RequestSheet onClose={() => setReq(false)} />}
     </div>

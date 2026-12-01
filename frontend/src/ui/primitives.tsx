@@ -1,7 +1,7 @@
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
-import { initials } from '../lib/format';
+import { initials } from '../domain/format';
 
 /* Buttons ------------------------------------------------------------ */
 type Variant = 'lime' | 'ink' | 'mist' | 'line' | 'ghost';

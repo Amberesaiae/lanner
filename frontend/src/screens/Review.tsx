@@ -1,53 +1,45 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Button, Group, IconButton, LinkButton, Avatar } from '../ui/primitives';
+import { Avatar, Button, Group, IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { WalletBlock, WalletPair, plain } from '../ui/wallet';
-import { ConfirmSheet, CustodySheet } from './Sheets';
-import { selectors, useStore } from '../state/store';
-import { useTask } from '../lib/hooks';
-import { useToast } from '../ui/shell';
-import { dayShort, money } from '../lib/format';
+import { ConfirmSheet, CustodySheet, InviteLinkSheet } from './Sheets';
+import { LimitsSheet } from './LimitsSheet';
+import { Loading, useToast } from '../ui/shell';
+import { useApp } from '../state/app';
+import { invoiceById } from '../state/selectors';
+import { reviewModel } from '../state/review';
+import { dayShort, short } from '../domain/format';
 
-/** The hero screen: verdict → evidence → action (screen 3.2). */
+/** The hero screen: verdict → evidence → action. What it says depends on why the agent stopped. */
 export function Review() {
   const { id = '' } = useParams();
-  const { state, approve, reject, askToResign } = useStore();
+  const { snapshot, view, fmt, actions, phase } = useApp();
   const nav = useNavigate();
   const toast = useToast();
-  const { busy, error, run } = useTask();
-  const [confirm, setConfirm] = useState(false);
-  const [custody, setCustody] = useState(false);
+  const [sheet, setSheet] = useState<null | 'pay' | 'reject' | 'custody' | 'link' | 'limits'>(null);
 
-  const inv = selectors.invoice(state, id);
+  if (phase === 'booting' || !view) return <Loading />;
+  const inv = invoiceById(snapshot, id);
   if (!inv) return <Navigate to="/invoices" replace />;
-  const payee = selectors.payee(state, inv.payeeId)!;
-  if (inv.status === 'paid') return <Navigate to={`/receipt/${inv.id}`} replace />;
+  if (inv.status === 'paid' && inv.paid) return <Navigate to={`/receipt/${inv.paid.txHash}`} replace />;
 
   const held = inv.status === 'held';
-  const signedNew = !!payee.signedWallet && payee.signedWallet === inv.requestedWallet;
-  const changed = inv.reason === 'wallet-changed';
-  const onFile = payee.previousWallet ?? payee.signedWallet;
+  const m = reviewModel(inv, view, fmt);
+  const pv = inv.payee ? view.payees[inv.payee.toLowerCase()] : undefined;
+  const registeredWallet = pv?.chain.payoutWallet ?? null;
+  const who = inv.payeeName.split(/\s+/)[0]!;
 
-  const doApprove = async () => {
-    const r = await run(() => approve(inv.id, state.business.name));
-    if (r.ok) {
-      toast(`Paid ${money(inv.amount)} to ${payee.name}`);
-      nav(`/receipt/${inv.id}`, { replace: true });
+  const primary = async () => {
+    switch (m.primary.action) {
+      case 'ask-confirm': await actions.askToConfirm(inv.id); setSheet('link'); break;
+      case 'pay': setSheet('pay'); break;
+      case 'raise-limits': setSheet('limits'); break;
+      case 'resume': try { await actions.resume(); toast.say('Payments resumed'); } catch (e) { toast.fail(e); } break;
+      default: break;
     }
   };
-
-  /* headline per situation */
-  const headline = !held
-    ? inv.status === 'rejected' ? 'You rejected this invoice' : 'Waiting for the payee'
-    : changed && !signedNew ? ['Looks the same.', 'It isn’t.']
-    : changed ? [`${payee.name.split(' ')[0]} signed`, 'a new wallet.']
-    : [`First payment to`, payee.name];
-  const sub = !held
-    ? 'Nothing has been sent.'
-    : changed && !signedNew ? `This invoice asks for a different wallet than the one ${payee.name.split(' ')[0]} signed. Nothing has been sent.`
-    : changed ? 'It differs from the wallet we paid before. Approve to pay the new signed wallet.'
-    : 'They signed their wallet. Because you haven’t paid them before, a person decides.';
+  const secondary = (a: 'pay-registered' | 'reject') => (a === 'reject' ? setSheet('reject') : setSheet('pay'));
 
   return (
     <div className="screen has-foot">
@@ -58,29 +50,28 @@ export function Review() {
       </div>
 
       <div className="pad" style={{ marginTop: 20 }}>
-        <h1 className="t-title" style={{ fontSize: 38, lineHeight: 1 }}>{headline[0]}{headline[1] && <><br />{headline[1]}</>}</h1>
-        <p className="t-body" style={{ marginTop: 10 }}>{sub}</p>
+        <h1 className="t-title" style={{ fontSize: 38, lineHeight: 1 }}>{held ? <>{m.headline[0]}{m.headline[1] && <>{' '}<br />{m.headline[1]}</>}</> : inv.status === 'rejected' ? 'You rejected this invoice' : 'Waiting for the payee'}</h1>
+        <p className="t-body" style={{ marginTop: 10 }}>{held ? m.sub : 'Nothing has been sent.'}</p>
       </div>
 
       <div className="pad" style={{ marginTop: 18 }}>
         <Group flush style={{ padding: '0 16px' }}>
           <div className="li" style={{ minHeight: 62, padding: '9px 0' }}>
-            <Avatar name={payee.name} />
-            <div><div className="n">{payee.name}</div><div className="s">{inv.id} · {inv.memo}</div></div>
-            <div className="a num">{money(inv.amount)}<small>due {dayShort(inv.dueAt)}</small></div>
+            <Avatar name={inv.payeeName} />
+            <div><div className="n">{inv.payeeName}</div><div className="s">{inv.id} · {inv.memo}</div></div>
+            <div className="a num">{fmt.amount(inv.amount)}<small>due {dayShort(inv.dueAt)}</small></div>
           </div>
         </Group>
       </div>
 
-      {held && (
+      {held && m.wallets && (
         <div className="pad" style={{ marginTop: 12 }}>
-          {changed && onFile ? (
-            <WalletPair
-              onFile={{ address: onFile, who: `${payee.name.split(' ')[0]} · ${payee.signedAt && !signedNew ? dayShort(payee.signedAt) : 'earlier'}` }}
-              onInvoice={{ address: inv.requestedWallet, signed: signedNew, who: signedNew ? 'Signed just now' : `Asked for on ${inv.id}` }}
-            />
+          {m.wallets.kind === 'pair' ? (
+            <WalletPair labels={m.wallets.titles}
+              onFile={{ address: m.wallets.onFile.address, who: m.wallets.onFile.label, tag: m.wallets.tags[0] }}
+              onInvoice={{ address: m.wallets.other.address, signed: m.wallets.other.signed, who: m.wallets.other.label, tag: m.wallets.tags[1] }} />
           ) : (
-            <WalletBlock wide tone="signed" label="Pays to" tag="Signed wallet" who={`${payee.name} · signed ${payee.signedAt ? dayShort(payee.signedAt) : 'just now'}`} chars={plain(payee.signedWallet ?? inv.requestedWallet)} foot="Matches the wallet on the invoice" />
+            <WalletBlock wide tone="signed" label={m.wallets.label} tag="Registered" who={`${inv.payeeName} · ${fmt.relative(pv?.history[0]?.at ?? view.chainNow)}`} chars={plain(m.wallets.address)} foot="The only wallet this payment can reach" />
           )}
         </div>
       )}
@@ -88,34 +79,34 @@ export function Review() {
       {held && (
         <div className="pad" style={{ marginTop: 12 }}>
           <Group flush style={{ padding: '2px 18px' }}>
-            <div className={`chk ${signedNew || !changed ? '' : 'no'}`}><Icon name={signedNew || !changed ? 'tick' : 'unlink'} size={20} />Payee signed this wallet<b>{signedNew || !changed ? 'Yes' : 'No'}</b></div>
-            <div className="chk"><Icon name="shield" size={20} />Agent identity (ERC-8004)<b>Matches</b></div>
+            {m.checks.map((c) => (
+              <div key={c.label} className={`chk ${c.ok ? '' : 'no'}`}><Icon name={c.ok ? 'tick' : 'warn'} size={20} />{c.label}<b>{c.value}</b></div>
+            ))}
           </Group>
-          <button className="t-lbl" style={{ marginTop: 12, textDecoration: 'underline', width: '100%' }} onClick={() => setCustody(true)}>Why only the payee can change the wallet</button>
+          <button className="linkish" style={{ marginTop: 12, width: '100%' }} onClick={() => setSheet('custody')}>Why only the payee can change the wallet</button>
         </div>
       )}
 
-      {error && <p className="t-body" role="alert" style={{ padding: '12px 22px 0', color: 'var(--amber-ink)' }}>{error}</p>}
-
       <div className="foot">
-        {held && changed && !signedNew && (
+        {held && (
           <>
-            <Button onClick={() => { askToResign(inv.id); toast(`Asked ${payee.name.split(' ')[0]} to sign their wallet`); nav('/invoices'); }}>Ask {payee.name.split(' ')[0]} to re-sign</Button>
-            <Button variant="ghost" size="md" onClick={() => setConfirm(true)}>Reject invoice</Button>
+            <Button disabled={m.primary.action === 'wait'} onClick={primary}>{m.primary.label}</Button>
+            {m.secondary.map((s) => <Button key={s.label} variant="ghost" size="md" onClick={() => secondary(s.action)}>{s.label}</Button>)}
           </>
         )}
-        {held && (!changed || signedNew) && (
-          <>
-            <Button loading={busy} onClick={doApprove}>Approve and pay {money(inv.amount)}</Button>
-            <Button variant="ghost" size="md" onClick={() => setConfirm(true)}>Reject invoice</Button>
-          </>
-        )}
-        {!held && <LinkButton variant="ink" to="/invoices">Back to invoices</LinkButton>}
+        {!held && <Button variant="ink" onClick={() => nav('/invoices')}>Back to invoices</Button>}
       </div>
 
-      {confirm && <ConfirmSheet title={`Reject ${inv.id}?`} body={`${payee.name} will be told it wasn’t approved. Nothing is sent.`} action="Reject invoice" onClose={() => setConfirm(false)} onConfirm={() => { reject(inv.id); toast('Invoice rejected'); nav('/invoices'); }} />}
-      {custody && <CustodySheet onClose={() => setCustody(false)} />}
+      {sheet === 'pay' && registeredWallet && (
+        <ConfirmSheet title={`Pay ${fmt.amount(inv.amount)} ${fmt.symbol}?`} action="Pay now"
+          body={`This goes to ${short(registeredWallet)}, the wallet ${who} registered. The contract can’t send it anywhere else.`}
+          onClose={() => setSheet(null)}
+          onConfirm={async () => { const tx = await actions.payNow(inv.id); toast.say(`Paid ${inv.payeeName}`); nav(`/receipt/${tx.hash}`, { replace: true }); }} />
+      )}
+      {sheet === 'reject' && <ConfirmSheet title={`Reject ${inv.id}?`} body={`Nothing is sent. ${inv.payeeName} isn’t notified automatically, so let them know.`} action="Reject invoice" onClose={() => setSheet(null)} onConfirm={async () => { await actions.reject(inv.id); toast.say('Invoice rejected'); nav('/invoices'); }} />}
+      {sheet === 'custody' && <CustodySheet wallet={registeredWallet} onClose={() => setSheet(null)} />}
+      {sheet === 'link' && <InviteLinkSheet id={inv.id} title={`Ask ${who} to confirm`} body={`Send ${who} this link. They sign in with the wallet they registered and confirm the new one, or ignore it.`} onClose={() => setSheet(null)} />}
+      {sheet === 'limits' && <LimitsSheet onClose={() => setSheet(null)} focus={m.reason === 'funds' ? 'allowance' : 'limits'} onSigned={() => toast.say('Limits signed')} />}
     </div>
   );
 }
-

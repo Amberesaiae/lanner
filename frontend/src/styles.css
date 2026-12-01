@@ -183,7 +183,8 @@ a { color: inherit; text-decoration: none; }
 .wchip .ico { width: 34px; height: 34px; border-radius: 50%; background: var(--lime); color: var(--ink); display: grid; place-items: center; flex: none; }
 .wchip .tx { flex: 1; min-width: 0; }
 .wchip .k2 { font: 700 10.5px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mist); }
-.wchip .ad { font: 500 14.5px var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+.wchip .ad { font: 500 14.5px var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wchip .k2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wchip .cp { color: var(--mist); }
 .wchip.unsigned { background: var(--amber-bg); color: var(--ink); border: 1.5px dashed var(--amber-line); padding: 8.5px 12.5px 8.5px 8.5px; }
 .wchip.unsigned .ico { background: var(--marigold); }
@@ -247,3 +248,26 @@ a { color: inherit; text-decoration: none; }
 .rail a, .rail button.lk { display: block; width: 100%; text-align: left; padding: 7px 10px; margin: 0 -10px; border-radius: 10px; font: 500 14px var(--f-app); }
 .rail a:hover, .rail button.lk:hover { background: rgba(255, 255, 255, 0.7); }
 .rail a.on { background: var(--white); font-weight: 700; box-shadow: 0 0 0 1px var(--line); }
+
+/* ── Notices, progress, states ────────────────────── */
+.notice { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 22px; background: var(--amber-bg); border: 1.5px dashed var(--amber-line); margin: 0 20px 10px; }
+.notice.info { background: var(--white); border: 0; box-shadow: 0 0 0 1px var(--line); }
+.notice b { font: 700 14px var(--f-app); display: block; }
+.notice span { font: 500 12.5px/1.4 var(--f-app); color: var(--fg2); display: block; margin-top: 2px; }
+.notice a { font: 700 13px var(--f-app); text-decoration: underline; white-space: nowrap; }
+.txlist { display: grid; gap: 10px; margin-top: 16px; }
+.tx { display: flex; align-items: center; gap: 12px; font: 600 14px var(--f-app); color: var(--fg3); }
+.tx.on { color: var(--ink); }
+.tx.done { color: var(--ink); }
+.tx .sd { width: 24px; height: 24px; }
+.skeleton { background: linear-gradient(90deg, var(--mist2), #f1f6f0, var(--mist2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: 16px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.state { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 28px; gap: 10px; justify-items: center; }
+.state .t-body { max-width: 290px; }
+.inline-err { font: 600 13px/1.4 var(--f-app); color: var(--amber-ink); background: var(--amber-bg); border-radius: 14px; padding: 10px 14px; margin-top: 12px; }
+.linkish { text-decoration: underline; font: 600 13px var(--f-app); }
+select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--mist); background: #fff; padding: 0 10px; font: 500 13px var(--f-app); width: 100%; }
+.rail .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.rail .mini { padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.7); font: 600 12px var(--f-app); text-align: center; }
+.rail small { display: block; color: var(--fg2); font-size: 12px; line-height: 1.4; margin-top: 6px; }
+.mono-in { font-family: var(--f-mono) !important; font-size: 13px !important; letter-spacing: -0.02em; }

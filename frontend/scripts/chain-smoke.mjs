@@ -1,0 +1,148 @@
+// End-to-end smoke test of the REAL path: the built app in chain mode, a local EVM running the
+// compiled contracts, and a scripted EIP-1193 wallet standing in for MetaMask.
+//   npm run smoke:chain       (needs Playwright + Chromium; see README)
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createPublicClient, createWalletClient, defineChain, getAddress, http, parseUnits } from 'viem';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { compileContracts } from './compile.mjs';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const RPC_PORT = 8597, APP_PORT = 5197;
+const RPC = `http://127.0.0.1:${RPC_PORT}`, APP = `http://127.0.0.1:${APP_PORT}`;
+const shots = process.env.SHOTS_DIR;
+const kids = [];
+// Children run in their own process group so `npx` can't leave a stale node or dev server behind.
+const start = (cmd, args, opts) => { const c = spawn(cmd, args, { ...opts, detached: true, stdio: 'ignore' }); kids.push(c); return c; };
+const stopAll = () => kids.forEach((k) => { try { process.kill(-k.pid, 'SIGTERM'); } catch { /* already gone */ } });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const die = async (msg) => { console.error('FAIL', msg); stopAll(); process.exit(1); };
+const ok = (m) => console.log('ok  ', m);
+
+const chain = defineChain({ id: 31337, name: 'Local chain', nativeCurrency: { name: 'ETH', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
+const pub = createPublicClient({ chain, transport: http(RPC), pollingInterval: 50 });
+
+async function waitFor(url, init) { for (let i = 0; i < 120; i++) { try { await fetch(url, init); return; } catch { await sleep(500); } } throw new Error('timeout ' + url); }
+
+// 1. a local EVM (refuse to run if something already owns the ports: it would be stale)
+for (const url of [RPC, APP]) { try { await fetch(url); console.error('FAIL port already in use:', url); process.exit(1); } catch { /* free */ } }
+start('npx', ['hardhat', '--config', 'hardhat.config.cjs', 'node', '--port', String(RPC_PORT)], { cwd: path.join(root, 'tests/chain') });
+await waitFor(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' });
+const setBalance = (a) => pub.request({ method: 'hardhat_setBalance', params: [a, '0x56BC75E2D63100000'] });
+
+// 2. deploy the real contracts, fund two people
+const deployer = privateKeyToAccount(generatePrivateKey()); await setBalance(deployer.address);
+const dw = createWalletClient({ account: deployer, chain, transport: http(RPC) });
+const art = compileContracts();
+const dep = async (a, args = []) => (await pub.waitForTransactionReceipt({ hash: await dw.deployContract({ abi: a.abi, bytecode: a.bytecode, args }) })).contractAddress;
+const token = await dep(art.MockERC20), registry = await dep(art.PayeeRegistry), router = await dep(art.SpritePayRouter, [token, registry]);
+const people = { owner: privateKeyToAccount(generatePrivateKey()), payee: privateKeyToAccount(generatePrivateKey()) };
+for (const p of Object.values(people)) await setBalance(p.address);
+await pub.waitForTransactionReceipt({ hash: await dw.writeContract({ address: token, abi: art.MockERC20.abi, functionName: 'mint', args: [people.owner.address, parseUnits('50000', 6)] }) });
+const agentAddr = privateKeyToAccount(generatePrivateKey()).address;
+ok('deployed contracts and funded the owner');
+
+// 3. the built app in chain mode
+start('npx', ['vite', '--port', String(APP_PORT), '--host', '127.0.0.1', '--strictPort'], { cwd: root, env: { ...process.env,
+  VITE_DATA_SOURCE: 'chain', VITE_RPC_URL: RPC, VITE_CHAIN_ID: '31337', VITE_CHAIN_NAME: 'Local chain', VITE_NATIVE_SYMBOL: 'ETH', VITE_POLL_SECONDS: '2',
+  VITE_TOKEN_ADDRESS: token, VITE_ROUTER_ADDRESS: router, VITE_PAYEE_REGISTRY_ADDRESS: registry } });
+await waitFor(APP);
+
+// 4. a scripted wallet
+let current = people.owner;
+const wallets = new Map();
+const wc = (acct) => wallets.get(acct.address) ?? wallets.set(acct.address, createWalletClient({ account: acct, chain, transport: http(RPC) })).get(acct.address);
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const page = await ctx.newPage();
+const errs = [];
+page.on('console', (m) => { if (m.type() === 'error' && !/fonts|Failed to load resource|favicon/.test(m.text())) errs.push(m.text()); });
+page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+await page.exposeFunction('__eth', async (method, params) => {
+  switch (method) {
+    case 'eth_requestAccounts': case 'eth_accounts': return [current.address];
+    case 'eth_chainId': return '0x7a69';
+    case 'wallet_switchEthereumChain': return null;
+    case 'eth_sendTransaction': {
+      const t = params[0];
+      return wc(current).sendTransaction({ to: t.to, data: t.data, value: t.value ? BigInt(t.value) : undefined });
+    }
+    case 'eth_signTypedData_v4': {
+      const d = JSON.parse(params[1]); delete d.types.EIP712Domain;
+      return current.signTypedData({ domain: d.domain, types: d.types, primaryType: d.primaryType, message: d.message });
+    }
+    default: return pub.request({ method, params });
+  }
+});
+await page.addInitScript(() => {
+  const l = {};
+  window.ethereum = { request: ({ method, params }) => window.__eth(method, params), on: (e, f) => { (l[e] ??= []).push(f); }, removeListener() {}, emit: (e, ...a) => (l[e] ?? []).forEach((f) => f(...a)) };
+});
+const shot = (n) => shots && page.screenshot({ path: path.join(shots, `chain-${n}.png`) });
+const switchTo = async (who) => { current = people[who]; await page.evaluate((a) => window.ethereum.emit('accountsChanged', [a]), current.address); };
+
+try {
+  // business: connect, set up, authorise (approve + setIntent are two real transactions)
+  await page.goto(APP + '/welcome'); await page.waitForSelector('text=Create account');
+  await page.click('text=Create account'); await page.click('.sheet >> text=Connect wallet'); await page.waitForURL('**/setup');
+  await page.fill('#biz', 'Chain Co'); await page.click('.btn:has-text("Continue")');
+  await page.fill('#agent', agentAddr); await page.click('.btn:has-text("Continue")');
+  await page.click('text=Review and sign limits'); await page.waitForSelector('.sheet');
+  await shot('1-limits');
+  await page.click('.sheet .btn:has-text("Sign limits")');
+  await page.waitForURL('**/home', { timeout: 30000 }); await page.waitForSelector('text=Chain Co');
+  const intent = await pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'intentOf', args: [people.owner.address] });
+  if (!intent[4] || getAddress(intent[0]) !== getAddress(agentAddr)) await die('intent not set on-chain');
+  ok('onboarded: allowance + intent are on-chain');
+  await shot('2-home');
+
+  // business: ask a payee for an invoice (their account address is required on a real chain)
+  await page.click('.qa:has-text("Request")');
+  await page.fill('#rq-payee', 'Real Payee'); await page.fill('#rq-amt', '250'); await page.fill('#rq-memo', 'Logo work'); await page.fill('#rq-addr', people.payee.address);
+  await page.click('.sheet .btn:has-text("Create request link")'); await page.waitForSelector('.sheet', { state: 'detached' });
+  await page.goto(APP + '/invoices'); await page.waitForSelector('text=Waiting on payee');
+  await page.click('button.li:has-text("Real Payee")'); await page.waitForSelector('text=Copy link');
+  const link = await page.evaluate(() => document.querySelector('.sheet .card').textContent);
+  ok('invoice request created, link built');
+
+  // payee: another wallet opens the link and registers a payout wallet (a real registry transaction)
+  await switchTo('payee');
+  await page.goto(link); await page.waitForSelector('.foot .btn:has-text("Connect wallet")');
+  await shot('3-invite');
+  await page.click('.foot .btn:has-text("Connect wallet")'); await page.waitForSelector('.btn:has-text("Sign my wallet")');
+  await page.click('.btn:has-text("Sign my wallet")'); await page.waitForURL('**/status**', { timeout: 30000 });
+  const reg = await pub.readContract({ address: registry, abi: art.PayeeRegistry.abi, functionName: 'payoutWalletOf', args: [people.payee.address] });
+  if (getAddress(reg) !== getAddress(people.payee.address)) await die('payout wallet not registered');
+  ok('payee registered their payout wallet on-chain');
+  await shot('4-tracker');
+
+  // business: the agent can't act from here, so a person approves; the contract pays the REGISTERED wallet
+  await switchTo('owner');
+  await page.goto(APP + '/invoices'); await page.waitForSelector('a.li:has-text("Real Payee")', { timeout: 20000 });
+  await page.click('a.li:has-text("Real Payee")'); await page.waitForSelector('text=First payment to');
+  await shot('5-review');
+  await page.click('.foot .btn:has-text("Approve and pay")'); await page.waitForSelector('.sheet .btn:has-text("Pay now")');
+  await page.click('.sheet .btn:has-text("Pay now")'); await page.waitForURL('**/receipt/0x**', { timeout: 30000 });
+  await page.waitForSelector('text=Paid to');
+  const bal = await pub.readContract({ address: token, abi: art.MockERC20.abi, functionName: 'balanceOf', args: [people.payee.address] });
+  if (bal !== parseUnits('250', 6)) await die(`payee balance is ${bal}, expected 250`);
+  ok('paid 250 to the registered wallet; receipt page reads it back from the chain');
+  await shot('6-receipt');
+
+  // the public receipt works for someone who isn't signed in at all
+  const hash = page.url().split('/receipt/')[1];
+  const anon = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  await anon.goto(`${APP}/receipt/${hash}`); await anon.waitForSelector('text=Paid to', { timeout: 20000 });
+  ok('public receipt renders with no login and no app data');
+  if (errs.length) await die('console errors: ' + JSON.stringify(errs));
+  console.log('CHAIN SMOKE PASSED');
+} catch (e) {
+  await shot('fail'); await die(e.message.split('\n')[0]);
+}
+await browser.close();
+stopAll();
+process.exit(0);

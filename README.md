@@ -21,7 +21,8 @@ The core promise: even if the agent is fooled by a fake *"we changed our bank de
 | [docs/flows.md](docs/flows.md) | Every user and system flow, with diagrams |
 | [docs/features.md](docs/features.md) | Feature list by priority (hackathon vs launch) |
 | [design/canvas](design/canvas/spritepay-canvas.html) | The design canvas (open the file in a browser) |
-| [frontend/](frontend/README.md) | The app: React + TypeScript, runs on a simulated chain until contracts are deployed |
+| [frontend/](frontend/README.md) | The app: React + TypeScript. Demo mode on a simulated chain, or chain mode against the deployed contracts |
+| [docs/illustrations.md](docs/illustrations.md) | Illustration brief: what to re-export, what to draw, where each piece appears |
 
 ## Roles
 

@@ -1,75 +1,81 @@
 import { useState } from 'react';
 import { Group, IconButton, SectionHeader, Segmented } from '../ui/primitives';
-import { selectors, useStore } from '../state/store';
+import { Art } from '../ui/primitives';
+import { EmptyState, Loading } from '../ui/shell';
+import { useApp } from '../state/app';
+import { needsYou, paidInvoices, paidThisWeek, queued, sumAmount, waitingOnPayee } from '../state/selectors';
 import { InvoiceRow } from './Home';
-import { RequestSheet } from './Sheets';
-import { money } from '../lib/format';
+import { InviteLinkSheet, RequestSheet } from './Sheets';
 
 type Tab = 'all' | 'needs' | 'paid';
 
 export function Invoices() {
-  const { state } = useStore();
+  const { snapshot, fmt, now, phase } = useApp();
   const [tab, setTab] = useState<Tab>('needs');
   const [req, setReq] = useState(false);
-  const needs = selectors.needsYou(state);
-  const waiting = selectors.awaitingPayee(state);
-  const paid = selectors.paid(state);
-  const week = selectors.paidThisWeek(state);
-  const owed = needs.reduce((n, i) => n + i.amount, 0);
-  const total = Math.max(1, needs.length + waiting.length + week);
+  const [link, setLink] = useState<string | null>(null);
+  if (phase === 'booting') return <Loading />;
 
+  const needs = needsYou(snapshot);
+  const waiting = waitingOnPayee(snapshot);
+  const ready = queued(snapshot);
+  const paid = paidInvoices(snapshot);
+  const week = paidThisWeek(snapshot, now);
   const show = (k: 'needs' | 'waiting' | 'paid') => tab === 'all' || (tab === 'needs' ? k !== 'paid' : k === 'paid');
+  const empty = snapshot.invoices.length === 0;
 
   return (
     <div className="screen has-tabs">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 className="t-title">Invoices</h1>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <IconButton lime icon="add" label="Request an invoice" onClick={() => setReq(true)} />
-        </div>
-      </div>
-      <div className="pad" style={{ marginTop: 16 }}>
-        <div className="band">
-          <div className="band-k">Waiting on you</div>
-          <div className="band-v num">{money(owed)}<small>tUSD8</small></div>
-          <div className="bar3" aria-hidden>
-            <i style={{ flex: needs.length || 0.0001, background: 'var(--marigold)' }} />
-            <i style={{ flex: waiting.length || 0.0001, background: '#4e8a7a' }} />
-            <i style={{ flex: week || 0.0001, background: 'var(--lime)' }} />
-          </div>
-          <div className="legend" style={{ flexWrap: 'wrap', gap: '4px 14px' }}>
-            <span><i style={{ background: 'var(--marigold)' }} />Held <b>{needs.length}</b></span>
-            <span><i style={{ background: '#4e8a7a' }} />Waiting on payee <b>{waiting.length}</b></span>
-            <span><i style={{ background: 'var(--lime)' }} />Paid this week <b>{week}</b></span>
-          </div>
-          <span className="sr">{total} invoices in total</span>
-        </div>
-      </div>
-      <div className="pad" style={{ marginTop: 16 }}>
-        <Segmented<Tab> value={tab} onChange={setTab} options={[{ id: 'all', label: 'All' }, { id: 'needs', label: 'Needs you', count: needs.length }, { id: 'paid', label: 'Paid' }]} />
+        <IconButton lime icon="add" label="Request an invoice" onClick={() => setReq(true)} />
       </div>
 
-      {show('needs') && (
+      {empty ? (
+        <EmptyState art={<Art name="request" width={150} float />} title="No invoices yet" body="Request an invoice and send the payee a link. They register their wallet once, and you’re set." />
+      ) : (
         <>
-          <SectionHeader meta={`${needs.length} invoice${needs.length === 1 ? '' : 's'}`}>Needs you</SectionHeader>
-          <Group>
-            {needs.length ? needs.map((i) => <InvoiceRow key={i.id} id={i.id} />) : <div className="t-body" style={{ padding: '18px 0' }}>Nothing is held. Your agent is handling it.</div>}
-          </Group>
-        </>
-      )}
-      {show('waiting') && waiting.length > 0 && (
-        <>
-          <SectionHeader meta="Tap to copy link">Waiting on payee</SectionHeader>
-          <Group>{waiting.map((i) => <InvoiceRow key={i.id} id={i.id} />)}</Group>
-        </>
-      )}
-      {show('paid') && (
-        <>
-          <SectionHeader meta="Latest">Paid</SectionHeader>
-          <Group>{paid.slice(0, tab === 'paid' ? 20 : 3).map((i) => <InvoiceRow key={i.id} id={i.id} />)}</Group>
+          <div className="pad" style={{ marginTop: 16 }}>
+            <div className="band">
+              <div className="band-k">Waiting on you</div>
+              <div className="band-v num">{fmt.amount(sumAmount(needs))}<small>{fmt.symbol}</small></div>
+              <div className="bar3" aria-hidden>
+                <i style={{ flex: needs.length || 0.0001, background: 'var(--marigold)' }} />
+                <i style={{ flex: waiting.length + ready.length || 0.0001, background: '#4e8a7a' }} />
+                <i style={{ flex: week || 0.0001, background: 'var(--lime)' }} />
+              </div>
+              <div className="legend" style={{ flexWrap: 'wrap', gap: '4px 14px' }}>
+                <span><i style={{ background: 'var(--marigold)' }} />Held <b>{needs.length}</b></span>
+                <span><i style={{ background: '#4e8a7a' }} />Waiting on payee <b>{waiting.length + ready.length}</b></span>
+                <span><i style={{ background: 'var(--lime)' }} />Paid this week <b>{week}</b></span>
+              </div>
+            </div>
+          </div>
+          <div className="pad" style={{ marginTop: 16 }}>
+            <Segmented<Tab> value={tab} onChange={setTab} options={[{ id: 'all', label: 'All' }, { id: 'needs', label: 'Needs you', count: needs.length }, { id: 'paid', label: 'Paid' }]} />
+          </div>
+          {show('needs') && (
+            <>
+              <SectionHeader meta={`${needs.length} invoice${needs.length === 1 ? '' : 's'}`}>Needs you</SectionHeader>
+              <Group>{needs.length ? needs.map((i) => <InvoiceRow key={i.id} invoice={i} />) : <div className="t-body" style={{ padding: '18px 0' }}>Nothing is held. Your agent is handling it.</div>}</Group>
+            </>
+          )}
+          {show('waiting') && waiting.length + ready.length > 0 && (
+            <>
+              <SectionHeader meta="Tap for the link">Waiting on payee</SectionHeader>
+              <Group>{[...ready, ...waiting].map((i) => <InvoiceRow key={i.id} invoice={i} onClick={() => setLink(i.id)} />)}</Group>
+            </>
+          )}
+          {show('paid') && paid.length > 0 && (
+            <>
+              <SectionHeader meta="Latest">Paid</SectionHeader>
+              <Group>{paid.slice(0, tab === 'paid' ? 30 : 3).map((i) => <InvoiceRow key={i.id} invoice={i} />)}</Group>
+            </>
+          )}
         </>
       )}
       {req && <RequestSheet onClose={() => setReq(false)} />}
+      {link && <InviteLinkSheet id={link} title="Invoice link" body="Send this to the payee. It carries what they need to register their wallet." onClose={() => setLink(null)} />}
     </div>
   );
 }

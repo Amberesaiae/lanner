@@ -1,128 +1,235 @@
+import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Art, Avatar, Button, Chip, Group, IconButton, Stepper, type StepState } from '../ui/primitives';
+import { isAddress } from 'viem';
+import { Art, Avatar, Button, Chip, Field, Group, IconButton, Sheet, Stepper, type StepState } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
-import { WalletBlock, WalletChip, plain } from '../ui/wallet';
-import { selectors, useStore } from '../state/store';
+import { WalletBlock, WalletChip, WalletPair, plain } from '../ui/wallet';
+import { ErrorState, Loading, useToast } from '../ui/shell';
+import { useApp } from '../state/app';
+import { useInvite, usePayeeStatus, type Invite } from '../state/invite';
 import { useTask } from '../lib/hooks';
-import { dayFull, money, short } from '../lib/format';
+import { HOLD_LINE } from '../domain/copy';
+import { dayFull, short } from '../domain/format';
+import { sameAddress } from '../domain/invoice';
+import type { Address } from '../domain/types';
 
-/** Payee lands from a link and signs the wallet that gets paid (flow F2/F3, screen 6.1–6.2). */
+/** "I'm getting paid": paste a link or invoice code. */
+export function PayEntry() {
+  const { snapshot } = useApp();
+  const nav = useNavigate();
+  const [v, setV] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const go = (e: React.FormEvent) => {
+    e.preventDefault();
+    const raw = v.trim();
+    try {
+      if (/^https?:\/\//.test(raw)) { const u = new URL(raw); if (u.pathname.startsWith('/pay/')) { nav(u.pathname + u.search); return; } }
+      if (snapshot.invoices.some((i) => i.id === raw)) { nav(`/pay/${encodeURIComponent(raw)}`); return; }
+    } catch { /* fall through */ }
+    setErr('That doesn’t look like an invoice link from SpritePay.');
+  };
+  return (
+    <div className="screen" style={{ background: '#e8ffd2' }}>
+      <div className="pad"><IconButton icon="back" label="Back" onClick={() => nav('/welcome')} /></div>
+      <div className="pad" style={{ marginTop: 18 }}><Art name="signature-pen" width={110} /></div>
+      <form className="pad stack" style={{ marginTop: 14 }} onSubmit={go}>
+        <h1 className="t-title">Get paid</h1>
+        <p className="t-body">Paste the invoice link you were sent. You’ll register your wallet once, and only that wallet can be paid.</p>
+        <Field id="link" label="Invoice link" placeholder="https://…/pay/INV-…" value={v} onChange={(e) => { setV(e.target.value); setErr(null); }} />
+        {err && <p className="inline-err" role="alert">{err}</p>}
+        <Button type="submit" disabled={!v.trim()}>Open invoice</Button>
+      </form>
+    </div>
+  );
+}
+
+function RecoverySheet({ payee, onClose }: { payee: Address; onClose: () => void }) {
+  const { actions, view, services } = useApp();
+  const toast = useToast();
+  const { busy, error, run } = useTask();
+  const [w, setW] = useState('');
+  const delay = view?.recoveryDelayMs;
+  return (
+    <Sheet title="I lost access to my wallet" onClose={onClose}>
+      <p className="t-body" style={{ marginTop: 8 }}>Name a new wallet. After a public waiting period{delay ? ` of ${Math.round(delay / 3_600_000)} hours` : ''}, it becomes your payout wallet, unless your current wallet stops it first.</p>
+      <div style={{ marginTop: 14 }}><Field id="rec" label="New payout wallet" className="mono-in" placeholder="0x…" value={w} onChange={(e) => setW(e.target.value.trim())} hint={w && !isAddress(w) ? 'That isn’t a valid address.' : undefined} /></div>
+      {error && <p className="inline-err" role="alert">{error}</p>}
+      <div style={{ marginTop: 18 }}>
+        <Button loading={busy} disabled={!isAddress(w)} onClick={async () => { const r = await run(() => actions.requestRecovery(payee, w as Address)); if (r.ok) { toast.say('Recovery started'); onClose(); } }}>Start recovery</Button>
+      </div>
+      <span className="sr">{services.config.network.name}</span>
+    </Sheet>
+  );
+}
+
+function BadLink() {
+  return <ErrorState title="This invoice link isn’t valid" body="Ask the business to send it again. The link has to be copied in full." />;
+}
+
+/** The payee's view of what they are asked to sign (flow F2/F3). */
 export function Invite() {
   const { id = '' } = useParams();
-  const { state, signAsPayee } = useStore();
+  const app = useApp();
+  const invite = useInvite(id);
   const nav = useNavigate();
+  const toast = useToast();
   const { busy, error, run } = useTask();
-  const inv = selectors.invoice(state, id);
-  if (!inv) return <Navigate to="/" replace />;
-  const open = inv.status === 'awaiting-signature' || inv.status === 'resign-requested';
-  if (!open) return <Navigate to={`/pay/${id}/status`} replace />;
-  const resign = inv.status === 'resign-requested';
+  const [payout, setPayout] = useState('');
+  const [rec, setRec] = useState(false);
+  const identity = invite ? invite.invoice.payee ?? (app.account && !sameAddress(app.account, invite.owner) ? app.account : null) : null;
+  const status = usePayeeStatus(invite, identity);
 
-  const sign = async () => {
-    const r = await run(() => signAsPayee(inv.id));
-    if (r.ok) nav(r.value === 'paid' ? `/pay/${inv.id}/paid` : `/pay/${inv.id}/status`);
-  };
+  if (app.phase === 'booting') return <Loading />;
+  if (!invite) return <BadLink />;
+  if (status.payment) return <Navigate to={`/pay/${encodeURIComponent(id)}/paid${location.search}`} replace />;
+
+  const inv = invite.invoice;
+  const connected = !!identity && sameAddress(app.account, identity);
+  const registered = status.chain?.registered && status.chain.payoutWallet ? status.chain.payoutWallet : null;
+  const mismatch = registered && inv.claimedWallet && !sameAddress(inv.claimedWallet, registered);
+  if (registered && !mismatch) return <Navigate to={`/pay/${encodeURIComponent(id)}/status${location.search}`} replace />;
+
+  const wallet = (payout || (connected ? app.account : '')) as string;
+  const walletOk = isAddress(wallet);
 
   return (
     <div className="screen has-foot" style={{ background: '#e8ffd2' }}>
       <div style={{ textAlign: 'center', marginTop: 8 }}>
-        <div style={{ display: 'grid', placeItems: 'center' }}><Avatar name={state.business.name} size="xl" /></div>
-        <div style={{ font: '500 15px var(--f-app)', marginTop: 10, color: 'var(--fg2)' }}>{resign ? `${state.business.name} asked you to sign your wallet again` : `${state.business.name} wants to pay you`}</div>
+        <div style={{ display: 'grid', placeItems: 'center' }}><Avatar name={invite.business || '?'} size="xl" /></div>
+        <div style={{ font: '500 15px var(--f-app)', marginTop: 10, color: 'var(--fg2)' }}>{invite.business} {mismatch ? 'asked you to confirm a new wallet for' : 'wants to pay you'}</div>
       </div>
       <div className="pad" style={{ textAlign: 'center', marginTop: 4 }}>
-        <div className="num" style={{ font: '800 60px/1.05 var(--f-disp)', letterSpacing: '-.035em' }}>{money(inv.amount)}</div>
-        <div style={{ font: '600 14px var(--f-app)', color: 'var(--fg2)', marginTop: 2 }}>tUSD8</div>
+        <div className="num" style={{ font: '800 60px/1.05 var(--f-disp)', letterSpacing: '-.035em' }}>{app.fmt.amount(inv.amount)}</div>
+        <div style={{ font: '600 14px var(--f-app)', color: 'var(--fg2)', marginTop: 2 }}>{app.fmt.symbol}</div>
       </div>
       <div className="pad" style={{ marginTop: 16 }}>
         <Group flush style={{ padding: '0 16px' }}>
           <div className="li nogrid" style={{ minHeight: 62, padding: '9px 0' }}>
             <div><div className="n">{inv.id} · {inv.memo}</div><div className="s">Due {dayFull(inv.dueAt)}</div></div>
-            <div className="a num">{money(inv.amount)}<small>tUSD8</small></div>
+            <div className="a num">{app.fmt.amount(inv.amount)}<small>{app.fmt.symbol}</small></div>
           </div>
         </Group>
       </div>
-      <div className="pad" style={{ marginTop: 76, position: 'relative' }}>
-        <Art name="signature-pen" width={68} style={{ position: 'absolute', right: 34, top: -92, zIndex: 2 }} />
-        <WalletBlock wide tone="unsigned" label="Your wallet" tag="Not signed yet" who="The only wallet this invoice can pay" chars={plain(inv.requestedWallet)} foot="Signing locks it to this invoice" footIcon="link" />
+
+      {mismatch ? (
+        <div className="pad" style={{ marginTop: 18 }}>
+          <WalletPair labels={['Registered', 'Invoice']} onFile={{ address: registered!, who: 'Your wallet today', tag: 'Signed' }} onInvoice={{ address: inv.claimedWallet!, signed: false, who: 'What the invoice asks for' }} />
+          <p className="t-body" style={{ fontSize: 13, color: 'var(--deep)', marginTop: 14 }}>If this new wallet is yours, confirm it with your current wallet. If not, ignore this: money only goes to the wallet you registered.</p>
+        </div>
+      ) : (
+        <div className="pad" style={{ marginTop: 76, position: 'relative' }}>
+          <Art name="signature-pen" width={68} style={{ position: 'absolute', right: 34, top: -92, zIndex: 2 }} />
+          <WalletBlock wide tone="unsigned" label="Your wallet" tag="Not signed yet" who="The only wallet this invoice can pay" chars={plain(walletOk ? wallet : '0x' + '·'.repeat(40))} foot="Registering locks it as your payout wallet" footIcon="link" />
+          {connected && (
+            <div style={{ marginTop: 12 }}><Field id="payout" label="Payout wallet" className="mono-in" value={payout || (app.account ?? '')} onChange={(e) => setPayout(e.target.value.trim())} hint={payout && !walletOk ? 'That isn’t a valid address.' : 'Defaults to the account you connected. You can name a different wallet.'} /></div>
+          )}
+        </div>
+      )}
+
+      {error && <p className="inline-err" role="alert" style={{ margin: '12px 20px 0' }}>{error}</p>}
+      <div className="pad" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+        <p className="t-body" style={{ fontSize: 13, color: 'var(--deep)', display: 'flex', gap: 10 }}><Icon name="shield" size={20} className="shield" />After this, nobody can send your money anywhere else. Not {invite.business}’s agent, and not an email.</p>
+        {identity && connected && <button className="linkish" onClick={() => setRec(true)}>I lost access to my wallet</button>}
       </div>
-      <div className="pad" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 16 }}>
-        <Icon name="shield" size={20} className="shield" />
-        <p className="t-body" style={{ fontSize: 13, color: 'var(--deep)' }}>After you sign, nobody can send your money anywhere else. Not {state.business.name}’s agent, and not an email.</p>
-      </div>
-      {error && <p className="t-body" role="alert" style={{ padding: '12px 22px 0', color: 'var(--amber-ink)' }}>{error}</p>}
+
       <div className="foot" style={{ background: 'linear-gradient(to top,#e8ffd2 70%,rgba(232,255,210,0))' }}>
-        <Button loading={busy} onClick={sign}>Sign my wallet</Button>
+        {!connected && <Button loading={busy} onClick={async () => { await run(() => app.actions.connectPayee(inv)); }}>Connect wallet</Button>}
+        {connected && !mismatch && <Button loading={busy} disabled={!walletOk} onClick={async () => { const r = await run(() => app.actions.registerPayout(inv.id, wallet as Address)); if (r.ok) { toast.say('Wallet registered'); nav(`/pay/${encodeURIComponent(id)}/status${location.search}`); } }}>Sign my wallet</Button>}
+        {connected && mismatch && <Button loading={busy} onClick={async () => { const r = await run(() => app.actions.confirmWallet(identity!, inv.claimedWallet!)); if (r.ok) { toast.say('New wallet confirmed'); status.reload(); } }}>Confirm the new wallet</Button>}
+      </div>
+      {rec && identity && <RecoverySheet payee={identity} onClose={() => setRec(false)} />}
+    </div>
+  );
+}
+
+function PendingChange({ invite, status, identity }: { invite: Invite; status: ReturnType<typeof usePayeeStatus>; identity: Address }) {
+  const { actions, now, fmt } = useApp();
+  const toast = useToast();
+  const { busy, error, run } = useTask();
+  const r = status.chain?.recovery;
+  if (!r) return null;
+  const ready = now >= r.executableAt;
+  void invite;
+  return (
+    <div className="pad" style={{ marginTop: 12 }}>
+      <div className="notice" style={{ margin: 0, gridTemplateColumns: '1fr' }}>
+        <div><b>Someone asked to move your payout wallet</b><span>To {short(r.newWallet)}. {ready ? 'The waiting period is over.' : `It takes effect in ${fmt.countdown(r.executableAt)}.`} Not you? Stop it with your current wallet.</span></div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <Button size="sm" variant="ink" loading={busy} onClick={async () => { const x = await run(() => actions.vetoRecovery(identity)); if (x.ok) { toast.say('Stopped'); status.reload(); } }}>That wasn’t me, stop it</Button>
+          {ready && <Button size="sm" variant="mist" loading={busy} onClick={async () => { const x = await run(() => actions.finalizeRecovery(identity)); if (x.ok) status.reload(); }}>Finish the change</Button>}
+        </div>
+        {error && <p className="inline-err">{error}</p>}
       </div>
     </div>
   );
 }
 
-/** Where is my money? Steps follow the real invoice state (screen 6.2 tracker). */
+/** Where is my money? Steps follow the chain and, when the business is on this device, its review. */
 export function Tracker() {
   const { id = '' } = useParams();
-  const { state } = useStore();
+  const app = useApp();
+  const invite = useInvite(id);
   const nav = useNavigate();
-  const inv = selectors.invoice(state, id);
-  if (!inv) return <Navigate to="/" replace />;
-  const payee = selectors.payee(state, inv.payeeId)!;
-  if (inv.status === 'awaiting-signature' || inv.status === 'resign-requested') return <Navigate to={`/pay/${id}`} replace />;
+  const identity = invite ? invite.invoice.payee ?? (app.account && !sameAddress(app.account, invite.owner) ? app.account : null) : null;
+  const status = usePayeeStatus(invite, identity);
+  if (app.phase === 'booting' || (invite && status.loading)) return <Loading />;
+  if (!invite) return <BadLink />;
+  if (status.payment) return <Navigate to={`/pay/${encodeURIComponent(id)}/paid${location.search}`} replace />;
+  if (!status.chain?.registered) return <Navigate to={`/pay/${encodeURIComponent(id)}${location.search}`} replace />;
 
-  const paid = inv.status === 'paid';
-  const rejected = inv.status === 'rejected';
+  const inv = invite.invoice;
+  const reg = status.history[status.history.length - 1];
+  const held = invite.local && inv.status === 'held';
+  const rejected = invite.local && inv.status === 'rejected';
   const steps: { title: string; sub?: string; state: StepState }[] = [
-    { title: 'Signed', sub: payee.signedAt ? `You · ${new Date(payee.signedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : undefined, state: 'done' },
-    { title: 'Checked by agent', sub: inv.reason === 'new-payee' ? 'New payee, so a person decides' : inv.reason === 'wallet-changed' ? 'Wallet changed, so a person decides' : paid && inv.paidBy === 'agent' ? 'Routine invoice, paid on its own' : 'Needs a person', state: 'done' },
-    { title: rejected ? 'Not approved' : 'Waiting for approval', sub: rejected ? 'The business rejected this invoice' : paid ? 'Approved' : 'Usually under an hour', state: paid ? 'done' : rejected ? 'todo' : 'wait' },
-    { title: 'Paid', state: paid ? 'done' : 'todo' },
+    { title: 'Wallet registered', sub: `${short(status.chain.payoutWallet!)}${reg ? ` · ${app.fmt.relative(reg.at)}` : ''}`, state: 'done' },
+    { title: 'Checked by the agent', sub: held ? HOLD_LINE[inv.hold!.reason].line : rejected ? 'Not approved' : invite.local && inv.status === 'ready' ? 'Routine, paying next' : 'Being checked', state: held || rejected ? 'done' : 'wait' },
+    { title: rejected ? 'Not approved' : 'Waiting for approval', sub: rejected ? `${invite.business} rejected this invoice` : held ? 'A person is deciding' : undefined, state: held ? 'wait' : 'todo' },
+    { title: 'Paid', state: 'todo' },
   ];
+  const chip = rejected ? 'Not approved' : held ? 'Waiting for approval' : 'Being checked';
 
   return (
     <div className="screen">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <IconButton icon="back" label="Back" onClick={() => nav(`/pay/${id}`)} />
-        <Chip tone={paid ? 'lime' : 'soft'} icon={paid ? 'tick' : 'clock'}>{paid ? 'Paid' : rejected ? 'Not approved' : 'Waiting for approval'}</Chip>
+        <IconButton icon="back" label="Back" onClick={() => nav(`/pay/${encodeURIComponent(id)}${location.search}`)} />
+        <Chip tone="soft" icon="clock">{chip}</Chip>
       </div>
       <div className="pad" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div>
-          <div className="t-lbl" style={{ fontSize: 14 }}>From {state.business.name}</div>
-          <div className="fig num" style={{ marginTop: 4 }}>{money(inv.amount)}</div>
-        </div>
+        <div><div className="t-lbl" style={{ fontSize: 14 }}>From {invite.business}</div><div className="fig num" style={{ marginTop: 4 }}>{app.fmt.amount(inv.amount)}</div></div>
         <Art name="hourglass" width={64} />
       </div>
-      <div className="pad" style={{ marginTop: 22 }}>
-        <div className="card" style={{ padding: 22 }}>
-          <Stepper steps={steps.map((s, n) => ({ ...s, n: n + 1 }))} />
-        </div>
-      </div>
-      {payee.signedWallet && <div className="pad" style={{ marginTop: 12 }}><WalletChip label="Will be paid to your signed wallet" address={short(payee.signedWallet, 6, 4)} /></div>}
-      <p className="t-body" style={{ textAlign: 'center', fontSize: 13, marginTop: 14 }}>We’ll notify you the moment it lands.</p>
-      <p className="t-lbl" style={{ textAlign: 'center', marginTop: 10 }}>
-        {paid ? <Link to={`/pay/${id}/paid`} style={{ textDecoration: 'underline' }}>See your payment</Link> : <Link to={`/invoices/${id}`} style={{ textDecoration: 'underline' }}>Demo: open this as {state.business.name}</Link>}
-      </p>
+      <div className="pad" style={{ marginTop: 22 }}><div className="card" style={{ padding: 22 }}><Stepper steps={steps.map((s, n) => ({ ...s, n: n + 1 }))} /></div></div>
+      {identity && <PendingChange invite={invite} status={status} identity={identity} />}
+      <div className="pad" style={{ marginTop: 12 }}><WalletChip label="Pays to your wallet" address={status.chain.payoutWallet!} display={short(status.chain.payoutWallet!, 8, 6)} /></div>
+      <p className="t-body" style={{ textAlign: 'center', fontSize: 13, marginTop: 14 }}>This page updates when the payment lands.</p>
+      {invite.local && <p className="t-lbl" style={{ textAlign: 'center', marginTop: 10 }}><Link to={`/invoices/${inv.id}`} className="linkish">Demo: open this as {invite.business}</Link></p>}
     </div>
   );
 }
 
 export function Paid() {
   const { id = '' } = useParams();
-  const { state } = useStore();
+  const app = useApp();
+  const invite = useInvite(id);
   const nav = useNavigate();
-  const inv = selectors.invoice(state, id);
-  if (!inv) return <Navigate to="/" replace />;
-  if (inv.status !== 'paid') return <Navigate to={`/pay/${id}/status`} replace />;
-  const payee = selectors.payee(state, inv.payeeId)!;
+  const identity = invite ? invite.invoice.payee ?? (app.account && !sameAddress(app.account, invite.owner) ? app.account : null) : null;
+  const status = usePayeeStatus(invite, identity);
+  if (app.phase === 'booting' || status.loading) return <Loading />;
+  if (!invite) return <BadLink />;
+  const p = status.payment;
+  if (!p) return <Navigate to={`/pay/${encodeURIComponent(id)}/status${location.search}`} replace />;
   return (
     <div className="screen has-foot" style={{ background: 'var(--lime)' }}>
       <div style={{ height: 330, display: 'grid', placeItems: 'center' }}><Art name="coin-stack" width={240} float /></div>
       <div className="pad" style={{ textAlign: 'center' }}>
         <div style={{ font: '600 15px var(--f-app)', color: 'var(--deep)' }}>You received</div>
-        <div className="num" style={{ font: '800 56px/1.05 var(--f-disp)', letterSpacing: '-.035em', marginTop: 6 }}>{money(inv.amount)}</div>
-        <div style={{ font: '400 14px var(--f-app)', color: 'var(--deep)', marginTop: 8 }}>from {state.business.name} in 6 seconds</div>
-        <div style={{ marginTop: 18, display: 'flex', justifyContent: 'center' }}><span className="chip" style={{ background: 'rgba(10,42,36,.1)', color: 'var(--ink)' }}>A bank wire: $25–50 and 2–3 days</span></div>
+        <div className="num" style={{ font: '800 56px/1.05 var(--f-disp)', letterSpacing: '-.035em', marginTop: 6 }}>{app.fmt.amount(p.amount)}</div>
+        <div style={{ font: '400 14px var(--f-app)', color: 'var(--deep)', marginTop: 8 }}>from {invite.business}, {app.fmt.relative(p.at)}</div>
       </div>
       <div className="foot" style={{ background: 'linear-gradient(to top,var(--lime) 70%,rgba(145,255,44,0))' }}>
-        {payee.signedWallet && <WalletChip label="Paid to your signed wallet" address={short(payee.signedWallet)} />}
-        <Button variant="ink" onClick={() => nav(`/receipt/${inv.id}`)}>View receipt</Button>
+        <WalletChip label="Paid to your wallet" address={p.wallet} display={short(p.wallet, 8, 6)} />
+        <Button variant="ink" onClick={() => nav(`/receipt/${p.txHash}`)}>View receipt</Button>
       </div>
     </div>
   );

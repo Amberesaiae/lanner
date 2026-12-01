@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from 'react';
-import { diffAddresses, toRows, type DiffChar } from '../lib/diff';
+import { diffAddresses, toRows, type DiffChar } from '../domain/diff';
 import { Icon, type IconName } from './Icon';
 import type { ReactNode } from 'react';
 
@@ -76,7 +76,8 @@ export function WalletPair(props: {
 
 export const plain = plainChars;
 
-export function WalletChip({ label, address, tone = 'signed', icon }: { label: string; address: string; tone?: 'signed' | 'unsigned'; icon?: IconName }) {
+/** `address` is what gets copied; `display` is what is shown (usually shortened). */
+export function WalletChip({ label, address, display, tone = 'signed', icon }: { label: string; address: string; display?: string; tone?: 'signed' | 'unsigned'; icon?: IconName }) {
   const copy = () => navigator.clipboard?.writeText(address).catch(() => undefined);
   return (
     <button className={`wchip ${tone}`} onClick={copy} aria-label={`${label}: ${address}. Copy address`}>
@@ -85,7 +86,7 @@ export function WalletChip({ label, address, tone = 'signed', icon }: { label: s
       </span>
       <span className="tx">
         <div className="k2">{label}</div>
-        <div className="ad">{address}</div>
+        <div className="ad">{display ?? address}</div>
       </span>
       <Icon name="copy" size={20} className="cp" />
     </button>
