@@ -164,7 +164,30 @@ contract SpritePayRouter {
         emit Paid(invoiceId, payee, destination, amount, msg.sender);
 
         // The router never holds funds: owner -> registered wallet, directly.
-        if (!token.transferFrom(owner, destination, amount)) revert TransferFailed();
+        _safeTransferFrom(owner, destination, amount);
+    }
+
+    // ── Internals ───────────────────────────────────────────────────────────
+
+    /// @dev transferFrom that works with tokens returning `true`, nothing (USDT-style) or reverting (F-3).
+    ///      A `false` return, a call to an address with no code, or a revert all fail the payment;
+    ///      the token's own revert reason is passed through so callers see why.
+    function _safeTransferFrom(address from, address to, uint256 amount) private {
+        (bool ok, bytes memory ret) =
+            address(token).call(abi.encodeWithSelector(IERC20.transferFrom.selector, from, to, amount));
+        if (!ok) {
+            if (ret.length > 0) {
+                assembly {
+                    revert(add(ret, 32), mload(ret))
+                }
+            }
+            revert TransferFailed();
+        }
+        if (ret.length == 0) {
+            if (address(token).code.length == 0) revert TransferFailed();
+        } else if (ret.length != 32 || !abi.decode(ret, (bool))) {
+            revert TransferFailed();
+        }
     }
 
     // ── Views ───────────────────────────────────────────────────────────────

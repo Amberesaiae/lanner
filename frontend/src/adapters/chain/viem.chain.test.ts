@@ -86,3 +86,68 @@ describe('ViemChain specifics', () => {
     expect(toInvoiceRef('INV-1042')).toBe('0x494e562d31303432000000000000000000000000000000000000000000000000');
   });
 });
+
+/* ── F-3: tokens that don't return true, F-4: non-canonical signatures ── */
+describe('contract hardening (real contracts)', () => {
+  async function withToken(mode: 0 | 1) {
+    const deployerKey = generatePrivateKey();
+    const deployer = privateKeyToAccount(deployerKey);
+    await test.setBalance({ address: deployer.address, value: 10n ** 21n });
+    const wc = createWalletClient({ account: deployer, chain: toViemChain(network), transport: http(URL) });
+    const dep = async (a: { abi: readonly unknown[]; bytecode: `0x${string}` }, args: unknown[] = []) =>
+      (await pub.waitForTransactionReceipt({ hash: await wc.deployContract({ abi: a.abi, bytecode: a.bytecode, args } as never), pollingInterval: 20 })).contractAddress as Address;
+    const token = await dep(artifacts.OddERC20, [mode]);
+    const payeeRegistry = await dep(artifacts.PayeeRegistry);
+    const router = await dep(artifacts.SpritePayRouter, [token, payeeRegistry]);
+    const accounts: Record<string, LocalAccount> = {};
+    const mk = async () => {
+      const w = new LocalKeyWallet(generatePrivateKey(), network, URL, accounts);
+      await test.setBalance({ address: w.local.address, value: 10n ** 20n });
+      const p = await ViemChain.create({ network, publicClient: pub, wallet: w, addresses: { token, router, payeeRegistry } });
+      await p.connect();
+      return { p, a: w.local.address };
+    };
+    const [owner, payee, wallet] = [await mk(), await mk(), await mk()];
+    await pub.waitForTransactionReceipt({ hash: await wc.writeContract({ address: token, abi: artifacts.OddERC20.abi, functionName: 'mint', args: [owner.a, 10n ** 12n] } as never), pollingInterval: 20 });
+    await owner.p.approve(10n ** 12n);
+    await owner.p.setIntent({ agent: payee.a, maxPerInvoice: 10n ** 9n, maxPerDay: 10n ** 10n, expiry: (await owner.p.now()) + 86_400_000 });
+    await payee.p.registerPayee(wallet.a);
+    return { owner, payee, wallet, token, payeeRegistry, wc };
+  }
+
+  it('F-3: pays with a token whose transferFrom returns nothing (USDT-style)', async () => {
+    const w = await withToken(0);
+    await w.owner.p.pay({ owner: w.owner.a, ref: toInvoiceRef('ODD-1'), payee: w.payee.a, amount: 5_000_000n });
+    expect(await w.owner.p.balanceOf(w.wallet.a)).toBe(5_000_000n);
+  });
+
+  it('F-3: refuses a token that returns false, and moves nothing', async () => {
+    const w = await withToken(1);
+    await expect(w.owner.p.pay({ owner: w.owner.a, ref: toInvoiceRef('ODD-2'), payee: w.payee.a, amount: 5_000_000n })).rejects.toMatchObject({ code: 'TransferFailed' });
+    expect(await w.owner.p.balanceOf(w.wallet.a)).toBe(0n);
+    expect(await w.owner.p.isPaid(w.owner.a, toInvoiceRef('ODD-2'))).toBe(false);
+  });
+
+  it('F-4: rejects the malleable twin (high s) and a bad v of a valid rotation signature', async () => {
+    const d = await deploy();
+    const payee = privateKeyToAccount(generatePrivateKey()), w1 = privateKeyToAccount(generatePrivateKey()), w2 = privateKeyToAccount(generatePrivateKey());
+    await test.setBalance({ address: payee.address, value: 10n ** 20n });
+    const pc = createWalletClient({ account: payee, chain: toViemChain(network), transport: http(URL) });
+    const send = async (fn: string, args: unknown[]) => pub.waitForTransactionReceipt({ hash: await pc.writeContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: fn, args } as never), pollingInterval: 20 });
+    await send('register', [w1.address]);
+    const sig = await w1.signTypedData({
+      domain: { name: 'PayeeRegistry', version: '1', chainId: network.chainId, verifyingContract: d.payeeRegistry },
+      types: { Rotate: [{ name: 'payee', type: 'address' }, { name: 'newWallet', type: 'address' }, { name: 'nonce', type: 'uint256' }] },
+      primaryType: 'Rotate', message: { payee: payee.address, newWallet: w2.address, nonce: 0n },
+    });
+    const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
+    const r = sig.slice(2, 66), s = BigInt('0x' + sig.slice(66, 130)), v = parseInt(sig.slice(130, 132), 16);
+    const highS = `0x${r}${(N - s).toString(16).padStart(64, '0')}${(v === 27 ? 28 : 27).toString(16)}` as `0x${string}`;
+    const badV = `0x${sig.slice(2, 130)}${(v + 2).toString(16)}` as `0x${string}`;
+    const reverted = async (p: Promise<unknown>) => { try { await p; return null; } catch (e) { return translateError(e); } };
+    expect(await reverted(pub.simulateContract({ account: payee, address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'rotate', args: [w2.address, highS] } as never))).toMatchObject({ code: 'InvalidSignature' });
+    expect(await reverted(pub.simulateContract({ account: payee, address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'rotate', args: [w2.address, badV] } as never))).toMatchObject({ code: 'InvalidSignature' });
+    await send('rotate', [w2.address, sig]); // the canonical signature still works
+    expect(await pub.readContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'payoutWalletOf', args: [payee.address] } as never)).toBe(w2.address);
+  });
+});

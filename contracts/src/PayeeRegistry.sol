@@ -32,6 +32,8 @@ contract PayeeRegistry {
     bytes32 private constant _ROTATE_TYPEHASH =
         keccak256("Rotate(address payee,address newWallet,uint256 nonce)");
     bytes32 private immutable _domainSeparator;
+    /// @dev secp256k1n / 2: signatures with a larger `s` are the malleable twin of a valid one (F-4).
+    uint256 private constant _HALF_ORDER = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
 
     // ── Storage ─────────────────────────────────────────────────────────────
     struct PayeeRecord {
@@ -193,6 +195,8 @@ contract PayeeRegistry {
             s := calldataload(add(signature.offset, 32))
             v := byte(0, calldataload(add(signature.offset, 64)))
         }
+        // Only canonical signatures: low-s and v of 27 or 28 (EIP-2 / OpenZeppelin ECDSA semantics).
+        if (uint256(s) > _HALF_ORDER || (v != 27 && v != 28)) revert InvalidSignature();
         address signer = ecrecover(digest, v, r, s);
         if (signer == address(0)) revert InvalidSignature();
         return signer;
