@@ -18,7 +18,10 @@ export function Boot() {
   }, []);
   useEffect(() => { void start(); }, [start]);
 
-  if (state.services) return <App services={state.services} />;
+  if (state.services) {
+    const { Shell } = state.services;
+    return Shell ? <Shell><App services={state.services} /></Shell> : <App services={state.services} />;
+  }
   return (
     <div className="stage"><div className="device">
       {state.error instanceof ConfigError ? (

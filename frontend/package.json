@@ -13,7 +13,8 @@
     "test:chain": "vitest run --config vitest.chain.config.ts",
     "test:all": "vitest run && vitest run --config vitest.chain.config.ts",
     "smoke:chain": "node scripts/chain-smoke.mjs",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "smoke:connectkit": "SMOKE_WALLET_UI=connectkit node scripts/chain-smoke.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",

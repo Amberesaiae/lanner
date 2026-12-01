@@ -48,7 +48,7 @@ ok('deployed contracts and funded the owner');
 // 3. the built app in chain mode
 start('npx', ['vite', '--port', String(APP_PORT), '--host', '127.0.0.1', '--strictPort'], { cwd: root, env: { ...process.env,
   VITE_DATA_SOURCE: 'chain', VITE_RPC_URL: RPC, VITE_CHAIN_ID: '31337', VITE_CHAIN_NAME: 'Local chain', VITE_NATIVE_SYMBOL: 'ETH', VITE_POLL_SECONDS: '2',
-  VITE_TOKEN_ADDRESS: token, VITE_ROUTER_ADDRESS: router, VITE_PAYEE_REGISTRY_ADDRESS: registry, VITE_IDENTITY_REGISTRY_ADDRESS: identity, VITE_AGENT_MODE: 'browser' } });
+  VITE_TOKEN_ADDRESS: token, VITE_ROUTER_ADDRESS: router, VITE_PAYEE_REGISTRY_ADDRESS: registry, VITE_IDENTITY_REGISTRY_ADDRESS: identity, VITE_AGENT_MODE: 'browser', VITE_WALLET_UI: process.env.SMOKE_WALLET_UI ?? 'injected' } });
 await waitFor(APP);
 
 // 4. a scripted wallet
@@ -80,14 +80,32 @@ await page.exposeFunction('__eth', async (method, params) => {
 await page.addInitScript(() => {
   const l = {};
   window.ethereum = { request: ({ method, params }) => window.__eth(method, params), on: (e, f) => { (l[e] ??= []).push(f); }, removeListener() {}, emit: (e, ...a) => (l[e] ?? []).forEach((f) => f(...a)) };
+  // Announce it the way real wallets do (EIP-6963), so wallet pickers list it by name.
+  const info = { uuid: '7f1c2a4e-0000-4000-8000-000000000001', name: 'Test Wallet', rdns: 'dev.spritepay.testwallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 1%22%3E%3Crect width=%221%22 height=%221%22 fill=%22%2391FF2C%22/%3E%3C/svg%3E' };
+  const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info, provider: window.ethereum }) }));
+  window.addEventListener('eip6963:requestProvider', announce); announce();
 });
 const shot = (n) => shots && page.screenshot({ path: path.join(shots, `chain-${n}.png`) });
+// With ConnectKit, a person picks their wallet whenever the picker shows (new page, new person).
+const pick = async () => {
+  if (process.env.SMOKE_WALLET_UI !== 'connectkit') return;
+  const btn = page.locator('button:has-text("Test Wallet")');
+  try { await btn.waitFor({ timeout: 2500 }); await btn.click(); } catch { /* already connected: no picker */ }
+};
 const switchTo = async (who) => { current = people[who]; await page.evaluate((a) => window.ethereum.emit('accountsChanged', [a]), current.address); };
 
 try {
   // business: connect, set up, authorise (approve + setIntent are two real transactions)
   await page.goto(APP + '/welcome'); await page.waitForSelector('text=Create account');
-  await page.click('text=Create account'); await page.click('.sheet >> text=Connect wallet'); await page.waitForURL('**/setup');
+  await page.click('text=Create account'); await page.click('.sheet >> text=Connect wallet');
+  if (process.env.SMOKE_WALLET_UI === 'connectkit') {
+    // ConnectKit's picker opens; choose the browser's injected wallet
+    await page.waitForSelector('text=/Test Wallet/', { timeout: 20000 });
+    await shot('0-connectkit');
+    await page.click('button:has-text("Test Wallet")');
+    ok('ConnectKit picker opened and connected the injected wallet');
+  }
+  await page.waitForURL('**/setup');
   await page.fill('#biz', 'Chain Co'); await page.click('.btn:has-text("Continue")');
   // the agent's key was made by this browser; the field is prefilled with its address
   const agentAddr = getAddress(await page.inputValue('#agent'));
@@ -106,6 +124,18 @@ try {
   if (agentId === 0n) await die('agent identity not registered');
   if (agentGas === 0n) await die('agent has no gas');
   ok(`agent funded (${Number(agentGas) / 1e18} ETH) and registered as identity #${agentId} with its own key`);
+  if (process.env.SMOKE_WALLET_UI === 'connectkit') {
+    // A returning owner: reload, then sign a transaction. The last wallet must be restored without the picker.
+    await page.goto(APP + '/agent'); await page.waitForSelector('.btn:has-text("Pause")', { timeout: 20000 });
+    await page.click('.btn:has-text("Pause")');
+    if (await page.locator('button:has-text("Test Wallet")').isVisible().catch(() => false)) await die('wallet picker reopened for a returning owner');
+    for (let i = 0; i < 60 && !(await pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'isPaused', args: [people.owner.address] })); i++) await sleep(250);
+    if (!(await pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'isPaused', args: [people.owner.address] }))) await die('pause after reload did not reach the chain');
+    ok('after a reload the owner signed again with no wallet picker (session restored)');
+    if (errs.length) await die('console errors: ' + JSON.stringify(errs));
+    console.log('CONNECTKIT SMOKE PASSED');
+    await browser.close(); stopAll(); process.exit(0);
+  }
   await shot('2-home');
 
   // business: ask a payee for an invoice (their account address is required on a real chain)
@@ -121,7 +151,7 @@ try {
   await switchTo('payee');
   await page.goto(link); await page.waitForSelector('.foot .btn:has-text("Connect wallet")');
   await shot('3-invite');
-  await page.click('.foot .btn:has-text("Connect wallet")'); await page.waitForSelector('.btn:has-text("Sign my wallet")');
+  await page.click('.foot .btn:has-text("Connect wallet")'); await pick(); await page.waitForSelector('.btn:has-text("Sign my wallet")');
   await page.click('.btn:has-text("Sign my wallet")'); await page.waitForURL('**/status**', { timeout: 30000 });
   const reg = await pub.readContract({ address: registry, abi: art.PayeeRegistry.abi, functionName: 'payoutWalletOf', args: [people.payee.address] });
   if (getAddress(reg) !== getAddress(people.payee.address)) await die('payout wallet not registered');

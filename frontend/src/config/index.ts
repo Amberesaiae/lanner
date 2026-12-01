@@ -27,6 +27,10 @@ export interface AppConfig {
   agentMode: 'browser' | 'external';
   /** Chain mode: the agent's gas, in native units. Below `min` it stops and asks for a top-up of `topUp`. */
   agentGas: { min: string; topUp: string };
+  /** Chain mode: ConnectKit's wallet picker, or the bare injected wallet (window.ethereum). */
+  walletUi: 'connectkit' | 'injected';
+  /** Optional: enables WalletConnect (mobile wallets) in the ConnectKit picker. */
+  walletConnectProjectId: string | null;
   /** Optional endpoint that reads pasted emails with a model. Rules-only when unset. */
   intakeApi: string | null;
   /** Chain polling interval. 0 disables polling. */
@@ -107,6 +111,9 @@ export function parseConfig(env: Env): AppConfig {
   const gasTopUp = amount('VITE_AGENT_GAS_TOPUP', DEFAULTS.agentGas.topUp);
   if (Number(gasTopUp) < Number(gasMin)) issues.push('VITE_AGENT_GAS_TOPUP must be at least VITE_AGENT_GAS_MIN');
 
+  const walletUi = (get('VITE_WALLET_UI') ?? 'connectkit') as AppConfig['walletUi'];
+  if (walletUi !== 'connectkit' && walletUi !== 'injected') issues.push(`VITE_WALLET_UI must be "connectkit" or "injected" (got "${walletUi}")`);
+
   const chain = source === 'chain';
   const rpcUrl = get('VITE_RPC_URL');
   if (chain && !rpcUrl) issues.push('VITE_RPC_URL is required when VITE_DATA_SOURCE=chain');
@@ -143,6 +150,8 @@ export function parseConfig(env: Env): AppConfig {
     rules: { recentChangeMs: num('VITE_RECENT_CHANGE_HOURS', DEFAULTS.recentChangeHours, 0) * 3_600_000 },
     agentMode,
     intakeApi: get('VITE_INTAKE_API') ?? null,
+    walletUi,
+    walletConnectProjectId: get('VITE_WALLETCONNECT_PROJECT_ID') ?? null,
     agentGas: { min: gasMin, topUp: gasTopUp },
     pollMs: num('VITE_POLL_SECONDS', DEFAULTS.pollSeconds, 0) * 1000,
     demoLatencyMs: num('VITE_DEMO_LATENCY_MS', DEFAULTS.demoLatencyMs, 0),

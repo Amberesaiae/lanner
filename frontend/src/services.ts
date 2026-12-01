@@ -3,6 +3,7 @@ import { SCENARIO_IDS, type AppConfig, type ScenarioId } from './config';
 import type { TokenInfo } from './domain/types';
 import type { ChainPort } from './ports/chain';
 import type { Repository } from './ports/repository';
+import type { ComponentType, ReactNode } from 'react';
 
 export interface DemoControls {
   scenario: ScenarioId;
@@ -24,6 +25,8 @@ export interface Services {
   resetAgentKey: (() => void) | null;
   repo: Repository;
   demo: DemoControls | null;
+  /** Providers a wallet UI needs around the app (ConnectKit in chain mode). */
+  Shell?: ComponentType<{ children: ReactNode }>;
 }
 
 interface Env { storage?: Storage; search?: string }
@@ -41,9 +44,16 @@ async function createChain(config: AppConfig): Promise<Services> {
   const { token, router, payeeRegistry, identityRegistry } = config.contracts;
   const publicClient = createPublicClient({ chain: toViemChain(config.network), transport: http(config.network.rpcUrl) });
   const addresses = { token: token!, router: router!, payeeRegistry: payeeRegistry!, identityRegistry };
-  const chain = await ViemChain.create({ network: config.network, publicClient, wallet: new InjectedWallet(config.network), deployBlock: config.deployBlock, addresses });
+  let wallet: import('./adapters/chain/wallets').WalletAccess = new InjectedWallet(config.network);
+  let Shell: Services['Shell'];
+  if (config.walletUi === 'connectkit') {
+    const ck = await import('./adapters/chain/connectkit');
+    const made = ck.createConnectKit(config.network, { walletConnectProjectId: config.walletConnectProjectId ?? undefined, appUrl: typeof location === 'undefined' ? undefined : location.origin });
+    wallet = made.wallet; Shell = made.Shell;
+  }
+  const chain = await ViemChain.create({ network: config.network, publicClient, wallet, deployBlock: config.deployBlock, addresses });
   const repo = new LocalRepository(`${config.storageKey}.snapshot`);
-  if (config.agentMode === 'external') return { config, chain, agent: null, agentGas: null, resetAgentKey: null, repo, demo: null };
+  if (config.agentMode === 'external') return { config, chain, agent: null, agentGas: null, resetAgentKey: null, repo, demo: null, Shell };
 
   // The agent's own key, made and kept by this browser. It can only do what the owner's signed intent
   // allows (pay registered wallets, inside the caps, until expiry), and the owner can pause or revoke it
@@ -60,6 +70,7 @@ async function createChain(config: AppConfig): Promise<Services> {
     config, chain, agent, repo, demo: null,
     agentGas: { min: parseEther(config.agentGas.min), topUp: parseEther(config.agentGas.topUp) },
     resetAgentKey: () => localStorage.removeItem(keyName),
+    Shell,
   };
 }
 
