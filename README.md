@@ -79,7 +79,7 @@ See [`docs/deploy.md`](docs/deploy.md) for Foundry and Remix, and [`frontend/.en
 | Check | Command | Covers |
 |---|---|---|
 | Types | `npm run typecheck` | app, server function, tests |
-| Unit + integration | `npm test` | 124 tests: rules engine, intake, the app in jsdom, the backend (accounts, store, API) and the server agent on in-process Postgres, plus randomised invariants on the simulated chain |
+| Unit + integration | `npm test` | 132 tests: rules engine, intake, the app in jsdom, the backend (accounts, store, API) and the server agent on in-process Postgres, plus randomised invariants on the simulated chain |
 | Real contracts | `npm run test:chain` | 25 conformance checks (the **same** suite as the simulated ledger) plus randomised invariants, against the compiled Solidity on a local EVM |
 | Real browser, real chain | `npm run smoke:chain` | onboarding, agent funded and registered, payee registers, dry run, owner pays, **agent pays on its own**, public receipt |
 | Wallet picker | `npm run smoke:connectkit` | ConnectKit connect, on-chain onboarding, reload, then sign again without a picker |
