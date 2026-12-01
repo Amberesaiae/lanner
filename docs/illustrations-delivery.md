@@ -101,3 +101,63 @@ Every flaw flagged in the first delivery was redone, re-cut and re-proofed:
 3. **Lookalike-pair: Register A**, as built — it lives with the other token pieces.
 4. **Photography: none in app art.** Photos stay on the welcome slide and marketing surfaces only.
 5. **Unused bundle assets: retired from the app, kept in the design archive.** The sky scenes and MyStack set ship nothing to users (not in `frontend/public/`); they remain under `design/` as the programme record.
+
+---
+
+## Addendum — system alignment: recreations, amendments, retirements (2026-12-01)
+
+The illustration set was audited against Claude's original brief
+(`docs/illustrations.md`) and Rafael's later system rulings: the robot is
+retired, line art (Register C) is dead, and no character may appear in a
+success or empty state. The full audit is in
+`docs/illustrations-comparison.md`. What changed in this delivery:
+
+### Swapped in
+
+- **Seven recreations** (`app-art-v2`) replace the line/robot versions at
+  the same paths: `wallet-off`, `network-off`, `link-broken`,
+  `config-error` — redrawn object-led in the v3 flat-token register;
+  `agent-paused`, `agent-expired`, `agent-revoked` — the boy (the agent's
+  settled character), waist-up at slot scale, dark device in all three,
+  state cue only (cream pause bars · run-out hourglass · empty marigold
+  key ring).
+- **Four amendments:** `identity-badge` + `identity-badge-empty` — same
+  card, clip and `#1`, the robot face replaced with the boy's face;
+  `all-clear` — redrawn object-led, the S-coin with a check badge, no
+  character; **`agent` slot — the gap is filled:** the boy working bust
+  now serves `agent.png` / `webp/agent.webp` (Welcome 2, Agent card,
+  Home-button head crop). The robot `agent` is retired from all three
+  surfaces.
+- **`receipts-empty-object`** (PNG in `frontend/public/art/`, WebP in
+  `webp/`) — the object-led, scene-scale receipts empty state (open empty
+  receipt box, token register). Not wired to a slot; the `receipt` token
+  still serves the Receipts empty state at small sizes.
+
+### Retired from in-app use (archive only)
+
+- **`moment-receipts-empty`** (the girl leaning into the box) — a
+  character in an empty state. Superseded in-app by the `receipt` token
+  and at scene scale by `receipts-empty-object` above.
+- **`moment-wallet-registered`** (the girl against her wallet) —
+  registration confirmed is a success state, and it carries a character.
+  The Setup slot stays served by the `wallet` token.
+- Both pieces remain in the design archive on main
+  (`design/illustrations/`) as programme record; ship neither to users.
+
+### Retired — B3 token onboarding slides
+
+`ob2-coin`, `ob3-rings`, `ob4-agent`, `ob5-receipt` are retired from any
+served surface, superseded by the onboarding-final scene set
+(slides 1–4). Recreate only if a served surface still references them —
+none is known to.
+
+### OG wiring decision
+
+Two OG files, two surfaces:
+
+- **Marketing OG** (`design/marketing/og-image.png` on main — slide-3 art,
+  lockup, headline, ink field) serves the **BUIDL page and the site**.
+- **Claude's flat "Verified payment" card** (the `og-image.png` delivered
+  with the P2 set: lime ground, big S, one message) serves **receipt and
+  invoice link previews**, where a link renders at chat-thumbnail size
+  and the flat card's single message is the legible one.
