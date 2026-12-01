@@ -102,7 +102,7 @@ export function Home() {
           <div>
             <div style={{ font: '700 16px var(--f-app)' }}>{snapshot.businessName}</div>
             <div className="t-lbl" style={{ marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <i style={{ width: 7, height: 7, borderRadius: '50%', background: view.intent && !view.paused ? '#2dbe60' : 'var(--marigold)' }} />{status}
+              <i style={{ width: 7, height: 7, borderRadius: '50%', background: view.intent && !view.paused ? 'var(--lime)' : 'var(--marigold)' }} />{status}
             </div>
           </div>
         </div>

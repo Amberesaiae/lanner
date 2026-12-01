@@ -68,7 +68,7 @@ export function Agent() {
       )}
       <div className="pad" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
         <div className="card" style={{ padding: '16px 18px' }}><div className="t-lbl">Paid this week</div><div className="num" style={{ font: '800 34px/1 var(--f-disp)', letterSpacing: '-.03em', marginTop: 8 }}>{paidThisWeek(snapshot, now)}</div></div>
-        <div className="card" style={{ padding: '16px 18px' }}><div className="t-lbl">Held for you</div><div className="num" style={{ font: '800 34px/1 var(--f-disp)', letterSpacing: '-.03em', marginTop: 8, color: held ? '#b57900' : undefined }}>{held}</div></div>
+        <div className="card" style={{ padding: '16px 18px' }}><div className="t-lbl">Held for you</div><div className="num" style={{ font: '800 34px/1 var(--f-disp)', letterSpacing: '-.03em', marginTop: 8, color: held ? 'var(--ink)' : undefined }}>{held}</div></div>
       </div>
       <div className="sh"><span>Spending limits</span><em>{i ? `Until ${dayShort(i.expiry)}` : 'Not set'}</em></div>
       <div className="grp" style={{ padding: '2px 16px' }}>

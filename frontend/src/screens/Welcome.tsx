@@ -8,10 +8,10 @@ import { useTask } from '../lib/hooks';
 interface Slide { bg: string; art?: { name: string; w: number }; title: string; body: string; extra?: ReactNode }
 
 const SLIDES: Slide[] = [
-  { bg: '#f7fff0', art: { name: 'coin-hero', w: 330 }, title: 'Get paid by the wallet you registered. No one else.', body: 'Payees lock their wallet once. Only that wallet can change it.' },
-  { bg: '#e4eee5', art: { name: 'agent', w: 240 }, title: 'Your agent pays the routine bills. You approve the rest.', body: 'Inside limits you sign, enforced on-chain.' },
+  { bg: '#f5f6f4', art: { name: 'coin-hero', w: 330 }, title: 'Get paid by the wallet you registered. No one else.', body: 'Payees lock their wallet once. Only that wallet can change it.' },
+  { bg: '#e9ebe9', art: { name: 'agent', w: 240 }, title: 'Your agent pays the routine bills. You approve the rest.', body: 'Inside limits you sign, enforced on-chain.' },
   { bg: '#e8ffd2', art: { name: 'shield', w: 260 }, title: 'A fake "new bank details" email can’t move a cent.', body: 'The contract pays the registered wallet. There is no other destination.' },
-  { bg: '#f7fff0', art: { name: 'receipt', w: 230 }, title: 'Every payment leaves a receipt anyone can check.', body: 'On-chain and public. No login needed to verify.' },
+  { bg: '#f5f6f4', art: { name: 'receipt', w: 230 }, title: 'Every payment leaves a receipt anyone can check.', body: 'On-chain and public. No login needed to verify.' },
 ];
 
 export function Welcome() {

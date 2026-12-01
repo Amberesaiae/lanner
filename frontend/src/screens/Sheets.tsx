@@ -80,7 +80,7 @@ function IntakeFlags({ draft }: { draft: IntakeDraft }) {
   if (!shown.length) return <p className="t-small" style={{ marginTop: 10 }}>Filled from the email{draft.source === 'model' ? ' (read by a model, checked by rules)' : ''}. Check each field.</p>;
   return (
     <div className="intake-flags" role="note" aria-label="Warnings from the email">
-      <div className="t-lbl" style={{ color: '#7a5200' }}>{shown.length === 1 ? 'One thing in this email needs a look' : `${shown.length} things in this email need a look`}</div>
+      <div className="t-lbl" style={{ color: 'var(--ink)' }}>{shown.length === 1 ? 'One thing in this email needs a look' : `${shown.length} things in this email need a look`}</div>
       {shown.map((f) => (
         <div key={f} className="if-row"><Icon name="warn" size={16} /><div><b>{FLAG_COPY[f].title}</b><span>{FLAG_COPY[f].body}</span></div></div>
       ))}

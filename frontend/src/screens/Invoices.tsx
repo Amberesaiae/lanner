@@ -41,12 +41,12 @@ export function Invoices() {
               <div className="band-v num">{fmt.amount(sumAmount(needs))}<small>{fmt.symbol}</small></div>
               <div className="bar3" aria-hidden>
                 <i style={{ flex: needs.length || 0.0001, background: 'var(--marigold)' }} />
-                <i style={{ flex: waiting.length + ready.length || 0.0001, background: '#4e8a7a' }} />
+                <i style={{ flex: waiting.length + ready.length || 0.0001, background: '#8b918e' }} />
                 <i style={{ flex: week || 0.0001, background: 'var(--lime)' }} />
               </div>
               <div className="legend" style={{ flexWrap: 'wrap', gap: '4px 14px' }}>
                 <span><i style={{ background: 'var(--marigold)' }} />Held <b>{needs.length}</b></span>
-                <span><i style={{ background: '#4e8a7a' }} />Waiting on payee <b>{waiting.length + ready.length}</b></span>
+                <span><i style={{ background: '#8b918e' }} />Waiting on payee <b>{waiting.length + ready.length}</b></span>
                 <span><i style={{ background: 'var(--lime)' }} />Paid this week <b>{week}</b></span>
               </div>
             </div>
