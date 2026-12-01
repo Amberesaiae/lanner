@@ -7,6 +7,7 @@ import {SpritePayRouter} from "../src/SpritePayRouter.sol";
 import {IdentityRegistry} from "../src/IdentityRegistry.sol";
 import {MockERC20} from "../src/MockERC20.sol";
 import {OddERC20} from "./mocks/OddERC20.sol";
+import {MockSmartWallet} from "./mocks/MockSmartWallet.sol";
 
 contract SpritePayTest is Test {
     // Redeclared for expectEmit matching.
@@ -362,6 +363,34 @@ contract SpritePayTest is Test {
         vm.prank(designer);
         registry.rotate(wallet2, sig);
         assertEq(registry.payoutWalletOf(designer), wallet2);
+    }
+
+    /// ERC-1271 — A smart-contract payout wallet approves its own rotation; others can't, and a refusal holds.
+    function testRotate_smartWalletPayout_erc1271() public {
+        address keyHolder = vm.addr(WALLET1_PK);
+        MockSmartWallet smart = new MockSmartWallet(keyHolder);
+        address payee2 = address(0xBEEF);
+        vm.prank(payee2);
+        registry.register(address(smart));
+
+        bytes32 digest = registry.rotationDigest(payee2, wallet2);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(ATTACKER_PK, digest);
+        vm.prank(payee2);
+        vm.expectRevert(PayeeRegistry.InvalidSignature.selector);
+        registry.rotate(wallet2, abi.encodePacked(r, s, v));
+
+        vm.prank(keyHolder);
+        smart.setRefuse(true);
+        (v, r, s) = vm.sign(WALLET1_PK, digest);
+        vm.prank(payee2);
+        vm.expectRevert(PayeeRegistry.InvalidSignature.selector);
+        registry.rotate(wallet2, abi.encodePacked(r, s, v));
+
+        vm.prank(keyHolder);
+        smart.setRefuse(false);
+        vm.prank(payee2);
+        registry.rotate(wallet2, abi.encodePacked(r, s, v));
+        assertEq(registry.payoutWalletOf(payee2), wallet2);
     }
 
     function _split(bytes memory sig) internal pure returns (bytes32 r, bytes32 s, uint8 v) {

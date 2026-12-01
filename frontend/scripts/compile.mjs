@@ -8,7 +8,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.resolve(here, '../../contracts/src');
 const FILES = ['MockERC20.sol', 'PayeeRegistry.sol', 'SpritePayRouter.sol', 'IdentityRegistry.sol'];
 /** Test-only contracts (never deployed by the deploy script). */
-const TEST_FILES = { 'mocks/OddERC20.sol': path.resolve(here, '../../contracts/test/mocks/OddERC20.sol') };
+const TEST_FILES = {
+  'mocks/OddERC20.sol': path.resolve(here, '../../contracts/test/mocks/OddERC20.sol'),
+  'mocks/MockSmartWallet.sol': path.resolve(here, '../../contracts/test/mocks/MockSmartWallet.sol'),
+};
 
 export function compileContracts() {
   const sources = Object.fromEntries([
@@ -29,5 +32,5 @@ export function compileContracts() {
     const c = out.contracts[file][name];
     return { abi: c.abi, bytecode: `0x${c.evm.bytecode.object}` };
   };
-  return { MockERC20: pick('MockERC20'), PayeeRegistry: pick('PayeeRegistry'), SpritePayRouter: pick('SpritePayRouter'), IdentityRegistry: pick('IdentityRegistry'), OddERC20: pick('OddERC20') };
+  return { MockERC20: pick('MockERC20'), PayeeRegistry: pick('PayeeRegistry'), SpritePayRouter: pick('SpritePayRouter'), IdentityRegistry: pick('IdentityRegistry'), OddERC20: pick('OddERC20'), MockSmartWallet: pick('MockSmartWallet') };
 }

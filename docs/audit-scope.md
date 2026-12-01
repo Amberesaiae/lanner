@@ -30,7 +30,7 @@ Slither 0.11 with solc 0.8.24 (`--evm-version paris --optimize`), after the F-1/
 | Contract | Findings (excluding informational and expected `timestamp`) |
 |---|---|
 | `SpritePayRouter` | 0. Before F-3 Slither flagged `arbitrary-send-erc20` (`pay` pulls from the `owner` argument). That design is unchanged and intended, guarded by the caller check, approved payees (F-2) and caps; the detector no longer sees it because the transfer is now a low-level call. Reviewers should still look at it. |
-| `PayeeRegistry` | 0 |
+| `PayeeRegistry` | 1: `incorrect-equality` on the ERC-1271 check (`== 0x1626ba7e`). **False positive**: ERC-1271 defines success as exactly that magic value. |
 | `IdentityRegistry` | 0 (`shadowing-local` fixed by renaming the parameter) |
 
 Also fixed from the Slither run: `Paid` is now emitted before the token call (checks-effects-interactions, `reentrancy-events`).
@@ -53,7 +53,7 @@ Not yet fixed: each changes contract behaviour and needs the owner's sign-off.
 | F-1 | **Fixed** — was High (availability) | `requestRecovery` can be called by anyone and **overwrites** a pending recovery, resetting its 72-hour timer. An attacker can block a legitimate recovery forever by re-requesting just before it matures. They can also keep a payee in "recovery pending" so every payment to that payee is held for a person. | **Fixed:** only the payee identity can request (`NotPayee`), and a pending recovery can't be replaced or restarted (`RecoveryPending`). Tests: Foundry A5, conformance "only the payee requests…". |
 | F-2 | **Fixed** — was Medium | A compromised agent key can pay **any** registered payee, including one an attacker registers. Redirection of a *real* payee's money is impossible, but loss up to `maxPerDay` per day is possible until the owner pauses. The app's payee rules are off-chain. | **Fixed:** per-owner on-chain approved payees. The agent can only pay approved payees (`PayeeNotApproved`). The owner approves a payee by paying them once (the human approval of a first payment) or explicitly with `approvePayee`, and can `revokePayee`. Tests: Foundry A6, conformance "approved payees (F-2)", randomised invariants. |
 | F-3 | **Fixed** — was Medium (portability) | `pay` required `transferFrom` to return `true`, so USDT-style tokens that return nothing would always fail. | **Fixed:** a low-level `_safeTransferFrom` accepts `true` or no return data, refuses `false` and calls to addresses without code, and passes the token's own revert reason through. Tests: Foundry `testToken_noReturnValuePays_falseReturnReverts`, real-contract tests with `test/mocks/OddERC20.sol`. |
-| F-4 | **Fixed** — was Low | `_recover` accepted high-`s` (malleable) signatures and any `v`. | **Fixed:** only canonical signatures (low `s`, `v` of 27 or 28), as in OpenZeppelin `ECDSA`. Tests: Foundry `testRotate_rejectsHighSAndBadV`, real-contract test. Still open as a feature: ERC-1271 so smart-contract wallets can sign rotations. |
+| F-4 | **Fixed** — was Low | `_recover` accepted high-`s` (malleable) signatures and any `v`. | **Fixed:** only canonical signatures (low `s`, `v` of 27 or 28), as in OpenZeppelin `ECDSA`. Tests: Foundry `testRotate_rejectsHighSAndBadV`, real-contract test. **ERC-1271 added:** a smart-contract payout wallet (Safe, account-abstraction wallet) approves its rotation through `isValidSignature`, checked with a `staticcall`. A refusal, a missing implementation or a revert fails the check. Tests: Foundry `testRotate_smartWalletPayout_erc1271`, real-contract tests with `test/mocks/MockSmartWallet.sol` (approve, stranger, refuse, non-1271 contract, smart-wallet veto). |
 | F-5 | Low (by design, document) | The daily cap uses UTC day buckets, so up to `2 × maxPerDay` can move across midnight. | Document it, or switch to a rolling 24-hour window. |
 | F-6 | Info | `setIntent` replaces the intent without resetting the day's spend: a lowered cap applies at once; a raised one is available at once. | Document it; the app already shows the change before signing. |
 | F-7 | Info | The `Paid` event is the receipt; it doesn't include `owner`, so the app reads it from the `Transfer` log. | Add `owner` to `Paid` in the next version. |
@@ -61,5 +61,5 @@ Not yet fixed: each changes contract behaviour and needs the owner's sign-off.
 ## Questions for the auditor
 
 1. Is the 72-hour recovery with current-wallet veto sufficient, given F-1's fix?
-2. Should rotation accept ERC-1271 signatures (smart-contract payout wallets)?
+2. Rotation accepts ERC-1271 signatures for contract payout wallets: is a plain `isValidSignature` staticcall (no ERC-6492 for undeployed wallets) the right scope?
 3. Aevum specifics: block timestamp guarantees, and any non-standard precompiles or opcodes in the testnet fork.

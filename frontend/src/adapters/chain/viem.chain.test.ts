@@ -1,4 +1,4 @@
-import { createPublicClient, createTestClient, createWalletClient, http, type Address } from 'viem';
+import { createPublicClient, createTestClient, createWalletClient, encodeFunctionData, http, type Address } from 'viem';
 import { generatePrivateKey, privateKeyToAccount, type LocalAccount } from 'viem/accounts';
 import { describe, expect, it } from 'vitest';
 import { compileContracts } from '../../../scripts/compile.mjs';
@@ -149,5 +149,56 @@ describe('contract hardening (real contracts)', () => {
     expect(await reverted(pub.simulateContract({ account: payee, address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'rotate', args: [w2.address, badV] } as never))).toMatchObject({ code: 'InvalidSignature' });
     await send('rotate', [w2.address, sig]); // the canonical signature still works
     expect(await pub.readContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'payoutWalletOf', args: [payee.address] } as never)).toBe(w2.address);
+  });
+});
+
+/* ── ERC-1271: smart-contract payout wallets ── */
+describe('smart-wallet rotations (ERC-1271, real contracts)', () => {
+  const ROT = { Rotate: [{ name: 'payee', type: 'address' }, { name: 'newWallet', type: 'address' }, { name: 'nonce', type: 'uint256' }] } as const;
+
+  async function setup() {
+    const d = await deploy();
+    const payee = privateKeyToAccount(generatePrivateKey()), walletOwner = privateKeyToAccount(generatePrivateKey()), next = privateKeyToAccount(generatePrivateKey());
+    for (const a of [payee, walletOwner]) await test.setBalance({ address: a.address, value: 10n ** 20n });
+    const as = (acct: typeof payee) => createWalletClient({ account: acct, chain: toViemChain(network), transport: http(URL) });
+    const wait = (hash: `0x${string}`) => pub.waitForTransactionReceipt({ hash, pollingInterval: 20 });
+    const smart = (await wait(await as(walletOwner).deployContract({ abi: artifacts.MockSmartWallet.abi, bytecode: artifacts.MockSmartWallet.bytecode, args: [walletOwner.address] } as never))).contractAddress as Address;
+    const reg = async (fn: string, args: unknown[]) => wait(await as(payee).writeContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: fn, args } as never));
+    await reg('register', [smart]);
+    const sign = (by: typeof payee, nonce = 0n) => by.signTypedData({ domain: { name: 'PayeeRegistry', version: '1', chainId: network.chainId, verifyingContract: d.payeeRegistry }, types: ROT, primaryType: 'Rotate', message: { payee: payee.address, newWallet: next.address, nonce } });
+    const tryRotate = async (sig: `0x${string}`) => { try { await pub.simulateContract({ account: payee, address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'rotate', args: [next.address, sig] } as never); return null; } catch (e) { return translateError(e); } };
+    const payout = () => pub.readContract({ address: d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'payoutWalletOf', args: [payee.address] } as never);
+    return { d, payee, walletOwner, next, smart, as, wait, reg, sign, tryRotate, payout };
+  }
+
+  it('a smart-wallet payout approves its own rotation; a stranger’s signature does not', async () => {
+    const s = await setup();
+    expect(await s.tryRotate(await s.sign(privateKeyToAccount(generatePrivateKey())))).toMatchObject({ code: 'InvalidSignature' });
+    await s.reg('rotate', [s.next.address, await s.sign(s.walletOwner)]);
+    expect(await s.payout()).toBe(s.next.address);
+  });
+
+  it('respects a wallet that refuses, and a contract without ERC-1271 can never approve', async () => {
+    const s = await setup();
+    await s.wait(await s.as(s.walletOwner).writeContract({ address: s.smart, abi: artifacts.MockSmartWallet.abi, functionName: 'setRefuse', args: [true] } as never));
+    expect(await s.tryRotate(await s.sign(s.walletOwner))).toMatchObject({ code: 'InvalidSignature' });
+
+    // A payout "wallet" that is a contract with no isValidSignature (here: the token).
+    const t = await setup();
+    const other = privateKeyToAccount(generatePrivateKey());
+    await test.setBalance({ address: other.address, value: 10n ** 20n });
+    await t.wait(await createWalletClient({ account: other, chain: toViemChain(network), transport: http(URL) }).writeContract({ address: t.d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'register', args: [t.d.token] } as never));
+    let err: Error | null = null;
+    try { await pub.simulateContract({ account: other, address: t.d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'rotate', args: [t.next.address, await t.sign(t.walletOwner)] } as never); } catch (e) { err = translateError(e); }
+    expect(err).toMatchObject({ code: 'InvalidSignature' });
+  });
+
+  it('a smart wallet can veto a recovery (it is msg.sender)', async () => {
+    const s = await setup();
+    await s.reg('requestRecovery', [s.payee.address, s.next.address]);
+    const data = encodeFunctionData({ abi: artifacts.PayeeRegistry.abi, functionName: 'vetoRecovery', args: [s.payee.address] } as never);
+    await s.wait(await s.as(s.walletOwner).writeContract({ address: s.smart, abi: artifacts.MockSmartWallet.abi, functionName: 'exec', args: [s.d.payeeRegistry, data] } as never));
+    const rec = await pub.readContract({ address: s.d.payeeRegistry, abi: artifacts.PayeeRegistry.abi, functionName: 'pendingRecovery', args: [s.payee.address] } as never) as readonly [Address, bigint, boolean];
+    expect(rec[2]).toBe(false);
   });
 });

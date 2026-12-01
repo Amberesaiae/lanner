@@ -32,6 +32,8 @@ contract PayeeRegistry {
     bytes32 private constant _ROTATE_TYPEHASH =
         keccak256("Rotate(address payee,address newWallet,uint256 nonce)");
     bytes32 private immutable _domainSeparator;
+    /// @dev ERC-1271: `isValidSignature(bytes32,bytes)` selector, returned by a contract wallet that approves.
+    bytes4 private constant _ERC1271_MAGIC = 0x1626ba7e;
     /// @dev secp256k1n / 2: signatures with a larger `s` are the malleable twin of a valid one (F-4).
     uint256 private constant _HALF_ORDER = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0;
 
@@ -83,14 +85,15 @@ contract PayeeRegistry {
     /// @notice Change msg.sender's payout wallet. `signature` must be an
     ///         EIP-712 signature by the current payout wallet over
     ///         (payee, newWallet, nonce). Anyone else's signature reverts.
+    ///         A smart-contract payout wallet (Safe, account-abstraction wallet)
+    ///         approves through ERC-1271 `isValidSignature` instead.
     function rotate(address newWallet, bytes calldata signature) external {
         if (newWallet == address(0)) revert ZeroAddress();
         PayeeRecord storage rec = _payees[msg.sender];
         if (!rec.registered) revert NotRegistered();
 
         bytes32 digest = rotationDigest(msg.sender, newWallet, rec.nonce);
-        address signer = _recover(digest, signature);
-        if (signer != rec.payoutWallet) revert InvalidSignature();
+        if (!_isValidSignature(rec.payoutWallet, digest, signature)) revert InvalidSignature();
 
         address oldWallet = rec.payoutWallet;
         rec.payoutWallet = newWallet;
@@ -184,6 +187,16 @@ contract PayeeRegistry {
     }
 
     // ── Internals ───────────────────────────────────────────────────────────
+
+    /// @dev EOA: canonical ECDSA by `signer`. Contract: ERC-1271 `isValidSignature` must return the magic value.
+    ///      The contract check is a staticcall, so the wallet can't change state or re-enter. A contract that
+    ///      doesn't implement ERC-1271 (or reverts) simply fails the check.
+    function _isValidSignature(address signer, bytes32 digest, bytes calldata signature) internal view returns (bool) {
+        if (signer.code.length == 0) return _recover(digest, signature) == signer;
+        (bool ok, bytes memory ret) =
+            signer.staticcall(abi.encodeWithSelector(_ERC1271_MAGIC, digest, signature));
+        return ok && ret.length >= 32 && bytes4(abi.decode(ret, (bytes32))) == _ERC1271_MAGIC;
+    }
 
     function _recover(bytes32 digest, bytes calldata signature) internal pure returns (address) {
         if (signature.length != 65) revert InvalidSignature();
