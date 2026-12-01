@@ -1,3 +1,5 @@
+> **Superseded.** This describes the first concept. The built app, [architecture](architecture.md) and [threat model](threat-model.md) are current; details here (approver role, EIP-3009 payments, post-quantum receipt seal) were not built.
+
 # SpritePay — Flows
 
 All user and system flows. Diagrams are Mermaid (they render on GitHub).

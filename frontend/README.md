@@ -7,9 +7,11 @@ cd frontend
 npm install
 npm run dev            # http://localhost:5173, demo mode, no setup needed
 npm run typecheck
-npm test               # 88 unit + integration tests (simulated chain, no network)
+npm test               # 110 unit + integration tests (simulated chain, no network)
 npm run test:chain     # the same ChainPort suite against YOUR compiled contracts on a local EVM
 npm run smoke:chain    # the built app in chain mode, in a real browser, real transactions
+npm run smoke:connectkit  # the same with the ConnectKit wallet picker
+npm run deploy         # deploy the contracts (see ../docs/deploy.md)
 npm run build
 npm run abi            # regenerate src/adapters/chain/abi.generated.ts from ../contracts/src
 ```
@@ -21,8 +23,8 @@ Choose with `VITE_DATA_SOURCE` (see `.env.example`, every value is validated at 
 | | `demo` (default) | `chain` |
 |---|---|---|
 | Chain | `SimulatedLedger`: the three contracts' rules in TypeScript, same revert names | your deployed contracts through `window.ethereum` |
-| Wallet | simulated people (`owner`, a payee per invoice, the agent) | MetaMask or any EIP-1193 wallet; switches network for you |
-| Agent | runs in the browser with its own simulated account and pays routine invoices | no agent key lives in the app: routine invoices wait as "ready" for your agent service; people approve the rest |
+| Wallet | simulated people (`owner`, a payee per invoice, the agent) | ConnectKit picker (browser wallets via EIP-6963, Coinbase, WalletConnect with a project id) or bare `window.ethereum` (`VITE_WALLET_UI=injected`); switches network for you |
+| Agent | runs in the browser with its own simulated account and pays routine invoices | `VITE_AGENT_MODE=browser` (default): a testnet key this browser keeps; the owner funds its gas, it registers its identity and pays routine invoices after a dry run. `external`: routine invoices wait for an agent running elsewhere |
 | Data | seeded **scenario**, kept in `localStorage`, synced across tabs | empty; your own |
 
 Required for `chain`: `VITE_RPC_URL`, `VITE_TOKEN_ADDRESS`, `VITE_ROUTER_ADDRESS`, `VITE_PAYEE_REGISTRY_ADDRESS`. Token symbol and decimals are read from the token contract, never configured. Nothing is hard-coded: networks, limits defaults, the "recent change" window, polling, storage key and explorer all come from config.
@@ -69,8 +71,7 @@ Rules that shape it:
 
 ## Not done (and why)
 
-- **No shared backend.** Invoice details live in the business's browser and travel to the payee inside the invoice link. A payee in another browser can register and be paid, but the business must name the payee's account address when it creates the request (chain mode). A hosted database behind the `Repository` port removes that limit.
-- **No agent service.** In chain mode nothing pays routine invoices until an agent process (holding the agent key) calls `SpritePayRouter.pay`. The app shows them as ready.
-- **No relayer / gasless payments, email login, WalletConnect, PDF upload, post-quantum seal.** The buttons say "soon" where they appear.
-- **Aevum Testnet values.** The RPC URL, contract addresses and the real tUSD8 address aren't in the repo; put them in `.env.local`. The real token's revert messages for low allowance or balance are matched loosely (`/allowance/`, `/balance/`).
-- Illustration gaps and the resolution problem are listed in [`docs/illustrations.md`](../docs/illustrations.md).
+- **No shared backend.** Invoice details live in the business's browser and travel to the payee inside the invoice link. In chain mode the business names the payee's account address when it creates the request. A hosted database behind the `Repository` port removes that limit.
+- **Browser agent is testnet-grade.** Its key sits in localStorage. Exposure is bounded by the on-chain intent (caps, expiry, pause, revoke, registered destinations only); a production agent would hold its key in a server or a smart account session key.
+- **No gasless payments, email login, PDF upload.**
+- **Aevum values** live in `.env.local`, written by `npm run deploy -- --write-env`. The real token's revert messages for low allowance or balance are matched loosely (`/allowance/`, `/balance/`).

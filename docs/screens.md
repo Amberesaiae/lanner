@@ -1,3 +1,5 @@
+> **Superseded.** This describes the first concept. The built app, [architecture](architecture.md) and [threat model](threat-model.md) are current; details here (approver role, EIP-3009 payments, post-quantum receipt seal) were not built.
+
 # SpritePay — Screens
 
 Every screen the app needs, grouped by who uses it. Priority: 🟢 hackathon must-have · 🟡 nice to have · ⚪ later.
