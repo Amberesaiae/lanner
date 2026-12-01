@@ -24,7 +24,7 @@ export interface AppConfig {
    * Chain mode: who holds the agent's key. "browser" = a testnet key this browser generates and keeps,
    * so the agent really pays on its own; "external" = the owner enters an agent wallet run elsewhere.
    */
-  agentMode: 'browser' | 'external';
+  agentMode: 'browser' | 'external' | 'server';
   /** Chain mode: the agent's gas, in native units. Below `min` it stops and asks for a top-up of `topUp`. */
   agentGas: { min: string; topUp: string };
   /** Chain mode: ConnectKit's wallet picker, or the bare injected wallet (window.ethereum). */
@@ -108,7 +108,7 @@ export function parseConfig(env: Env): AppConfig {
   };
 
   const agentMode = (get('VITE_AGENT_MODE') ?? 'browser') as AppConfig['agentMode'];
-  if (agentMode !== 'browser' && agentMode !== 'external') issues.push(`VITE_AGENT_MODE must be "browser" or "external" (got "${agentMode}")`);
+  if (!['browser', 'external', 'server'].includes(agentMode)) issues.push(`VITE_AGENT_MODE must be "browser", "external" or "server" (got "${agentMode}")`);
   const gasMin = amount('VITE_AGENT_GAS_MIN', DEFAULTS.agentGas.min);
   const gasTopUp = amount('VITE_AGENT_GAS_TOPUP', DEFAULTS.agentGas.topUp);
   if (Number(gasTopUp) < Number(gasMin)) issues.push('VITE_AGENT_GAS_TOPUP must be at least VITE_AGENT_GAS_MIN');

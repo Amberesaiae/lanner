@@ -55,7 +55,7 @@ async function createChain(config: AppConfig): Promise<Services> {
   const repo = config.dataStore === 'remote'
     ? new (await import('./adapters/repo/remote')).RemoteRepository('/api', config.network.chainId)
     : new LocalRepository(`${config.storageKey}.snapshot`);
-  if (config.agentMode === 'external') return { config, chain, agent: null, agentGas: null, resetAgentKey: null, repo, demo: null, Shell };
+  if (config.agentMode !== 'browser') return { config, chain, agent: null, agentGas: null, resetAgentKey: null, repo, demo: null, Shell };
 
   // The agent's own key, made and kept by this browser. It can only do what the owner's signed intent
   // allows (pay registered wallets, inside the caps, until expiry), and the owner can pause or revoke it

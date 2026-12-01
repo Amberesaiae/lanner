@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { isAddress } from 'viem';
 import { Art, Button, Chip, Field, IconButton, Stepper } from '../ui/primitives';
@@ -20,6 +20,11 @@ export function Setup() {
   const [agent, setAgent] = useState<string>(snapshot.agentAddress ?? builtIn ?? '');
   const [step, setStep] = useState<1 | 2 | 3>(snapshot.businessName ? (snapshot.agentAddress ? 3 : 2) : 1);
   const [sheet, setSheet] = useState(false);
+  // Server agent: prefill the address it signs with (public, from /api/agent/info).
+  useEffect(() => {
+    if (services.config.agentMode !== 'server' || agent) return;
+    fetch('/api/agent/info').then((r) => (r.ok ? r.json() : null)).then((d) => d?.address && setAgent(d.address)).catch(() => undefined);
+  }, [services.config.agentMode, agent]);
 
   if (phase === 'booting') return <Loading />;
   if (!snapshot.owner) return <Navigate to="/welcome" replace />;

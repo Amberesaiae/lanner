@@ -70,10 +70,24 @@ export const MIGRATIONS: string[] = [
    )`,
   `create index if not exists audit_owner on audit_log (owner, at desc)`,
   `create table if not exists schema_version (n integer primary key)`,
+  `create table if not exists agent_leases (
+     owner text primary key,
+     holder text not null,
+     until timestamptz not null
+   )`,
+  `create table if not exists agent_runs (
+     id bigserial primary key,
+     execution_id text unique,
+     started_at timestamptz not null default now(),
+     finished_at timestamptz,
+     businesses integer not null default 0,
+     paid integer not null default 0,
+     error text
+   )`,
 ];
 
 export async function migrate(db: Db) {
-  await db.query(MIGRATIONS[MIGRATIONS.length - 1]!);
+  await db.query('create table if not exists schema_version (n integer primary key)');
   const done = new Set((await db.query<{ n: number }>('select n from schema_version')).map((r) => r.n));
   for (let i = 0; i < MIGRATIONS.length; i++) {
     if (done.has(i)) continue;
