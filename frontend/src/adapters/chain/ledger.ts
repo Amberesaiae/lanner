@@ -26,6 +26,7 @@ export class SimulatedLedger {
   readonly logs: LogEntry[] = [];
 
   private balances = new Map<string, bigint>();
+  private native = new Map<string, bigint>();
   private allowances = new Map<string, bigint>(); // owner -> router allowance
   private payees = new Map<string, PayeeRec>();
   private recoveries = new Map<string, RecoveryRec>();
@@ -50,7 +51,7 @@ export class SimulatedLedger {
   replaceWith(o: SimulatedLedger) {
     this.clockOffset = o.clockOffset - (o.clock() - this.clock()); this.txCounter = o.txCounter; this.nextAgentId = o.nextAgentId;
     this.logs.splice(0, this.logs.length, ...o.logs);
-    this.balances = o.balances; this.allowances = o.allowances; this.payees = o.payees; this.recoveries = o.recoveries;
+    this.balances = o.balances; this.native = o.native; this.allowances = o.allowances; this.payees = o.payees; this.recoveries = o.recoveries;
     this.intents = o.intents; this.paused = o.paused; this.paidInvoices = o.paidInvoices; this.spent = o.spent;
     this.agentOwners = o.agentOwners; this.agentByWallet = o.agentByWallet;
     this.emit();
@@ -70,6 +71,17 @@ export class SimulatedLedger {
   /* ── token ── */
   mint(to: Address, amount: bigint) { this.balances.set(lc(to), this.balanceOf(to) + amount); this.emit(); }
   balanceOf(a: Address) { return this.balances.get(lc(a)) ?? 0n; }
+  /* ── gas ── */
+  mintNative(to: Address, amount: bigint) { this.native.set(lc(to), this.nativeBalanceOf(to) + amount); this.emit(); }
+  nativeBalanceOf(a: Address) { return this.native.get(lc(a)) ?? 0n; }
+  sendNative(sender: Address, to: Address, amount: bigint): Hex {
+    if (lc(to) === ZERO) throw new ChainRevert('ZeroAddress');
+    if (this.nativeBalanceOf(sender) < amount) throw new ChainRevert('InsufficientBalance');
+    this.native.set(lc(sender), this.nativeBalanceOf(sender) - amount);
+    this.native.set(lc(to), this.nativeBalanceOf(to) + amount);
+    return this.tx(sender, []);
+  }
+
   allowanceOf(owner: Address) { return this.allowances.get(lc(owner)) ?? 0n; }
   approve(sender: Address, amount: bigint): Hex {
     this.allowances.set(lc(sender), amount);
@@ -150,7 +162,8 @@ export class SimulatedLedger {
   isPaid(owner: Address, ref: Hex) { return this.paidInvoices.has(`${lc(owner)}:${ref}`); }
   spentToday(owner: Address) { return this.spent.get(`${lc(owner)}:${Math.floor(this.now() / DAY)}`) ?? 0n; }
 
-  pay(sender: Address, owner: Address, ref: Hex, payee: Address, amount: bigint): Hex {
+  /** Every check `pay` makes, in the contract's order, without changing anything. Returns the destination. */
+  checkPay(sender: Address, owner: Address, ref: Hex, payee: Address, amount: bigint): Address {
     const intent = this.intents.get(lc(owner));
     if (!intent) throw new ChainRevert('IntentNotFound');
     if (lc(sender) !== lc(owner) && lc(sender) !== lc(intent.agent)) throw new ChainRevert('NotAuthorized');
@@ -168,8 +181,13 @@ export class SimulatedLedger {
     // The token moves owner -> registered wallet. These are the token's own reverts.
     if (this.allowanceOf(owner) < amount) throw new ChainRevert('InsufficientAllowance');
     if (this.balanceOf(owner) < amount) throw new ChainRevert('InsufficientBalance');
+    return rec.payout; // read at execution: there is no `to` parameter
+  }
 
-    const destination = rec.payout; // read at execution: there is no `to` parameter
+  pay(sender: Address, owner: Address, ref: Hex, payee: Address, amount: bigint): Hex {
+    const destination = this.checkPay(sender, owner, ref, payee, amount);
+    const day = `${lc(owner)}:${Math.floor(this.now() / DAY)}`;
+    const spent = this.spent.get(day) ?? 0n;
     this.paidInvoices.add(`${lc(owner)}:${ref}`);
     this.spent.set(day, spent + amount);
     this.allowances.set(lc(owner), this.allowanceOf(owner) - amount);
@@ -210,7 +228,7 @@ export class SimulatedLedger {
     const m = (x: Map<string, unknown>) => [...x.entries()];
     return JSON.stringify(
       { v: 1, clockOffset: this.clockOffset, txCounter: this.txCounter, nextAgentId: this.nextAgentId, logs: this.logs,
-        balances: m(this.balances), allowances: m(this.allowances), payees: m(this.payees), recoveries: m(this.recoveries),
+        balances: m(this.balances), native: m(this.native), allowances: m(this.allowances), payees: m(this.payees), recoveries: m(this.recoveries),
         intents: m(this.intents), paused: [...this.paused], paid: [...this.paidInvoices], spent: m(this.spent),
         agentOwners: m(this.agentOwners), agentByWallet: m(this.agentByWallet) },
       (_k, v) => (typeof v === 'bigint' ? { $big: v.toString() } : v),
@@ -223,6 +241,7 @@ export class SimulatedLedger {
     l.clockOffset = d.clockOffset; l.txCounter = d.txCounter; l.nextAgentId = d.nextAgentId;
     l.logs.push(...d.logs);
     for (const [k, v] of d.balances) l.balances.set(k, v);
+    for (const [k, v] of d.native ?? []) l.native.set(k, v);
     for (const [k, v] of d.allowances) l.allowances.set(k, v);
     for (const [k, v] of d.payees) l.payees.set(k, v);
     for (const [k, v] of d.recoveries) l.recoveries.set(k, v);

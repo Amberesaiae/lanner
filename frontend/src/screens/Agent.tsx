@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Chip, IconButton } from '../ui/primitives';
+import { Button, Chip, Group, IconButton } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
 import { WalletChip } from '../ui/wallet';
 import { ConfirmSheet } from './Sheets';
@@ -8,6 +8,8 @@ import { Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { needsYou, paidThisWeek } from '../state/selectors';
 import { dayShort, short } from '../domain/format';
+
+const ether = (wei: bigint) => (Number(wei) / 1e18).toLocaleString('en-US', { maximumFractionDigits: 4 });
 
 function LimitRow({ icon, label, value, onClick }: { icon: IconName; label: string; value: string; onClick: () => void }) {
   return (
@@ -29,6 +31,7 @@ export function Agent() {
   const i = view.intent;
   const held = needsYou(snapshot).length;
   const status = !i ? 'No limits' : view.paused ? 'Paused' : now > i.expiry ? 'Expired' : 'Active';
+  const gasLow = view.agentGas !== null && !!services.agentGas && view.agentGas < services.agentGas.min;
   const run = async (f: () => Promise<unknown>, ok: string) => { try { await f(); toast.say(ok); } catch (e) { toast.fail(e); } };
 
   return (
@@ -48,7 +51,16 @@ export function Agent() {
         </div>
       </div>
       {snapshot.agentAddress && <div className="pad" style={{ marginTop: 12 }}><WalletChip label="Agent wallet" address={snapshot.agentAddress} display={short(snapshot.agentAddress, 8, 6)} /></div>}
-      {view.agentId === null && services.agent && (
+      {view.agentGas !== null && services.agentGas && (
+        <div className="pad" style={{ marginTop: 12 }}>
+          <Group flush style={{ padding: '2px 16px' }}>
+            <div className={`chk ${gasLow ? 'no' : ''}`}><Icon name={gasLow ? 'warn' : 'tick'} size={20} />Gas for fees<b className="num">{ether(view.agentGas)} {services.config.network.nativeSymbol}</b></div>
+          </Group>
+          <p className="t-small" style={{ marginTop: 8 }}>{gasLow ? 'Your agent pays its own network fees. It waits for you until you top it up.' : 'This browser holds your agent’s key. It can only pay inside the limits below.'}</p>
+          {gasLow && <div style={{ marginTop: 10 }}><Button variant="ink" size="md" onClick={() => run(actions.fundAgent, 'Agent topped up')}>Send it {ether(services.agentGas.topUp)} {services.config.network.nativeSymbol}</Button></div>}
+        </div>
+      )}
+      {view.agentId === null && view.agentHere && !gasLow && (
         <div className="pad" style={{ marginTop: 10 }}><Button variant="mist" size="md" onClick={() => run(actions.registerAgentIdentity, 'Agent identity registered')}>Register the agent’s identity</Button></div>
       )}
       <div className="pad" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>

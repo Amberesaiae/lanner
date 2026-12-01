@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isAddress } from 'viem';
 import { Art, Avatar, Button, Field, Group, Sheet } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
@@ -10,6 +10,7 @@ import { copyText, useTask } from '../lib/hooks';
 import { parseAmount } from '../domain/amounts';
 import { describeError } from '../domain/errors';
 import { short } from '../domain/format';
+import { sameAddress } from '../domain/invoice';
 import type { Address } from '../domain/types';
 
 const dateInput = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -118,6 +119,65 @@ export function ConfirmSheet({ title, body, action, onConfirm, onClose }: { titl
       {error && <p className="inline-err" role="alert">{error}</p>}
       <div className="stack" style={{ marginTop: 20 }}>
         <Button variant="ink" loading={busy} onClick={async () => { const r = await run(async () => onConfirm()); if (r.ok) onClose(); }}>{action}</Button>
+        <Button variant="mist" onClick={onClose}>Cancel</Button>
+      </div>
+    </Sheet>
+  );
+}
+
+/**
+ * Pay with a pre-flight: the chain is asked what this exact payment would do before the owner signs.
+ * The button only arms when the dry run lands on the wallet the payee registered.
+ */
+export function PaySheet({ invoiceId, expectedWallet, amountLabel, who, onPaid, onClose }: {
+  invoiceId: string; expectedWallet: Address; amountLabel: string; who: string; onPaid: (hash: string) => void; onClose: () => void;
+}) {
+  const { actions, fmt } = useApp();
+  const { busy, error, run } = useTask();
+  const [check, setCheck] = useState<{ state: 'checking' } | { state: 'safe'; wallet: Address } | { state: 'moved'; wallet: Address } | { state: 'blocked'; reason: string }>({ state: 'checking' });
+  const [at, setAt] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    setCheck({ state: 'checking' });
+    actions.checkPayment(invoiceId).then(
+      (r) => {
+        if (!live) return;
+        setAt(Date.now());
+        if (!r.ok) setCheck({ state: 'blocked', reason: describeError(r.error) });
+        else setCheck(sameAddress(r.wallet, expectedWallet) ? { state: 'safe', wallet: r.wallet } : { state: 'moved', wallet: r.wallet });
+      },
+      (e) => live && setCheck({ state: 'blocked', reason: describeError(e) }),
+    );
+    return () => { live = false; };
+  }, [actions, expectedWallet, invoiceId]);
+
+  const row = (ok: boolean | null, label: string, value: string) => (
+    <div className={`chk ${ok === false ? 'no' : ''}`}>
+      {ok === null ? <span className="spin-sm" aria-hidden /> : <Icon name={ok ? 'tick' : 'warn'} size={20} />}{label}<b className="num">{value}</b>
+    </div>
+  );
+
+  return (
+    <Sheet title={`Pay ${amountLabel} ${fmt.symbol}?`} onClose={onClose}>
+      <p className="t-body" style={{ marginTop: 8 }}>
+        {check.state === 'checking' && 'Asking the chain what this payment would do. Nothing is sent yet.'}
+        {check.state === 'safe' && <>Checked on the chain: this reaches <b className="mono">{short(check.wallet)}</b>, the wallet {who} registered, and nowhere else.</>}
+        {check.state === 'moved' && <>{who}’s registered wallet changed to <b className="mono">{short(check.wallet)}</b> since you opened this. Go back and review it first.</>}
+        {check.state === 'blocked' && <>This payment would fail: {check.reason}</>}
+      </p>
+      <Group flush style={{ padding: '2px 16px', marginTop: 14 }} aria-live="polite">
+        {row(check.state === 'checking' ? null : check.state !== 'moved' && check.state !== 'blocked' ? true : check.state === 'blocked' ? null : false, 'Destination', check.state === 'checking' ? 'Checking' : 'wallet' in check ? short(check.wallet) : '—')}
+        {row(check.state === 'checking' ? null : check.state === 'safe', 'Would succeed', check.state === 'checking' ? 'Checking' : check.state === 'safe' ? 'Yes' : 'No')}
+        {row(check.state === 'checking' ? null : true, 'Amount', `${amountLabel} ${fmt.symbol}`)}
+      </Group>
+      {at > 0 && <p className="t-small" style={{ marginTop: 8 }}>Dry run at {new Date(at).toLocaleTimeString()}. The contract re-checks everything when you sign.</p>}
+      {error && <p className="inline-err" role="alert">{error}</p>}
+      <div className="stack" style={{ marginTop: 18 }}>
+        <Button variant="ink" disabled={check.state !== 'safe'} loading={busy}
+          onClick={async () => { const r = await run(() => actions.payNow(invoiceId)); if (r.ok) onPaid(r.value.hash); }}>
+          {check.state === 'checking' ? 'Checking…' : 'Pay now'}
+        </Button>
         <Button variant="mist" onClick={onClose}>Cancel</Button>
       </div>
     </Sheet>

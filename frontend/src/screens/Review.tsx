@@ -3,13 +3,13 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Avatar, Button, Group, IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { WalletBlock, WalletPair, plain } from '../ui/wallet';
-import { ConfirmSheet, CustodySheet, InviteLinkSheet } from './Sheets';
+import { ConfirmSheet, CustodySheet, InviteLinkSheet, PaySheet } from './Sheets';
 import { LimitsSheet } from './LimitsSheet';
 import { Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { invoiceById } from '../state/selectors';
 import { reviewModel } from '../state/review';
-import { dayShort, short } from '../domain/format';
+import { dayShort } from '../domain/format';
 
 /** The hero screen: verdict → evidence → action. What it says depends on why the agent stopped. */
 export function Review() {
@@ -98,10 +98,9 @@ export function Review() {
       </div>
 
       {sheet === 'pay' && registeredWallet && (
-        <ConfirmSheet title={`Pay ${fmt.amount(inv.amount)} ${fmt.symbol}?`} action="Pay now"
-          body={`This goes to ${short(registeredWallet)}, the wallet ${who} registered. The contract can’t send it anywhere else.`}
+        <PaySheet invoiceId={inv.id} expectedWallet={registeredWallet} amountLabel={fmt.amount(inv.amount)} who={who}
           onClose={() => setSheet(null)}
-          onConfirm={async () => { const tx = await actions.payNow(inv.id); toast.say(`Paid ${inv.payeeName}`); nav(`/receipt/${tx.hash}`, { replace: true }); }} />
+          onPaid={(hash) => { toast.say(`Paid ${inv.payeeName}`); nav(`/receipt/${hash}`, { replace: true }); }} />
       )}
       {sheet === 'reject' && <ConfirmSheet title={`Reject ${inv.id}?`} body={`Nothing is sent. ${inv.payeeName} isn’t notified automatically, so let them know.`} action="Reject invoice" onClose={() => setSheet(null)} onConfirm={async () => { await actions.reject(inv.id); toast.say('Invoice rejected'); nav('/invoices'); }} />}
       {sheet === 'custody' && <CustodySheet wallet={registeredWallet} onClose={() => setSheet(null)} />}

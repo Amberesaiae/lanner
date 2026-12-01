@@ -9,7 +9,7 @@ const WHO: Who[] = ['owner', 'agent', 'payee', 'wallet1', 'wallet2', 'recovered'
 chainConformance('simulated ledger', async (): Promise<Harness> => {
   const ledger = new SimulatedLedger();
   const base = new DemoChain({ ledger, network: { chainId: 1, name: 't', nativeSymbol: 'X' }, token: { address: deriveAddress('token'), symbol: 'tUSD8', decimals: 6 }, latencyMs: 0 });
-  return { as: (w) => base.actAs(deriveAddress(w)), addr: (w) => deriveAddress(w), mint: async (to, n) => ledger.mint(to, n) };
+  return { as: (w) => base.actAs(deriveAddress(w)), addr: (w) => deriveAddress(w), mint: async (to, n) => ledger.mint(to, n), fundNative: async (to, n) => { ledger.mintNative(to, n - ledger.nativeBalanceOf(to)); } };
 });
 
 describe('simulated ledger persistence', () => {

@@ -12,6 +12,8 @@ export interface Harness {
   as(who: Who): ChainPort;
   addr(who: Who): Address;
   mint(to: Address, amount: bigint): Promise<void>;
+  /** Set an account's gas balance. */
+  fundNative(to: Address, amount: bigint): Promise<void>;
 }
 
 const U = (n: number) => BigInt(n) * 1_000_000n; // 6-decimals test token
@@ -194,6 +196,49 @@ export function chainConformance(name: string, fresh: () => Promise<Harness>) {
         await o.approve(U(50_000));
         await o.advanceTime(31 * 86_400_000);
         await rejects(pay(h, 'agent', 'I', 20), 'IntentExpired');
+      });
+    });
+
+    describe('pre-flight (simulatePay)', () => {
+      const check = (h: Harness, who: Who, ref: string, amount: number, payee: Who = 'payee') =>
+        h.as(who).simulatePay({ owner: h.addr('owner'), ref: toInvoiceRef(ref), payee: h.addr(payee), amount: U(amount) });
+      const code = (r: Awaited<ReturnType<ChainPort['simulatePay']>>) => (r.ok ? 'ok' : (r.error as ChainRevert).code);
+
+      it('reports the exact wallet and changes nothing', async () => {
+        const h = await setup();
+        const r = await check(h, 'agent', 'P1', 120);
+        expect(r).toEqual({ ok: true, wallet: h.addr('wallet1'), amount: U(120) });
+        expect(await h.as('stranger').isPaid(h.addr('owner'), toInvoiceRef('P1'))).toBe(false);
+        expect(await h.as('stranger').balanceOf(h.addr('wallet1'))).toBe(0n);
+        expect(await h.as('stranger').spentToday(h.addr('owner'))).toBe(0n);
+      });
+      it('follows a rotation before anything is sent', async () => {
+        const h = await setup();
+        await h.as('payee').rotateWallet(h.addr('wallet2'), h.addr('wallet1'));
+        expect(await check(h, 'owner', 'P2', 10)).toMatchObject({ ok: true, wallet: h.addr('wallet2') });
+      });
+      it('returns the same revert the payment would hit', async () => {
+        const h = await setup();
+        expect(code(await check(h, 'attacker', 'P3', 10))).toBe('NotAuthorized');
+        expect(code(await check(h, 'agent', 'P4', 501))).toBe('ExceedsPerInvoiceCap');
+        expect(code(await check(h, 'agent', 'P5', 10, 'stranger'))).toBe('PayeeNotRegistered');
+        await h.as('agent').pay({ owner: h.addr('owner'), ref: toInvoiceRef('P6'), payee: h.addr('payee'), amount: U(10) });
+        expect(code(await check(h, 'agent', 'P6', 10))).toBe('InvoiceAlreadyPaid');
+        await h.as('owner').approve(U(5));
+        expect(code(await check(h, 'agent', 'P7', 10))).toBe('InsufficientAllowance');
+      });
+    });
+
+    describe('gas', () => {
+      it('reads and sends the native balance', async () => {
+        const h = await setup();
+        const E18 = 10n ** 18n;
+        await h.fundNative(h.addr('owner'), 5n * E18);
+        await h.fundNative(h.addr('agent'), 0n);
+        await h.as('owner').sendNative(h.addr('agent'), E18 / 10n);
+        expect(await h.as('stranger').nativeBalanceOf(h.addr('agent'))).toBe(E18 / 10n);
+        expect(await h.as('stranger').nativeBalanceOf(h.addr('owner'))).toBeLessThan(5n * E18 - E18 / 10n + 1n);
+        await rejects(h.as('agent').sendNative(h.addr('owner'), E18), 'InsufficientBalance');
       });
     });
 

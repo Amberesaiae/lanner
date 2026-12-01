@@ -36,14 +36,14 @@ function Quick({ icon, label, main, onClick }: { icon: IconName; label: string; 
 }
 
 export function Home() {
-  const { snapshot, view, actions, fmt, account, phase } = useApp();
+  const { snapshot, view, actions, fmt, account, phase, services } = useApp();
   const nav = useNavigate();
   const toast = useToast();
   const [sheet, setSheet] = useState<'request' | 'payees' | null>(null);
   if (phase === 'booting' || !view) return <Loading />;
 
   const needs = needsYou(snapshot);
-  const notices = deriveNotices(view, fmt);
+  const notices = deriveNotices(view, fmt, { agentGasMin: services.agentGas?.min ?? null, nativeSymbol: services.config.network.nativeSymbol });
   const cap = view.intent?.maxPerDay ?? 0n;
   const pct = cap > 0n ? Math.min(100, Number((view.spentToday * 10_000n) / cap) / 100) : 0;
   const status = !view.intent ? 'No agent limits' : view.paused ? 'Agent paused' : 'Agent active';

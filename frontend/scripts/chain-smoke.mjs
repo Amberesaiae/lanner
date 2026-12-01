@@ -39,17 +39,16 @@ const deployer = privateKeyToAccount(generatePrivateKey()); await setBalance(dep
 const dw = createWalletClient({ account: deployer, chain, transport: http(RPC) });
 const art = compileContracts();
 const dep = async (a, args = []) => (await pub.waitForTransactionReceipt({ hash: await dw.deployContract({ abi: a.abi, bytecode: a.bytecode, args }) })).contractAddress;
-const token = await dep(art.MockERC20), registry = await dep(art.PayeeRegistry), router = await dep(art.SpritePayRouter, [token, registry]);
+const token = await dep(art.MockERC20), registry = await dep(art.PayeeRegistry), router = await dep(art.SpritePayRouter, [token, registry]), identity = await dep(art.IdentityRegistry);
 const people = { owner: privateKeyToAccount(generatePrivateKey()), payee: privateKeyToAccount(generatePrivateKey()) };
 for (const p of Object.values(people)) await setBalance(p.address);
 await pub.waitForTransactionReceipt({ hash: await dw.writeContract({ address: token, abi: art.MockERC20.abi, functionName: 'mint', args: [people.owner.address, parseUnits('50000', 6)] }) });
-const agentAddr = privateKeyToAccount(generatePrivateKey()).address;
 ok('deployed contracts and funded the owner');
 
 // 3. the built app in chain mode
 start('npx', ['vite', '--port', String(APP_PORT), '--host', '127.0.0.1', '--strictPort'], { cwd: root, env: { ...process.env,
   VITE_DATA_SOURCE: 'chain', VITE_RPC_URL: RPC, VITE_CHAIN_ID: '31337', VITE_CHAIN_NAME: 'Local chain', VITE_NATIVE_SYMBOL: 'ETH', VITE_POLL_SECONDS: '2',
-  VITE_TOKEN_ADDRESS: token, VITE_ROUTER_ADDRESS: router, VITE_PAYEE_REGISTRY_ADDRESS: registry } });
+  VITE_TOKEN_ADDRESS: token, VITE_ROUTER_ADDRESS: router, VITE_PAYEE_REGISTRY_ADDRESS: registry, VITE_IDENTITY_REGISTRY_ADDRESS: identity, VITE_AGENT_MODE: 'browser' } });
 await waitFor(APP);
 
 // 4. a scripted wallet
@@ -90,7 +89,9 @@ try {
   await page.goto(APP + '/welcome'); await page.waitForSelector('text=Create account');
   await page.click('text=Create account'); await page.click('.sheet >> text=Connect wallet'); await page.waitForURL('**/setup');
   await page.fill('#biz', 'Chain Co'); await page.click('.btn:has-text("Continue")');
-  await page.fill('#agent', agentAddr); await page.click('.btn:has-text("Continue")');
+  // the agent's key was made by this browser; the field is prefilled with its address
+  const agentAddr = getAddress(await page.inputValue('#agent'));
+  await page.click('.btn:has-text("Continue")');
   await page.click('text=Review and sign limits'); await page.waitForSelector('.sheet');
   await shot('1-limits');
   await page.click('.sheet .btn:has-text("Sign limits")');
@@ -98,6 +99,13 @@ try {
   const intent = await pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'intentOf', args: [people.owner.address] });
   if (!intent[4] || getAddress(intent[0]) !== getAddress(agentAddr)) await die('intent not set on-chain');
   ok('onboarded: allowance + intent are on-chain');
+  // the owner sent the browser agent its gas, then the agent registered its identity with its own key
+  for (let i = 0; i < 60 && (await pub.readContract({ address: identity, abi: art.IdentityRegistry.abi, functionName: 'agentIdOf', args: [agentAddr] })) === 0n; i++) await sleep(250);
+  const agentId = await pub.readContract({ address: identity, abi: art.IdentityRegistry.abi, functionName: 'agentIdOf', args: [agentAddr] });
+  const agentGas = await pub.getBalance({ address: agentAddr });
+  if (agentId === 0n) await die('agent identity not registered');
+  if (agentGas === 0n) await die('agent has no gas');
+  ok(`agent funded (${Number(agentGas) / 1e18} ETH) and registered as identity #${agentId} with its own key`);
   await shot('2-home');
 
   // business: ask a payee for an invoice (their account address is required on a real chain)
@@ -126,15 +134,32 @@ try {
   await page.click('a.li:has-text("Real Payee")'); await page.waitForSelector('text=First payment to');
   await shot('5-review');
   await page.click('.foot .btn:has-text("Approve and pay")'); await page.waitForSelector('.sheet .btn:has-text("Pay now")');
+  await page.waitForSelector('.sheet >> text=Checked on the chain', { timeout: 20000 });
+  ok('pre-flight: the dry run names the registered wallet before anything is signed');
+  await shot('5b-preflight');
   await page.click('.sheet .btn:has-text("Pay now")'); await page.waitForURL('**/receipt/0x**', { timeout: 30000 });
   await page.waitForSelector('text=Paid to');
   const bal = await pub.readContract({ address: token, abi: art.MockERC20.abi, functionName: 'balanceOf', args: [people.payee.address] });
   if (bal !== parseUnits('250', 6)) await die(`payee balance is ${bal}, expected 250`);
   ok('paid 250 to the registered wallet; receipt page reads it back from the chain');
   await shot('6-receipt');
+  const hash = page.url().split('/receipt/')[1];
+
+  // a second invoice from the same, now-known payee is routine: the browser agent pays it on its own
+  await page.goto(APP + '/home'); await page.click('.qa:has-text("Request")');
+  await page.fill('#rq-payee', 'Real Payee'); await page.fill('#rq-amt', '100'); await page.fill('#rq-memo', 'Second round'); await page.fill('#rq-addr', people.payee.address);
+  await page.click('.sheet .btn:has-text("Create request link")'); await page.waitForSelector('.sheet', { state: 'detached' });
+  let bal2 = 0n;
+  for (let i = 0; i < 80 && bal2 !== parseUnits('350', 6); i++) { await sleep(250); bal2 = await pub.readContract({ address: token, abi: art.MockERC20.abi, functionName: 'balanceOf', args: [people.payee.address] }); }
+  if (bal2 !== parseUnits('350', 6)) await die(`agent did not pay: payee balance ${bal2}`);
+  const paidLogs = await pub.getContractEvents({ address: router, abi: art.SpritePayRouter.abi, eventName: 'Paid', fromBlock: 0n });
+  const last = paidLogs.at(-1);
+  if (getAddress(last.args.paidBy) !== agentAddr) await die('second payment was not sent by the agent');
+  await page.goto(APP + '/invoices'); await page.click('[role=tab]:has-text("Paid"), button:has-text("Paid")'); await page.waitForSelector('.li:has-text("by agent")', { timeout: 20000 });
+  ok('routine invoice paid by the agent itself (its key, its gas), to the registered wallet');
+  await shot('7-agent-paid');
 
   // the public receipt works for someone who isn't signed in at all
-  const hash = page.url().split('/receipt/')[1];
   const anon = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   await anon.goto(`${APP}/receipt/${hash}`); await anon.waitForSelector('text=Paid to', { timeout: 20000 });
   ok('public receipt renders with no login and no app data');

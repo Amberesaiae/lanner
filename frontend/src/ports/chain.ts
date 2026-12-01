@@ -1,5 +1,10 @@
 import type { Address, Hex, Intent, Network, PayeeChain, PaymentReceipt, TokenInfo, TxResult, WalletEvent } from '../domain/types';
 
+/** What a payment would do if sent now, from a dry run against the chain. Nothing is sent. */
+export type PayCheck =
+  | { ok: true; wallet: Address; amount: bigint }
+  | { ok: false; error: Error };
+
 export interface ConnectOptions {
   /** The account that must be connected (e.g. the payee identity on an invoice). */
   as?: Address;
@@ -32,6 +37,8 @@ export interface ChainPort {
 
   /* reads */
   balanceOf(owner: Address): Promise<bigint>;
+  /** Gas balance (tQDAY on Aevum). */
+  nativeBalanceOf(a: Address): Promise<bigint>;
   allowanceOf(owner: Address): Promise<bigint>;
   intentOf(owner: Address): Promise<Intent | null>;
   isPaused(owner: Address): Promise<boolean>;
@@ -54,6 +61,11 @@ export interface ChainPort {
   unpause(): Promise<TxResult>;
   /** Owner or the intent's agent. There is no destination: the registry decides. */
   pay(args: { owner: Address; ref: Hex; payee: Address; amount: bigint }): Promise<TxResult>;
+
+  /** Dry-run `pay` as the connected account: the exact wallet the money would reach, or the revert. */
+  simulatePay(args: { owner: Address; ref: Hex; payee: Address; amount: bigint }): Promise<PayCheck>;
+  /** Send gas money (e.g. owner tops up the agent's wallet). */
+  sendNative(to: Address, amount: bigint): Promise<TxResult>;
 
   /* payee */
   registerPayee(payoutWallet: Address): Promise<TxResult>;

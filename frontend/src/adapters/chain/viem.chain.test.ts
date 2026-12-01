@@ -53,6 +53,7 @@ chainConformance('viem + real contracts (local Hardhat node)', async (): Promise
   return {
     as: (w) => ports.get(w)!,
     addr: (w) => wallets[w].local.address,
+    fundNative: async (to, value) => { await test.setBalance({ address: to, value }); },
     mint: async (to, amount) => {
       const hash = await d.wc.writeContract({ address: d.token, abi: artifacts.MockERC20.abi, functionName: 'mint', args: [to, amount] } as never);
       await pub.waitForTransactionReceipt({ hash, pollingInterval: 20 });

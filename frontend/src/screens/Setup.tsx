@@ -14,9 +14,10 @@ export function Setup() {
   const { snapshot, services, actions, view, phase } = useApp();
   const nav = useNavigate();
   const toast = useToast();
-  const demoAgent = services.agent?.account() ?? null;
+  const builtIn = services.agent?.account() ?? null;
+  const demo = !!services.demo;
   const [name, setName] = useState(snapshot.businessName ?? '');
-  const [agent, setAgent] = useState<string>(snapshot.agentAddress ?? demoAgent ?? '');
+  const [agent, setAgent] = useState<string>(snapshot.agentAddress ?? builtIn ?? '');
   const [step, setStep] = useState<1 | 2 | 3>(snapshot.businessName ? (snapshot.agentAddress ? 3 : 2) : 1);
   const [sheet, setSheet] = useState(false);
 
@@ -26,7 +27,11 @@ export function Setup() {
   const agentOk = isAddress(agent);
   const done = async () => {
     toast.say('Your agent is ready');
-    if (demoAgent && !view?.agentId) await actions.registerAgentIdentity().catch(() => undefined);
+    if (builtIn && agent.toLowerCase() === builtIn.toLowerCase() && !view?.agentId) {
+      // A real-chain agent pays its own fees: give it gas first (one more wallet prompt), then its identity.
+      if (services.agentGas) await actions.fundAgent().catch(() => undefined);
+      await actions.registerAgentIdentity().catch(() => undefined);
+    }
     nav('/home', { replace: true });
   };
 
@@ -52,8 +57,8 @@ export function Setup() {
             sub: step === 2 ? 'The wallet your payables agent signs with. It can pay inside your limits, and nothing else.' : step > 2 ? agent : undefined,
             extra: step === 2 && (
               <div style={{ marginTop: 12 }}>
-                <Field id="agent" label="Agent wallet" className="mono-in" placeholder="0x…" value={agent} onChange={(e) => setAgent(e.target.value.trim())} readOnly={!!demoAgent}
-                  hint={agent && !agentOk ? 'That isn’t a valid address.' : demoAgent ? 'A built-in demo agent.' : undefined} />
+                <Field id="agent" label="Agent wallet" className="mono-in" placeholder="0x…" value={agent} onChange={(e) => setAgent(e.target.value.trim())} readOnly={demo}
+                  hint={agent && !agentOk ? 'That isn’t a valid address.' : demo ? 'A built-in demo agent.' : builtIn && agent.toLowerCase() === builtIn.toLowerCase() ? 'A key this browser made for your agent. Paste another address to use an agent that runs elsewhere.' : undefined} />
               </div>
             ),
           },

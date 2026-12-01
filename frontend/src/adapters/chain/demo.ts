@@ -2,7 +2,7 @@ import { keccak256, stringToHex } from 'viem';
 import { privateKeyToAddress } from 'viem/accounts';
 import { NoWallet } from '../../domain/errors';
 import type { Address, Hex, Intent, Network, PayeeChain, PaymentReceipt, TokenInfo, TxResult, WalletEvent } from '../../domain/types';
-import type { ChainPort, ConnectOptions } from '../../ports/chain';
+import type { ChainPort, ConnectOptions, PayCheck } from '../../ports/chain';
 import { SimulatedLedger } from './ledger';
 
 /** A stable, fake-but-valid address for a label. Demo accounts and seeds are derived, never typed in. */
@@ -61,6 +61,7 @@ export class DemoChain implements ChainPort {
 
   /* reads */
   async balanceOf(a: Address) { return this.ledger.balanceOf(a); }
+  async nativeBalanceOf(a: Address) { return this.ledger.nativeBalanceOf(a); }
   async allowanceOf(a: Address) { return this.ledger.allowanceOf(a); }
   async intentOf(a: Address): Promise<Intent | null> { return this.ledger.intentOf(a); }
   async isPaused(a: Address) { return this.ledger.isPaused(a); }
@@ -96,6 +97,16 @@ export class DemoChain implements ChainPort {
   pause() { return this.write((s) => this.ledger.pause(s)); }
   unpause() { return this.write((s) => this.ledger.unpause(s)); }
   pay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }) { return this.write((s) => this.ledger.pay(s, a.owner, a.ref, a.payee, a.amount)); }
+
+  async simulatePay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }): Promise<PayCheck> {
+    const sender = this.me();
+    try {
+      return { ok: true, wallet: this.ledger.checkPay(sender, a.owner, a.ref, a.payee, a.amount), amount: a.amount };
+    } catch (e) {
+      return { ok: false, error: e as Error };
+    }
+  }
+  sendNative(to: Address, amount: bigint) { return this.write((s) => this.ledger.sendNative(s, to, amount)); }
 
   /* payee */
   registerPayee(w: Address) { return this.write((s) => this.ledger.register(s, w)); }

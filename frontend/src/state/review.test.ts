@@ -9,7 +9,7 @@ const U = (n: number) => BigInt(n) * 1_000_000n;
 const fmt = { amount: (u: bigint) => String(u / 1_000_000n), symbol: 'T', countdown: () => '3 hours', relative: () => '2h ago' };
 const NOW = 1_800_000_000_000;
 const view = (o: Partial<ChainView> = {}, payee: ChainView['payees'][string] = undefined): ChainView => ({
-  chainNow: NOW, balance: U(1000), allowance: U(5000), paused: false, spentToday: 0n, agentId: 1n, recoveryDelayMs: 1,
+  chainNow: NOW, balance: U(1000), allowance: U(5000), paused: false, spentToday: 0n, agentId: 1n, agentGas: null, agentHere: true, recoveryDelayMs: 1,
   intent: { agent: A(9), maxPerInvoice: U(500), maxPerDay: U(1000), expiry: NOW + 30 * 86_400_000 },
   payees: { [A(1)]: payee ?? { chain: { registered: true, payoutWallet: A(100), lastChangedAt: NOW, nonce: 0n, recovery: null }, history: [{ kind: 'registered', wallet: A(100), previous: null, at: NOW - 1000, txHash: '0x1' }] } }, ...o,
 });
@@ -54,6 +54,12 @@ describe('deriveNotices', () => {
   it('flags pause, expiry, allowance and balance', () => {
     const v = view({ paused: true, allowance: U(10), balance: U(10), intent: { agent: A(9), maxPerInvoice: U(500), maxPerDay: U(1000), expiry: NOW + 86_400_000 } });
     expect(deriveNotices(v, f).map((n) => n.id).sort()).toEqual(['allowance', 'balance', 'expiring', 'paused']);
+  });
+  it('flags an agent that cannot pay its own gas, only when gas applies', () => {
+    const E = 10n ** 18n;
+    expect(deriveNotices(view({ agentGas: E / 1000n }), f, { agentGasMin: E / 500n, nativeSymbol: 'tQDAY' })[0]).toMatchObject({ id: 'agent-gas', tone: 'hold' });
+    expect(deriveNotices(view({ agentGas: E }), f, { agentGasMin: E / 500n })).toEqual([]);
+    expect(deriveNotices(view({ agentGas: null }), f, { agentGasMin: E })).toEqual([]);
   });
   it('flags expired limits', () => expect(deriveNotices(view({ intent: { agent: A(9), maxPerInvoice: 1n, maxPerDay: 1n, expiry: NOW - 1 } }), f).map((n) => n.id)).toContain('expired'));
 });

@@ -16,8 +16,12 @@ export interface DemoControls {
 export interface Services {
   config: AppConfig;
   chain: ChainPort;
-  /** A port that acts as the owner's agent. Null when no agent key lives in this app (real chain). */
+  /** A port that acts as the owner's agent. Null when the agent runs elsewhere (agentMode = external). */
   agent: ChainPort | null;
+  /** Chain mode with a browser agent: the agent pays its own gas. Null in the demo, where gas is free. */
+  agentGas: { min: bigint; topUp: bigint } | null;
+  /** Chain mode with a browser agent: forget this browser's agent key and make a new one. */
+  resetAgentKey: (() => void) | null;
   repo: Repository;
   demo: DemoControls | null;
 }
@@ -31,16 +35,32 @@ export async function createServices(config: AppConfig, env: Env = {}): Promise<
 
 async function createChain(config: AppConfig): Promise<Services> {
   // Loaded on demand: a chain deployment never ships the simulated ledger or the seeds.
-  const [{ createPublicClient, http }, { ViemChain }, { InjectedWallet, toViemChain }] = await Promise.all([
-    import('viem'), import('./adapters/chain/viem'), import('./adapters/chain/wallets'),
+  const [{ createPublicClient, http, parseEther }, { ViemChain }, { InjectedWallet, LocalKeyWallet, toViemChain }, { generatePrivateKey }] = await Promise.all([
+    import('viem'), import('./adapters/chain/viem'), import('./adapters/chain/wallets'), import('viem/accounts'),
   ]);
   const { token, router, payeeRegistry, identityRegistry } = config.contracts;
   const publicClient = createPublicClient({ chain: toViemChain(config.network), transport: http(config.network.rpcUrl) });
-  const chain = await ViemChain.create({
-    network: config.network, publicClient, wallet: new InjectedWallet(config.network), deployBlock: config.deployBlock,
-    addresses: { token: token!, router: router!, payeeRegistry: payeeRegistry!, identityRegistry },
+  const addresses = { token: token!, router: router!, payeeRegistry: payeeRegistry!, identityRegistry };
+  const chain = await ViemChain.create({ network: config.network, publicClient, wallet: new InjectedWallet(config.network), deployBlock: config.deployBlock, addresses });
+  const repo = new LocalRepository(`${config.storageKey}.snapshot`);
+  if (config.agentMode === 'external') return { config, chain, agent: null, agentGas: null, resetAgentKey: null, repo, demo: null };
+
+  // The agent's own key, made and kept by this browser. It can only do what the owner's signed intent
+  // allows (pay registered wallets, inside the caps, until expiry), and the owner can pause or revoke it
+  // on-chain at any time. Testnet use: it lives in localStorage.
+  const keyName = `${config.storageKey}.agentKey`;
+  let key = localStorage.getItem(keyName) as `0x${string}` | null;
+  if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) { key = generatePrivateKey(); localStorage.setItem(keyName, key); }
+  const agent = await ViemChain.create({
+    network: config.network, publicClient, deployBlock: config.deployBlock, addresses,
+    wallet: new LocalKeyWallet(key, config.network, config.network.rpcUrl!),
   });
-  return { config, chain, agent: null, repo: new LocalRepository(`${config.storageKey}.snapshot`), demo: null };
+  await agent.connect();
+  return {
+    config, chain, agent, repo, demo: null,
+    agentGas: { min: parseEther(config.agentGas.min), topUp: parseEther(config.agentGas.topUp) },
+    resetAgentKey: () => localStorage.removeItem(keyName),
+  };
 }
 
 async function createDemo(config: AppConfig, env: Env): Promise<Services> {
@@ -123,6 +143,6 @@ async function createDemo(config: AppConfig, env: Env): Promise<Services> {
     },
     async advance(ms) { ledger.advance(ms); },
   };
-  return { config, chain, agent, repo, demo };
+  return { config, chain, agent, agentGas: null, resetAgentKey: null, repo, demo };
 }
 
