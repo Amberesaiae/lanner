@@ -33,6 +33,8 @@ export function chainInvariants(name: string, fresh: () => Promise<Harness>, opt
         const cap = { invoice: U(500), day: U(1_500) };
         await h.as('owner').setIntent({ agent: h.addr('agent'), maxPerInvoice: cap.invoice, maxPerDay: cap.day, expiry: (await h.as('owner').now()) + 365 * 86_400_000 });
         await h.as('payee').registerPayee(h.addr('wallet1'));
+        await h.as('attacker').registerPayee(h.addr('attacker')); // a registered payee nobody approved
+        let approved = false;
 
         let registered: Address = h.addr('wallet1');
         const paid = new Set<string>();
@@ -44,19 +46,23 @@ export function chainInvariants(name: string, fresh: () => Promise<Harness>, opt
         for (const w of watch) before.set(w, await h.as('stranger').balanceOf(h.addr(w)));
 
         for (let step = 0; step < opts.steps; step++) {
-          const op = pick(['pay', 'pay', 'pay', 'pay-attacker', 'rotate', 'pause', 'unpause', 'time'] as const);
+          const op = pick(['pay', 'pay', 'pay', 'pay-attacker', 'rotate', 'pause', 'unpause', 'time', 'approve'] as const);
           if (op === 'pay' || op === 'pay-attacker') {
             const who: Who = op === 'pay-attacker' ? 'attacker' : pick(['agent', 'agent', 'owner'] as const);
             const ref = `R${Math.floor(r() * 12)}`;
+            const toAttacker = who === 'agent' && r() < 0.2;
             const amount = U(1 + Math.floor(r() * 700));
             const day = Math.floor((await h.as('owner').now()) / 86_400_000);
             const ownerBefore = await h.as('stranger').balanceOf(owner);
             const destBefore = await h.as('stranger').balanceOf(registered);
             let ok = true;
-            try { await h.as(who).pay({ owner, ref: toInvoiceRef(ref), payee: h.addr('payee'), amount }); }
+            try { await h.as(who).pay({ owner, ref: toInvoiceRef(ref), payee: h.addr(toAttacker ? 'attacker' : 'payee'), amount }); }
             catch (e) { ok = false; expect(e, `step ${step}: ${String(e)}`).toBeInstanceOf(ChainRevert); }
             if (ok) {
               expect(who, 'only the owner or the intent agent can pay').not.toBe('attacker');
+              expect(toAttacker, 'the agent never pays an unapproved payee').toBe(false);
+              if (who === 'agent') expect(approved, 'the agent only pays approved payees').toBe(true);
+              if (who === 'owner') approved = true;
               expect(paid.has(ref), `invoice ${ref} paid twice`).toBe(false);
               expect(amount <= cap.invoice, 'per-invoice cap').toBe(true);
               const d = (spentByDay.get(day) ?? 0n) + amount;
@@ -78,6 +84,7 @@ export function chainInvariants(name: string, fresh: () => Promise<Harness>, opt
               registered = next;
             }
           } else if (op === 'pause') await h.as('owner').pause();
+          else if (op === 'approve') { await h.as('owner').approvePayee(h.addr('payee')); approved = true; }
           else if (op === 'unpause') await h.as('owner').unpause();
           else await h.as('owner').advanceTime(Math.floor(r() * 30) * 3_600_000);
         }

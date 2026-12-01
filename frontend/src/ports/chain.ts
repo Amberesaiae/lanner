@@ -44,6 +44,8 @@ export interface ChainPort {
   isPaused(owner: Address): Promise<boolean>;
   spentToday(owner: Address): Promise<bigint>;
   isPaid(owner: Address, ref: Hex): Promise<boolean>;
+  /** The owner approved this payee: the agent may pay them (the owner paying them once approves them). */
+  isApprovedPayee(owner: Address, payee: Address): Promise<boolean>;
   payee(identity: Address): Promise<PayeeChain>;
   walletHistory(identity: Address): Promise<WalletEvent[]>;
   agentIdOf(wallet: Address): Promise<bigint | null>;
@@ -58,8 +60,10 @@ export interface ChainPort {
   setIntent(intent: Intent): Promise<TxResult>;
   clearIntent(): Promise<TxResult>;
   pause(): Promise<TxResult>;
+  approvePayee(payee: Address): Promise<TxResult>;
+  revokePayee(payee: Address): Promise<TxResult>;
   unpause(): Promise<TxResult>;
-  /** Owner or the intent's agent. There is no destination: the registry decides. */
+  /** Owner or the intent's agent (approved payees only). There is no destination: the registry decides. */
   pay(args: { owner: Address; ref: Hex; payee: Address; amount: bigint }): Promise<TxResult>;
 
   /** Dry-run `pay` as the connected account: the exact wallet the money would reach, or the revert. */
@@ -71,6 +75,7 @@ export interface ChainPort {
   registerPayee(payoutWallet: Address): Promise<TxResult>;
   /** Rotation is signed by the CURRENT payout wallet. `signer` defaults to the connected account. */
   rotateWallet(newWallet: Address, signer?: Address): Promise<TxResult>;
+  /** Only the payee identity, and not while one is pending. */
   requestRecovery(payee: Address, newWallet: Address): Promise<TxResult>;
   vetoRecovery(payee: Address): Promise<TxResult>;
   finalizeRecovery(payee: Address): Promise<TxResult>;

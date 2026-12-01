@@ -27,10 +27,12 @@ async function world() {
 describe('server agent worker', () => {
   it('pays a routine invoice to the registered wallet and records it in the database', async () => {
     const w = await world(); const db = await testDb();
+    // The owner paid this payee once themself: that is what lets the agent pay them (F-2).
+    await w.chain.pay({ owner: w.owner, ref: '0x' + '01'.padEnd(64, '0') as `0x${string}`, payee: w.payee, amount: U(1) });
     await saveBusiness(db, w.owner.toLowerCase(), w.snap([w.inv('INV-1', { status: 'paid', paid: { txHash: '0x1', at: 1, by: 'owner', wallet: w.wallet } }), w.inv('INV-2')]), 0);
     const r = await runAgentOnce({ db, chain: w.chain, agent: w.agentPort, holder: 'run-1', recentChangeMs: 72 * 3_600_000, gasMin: null, log: () => {} });
     expect(r).toMatchObject({ businesses: 1, paid: 1, failed: 0 });
-    expect(w.ledger.balanceOf(w.wallet)).toBe(U(100));
+    expect(w.ledger.balanceOf(w.wallet)).toBe(U(101));
     const after = (await loadBusiness(db, w.owner.toLowerCase())).snapshot.invoices.find((i) => i.id === 'INV-2')!;
     expect(after).toMatchObject({ status: 'paid', paid: { by: 'agent', wallet: w.wallet } });
   });
@@ -56,6 +58,7 @@ describe('server agent worker', () => {
 
   it('skips a business another run holds a lease on', async () => {
     const w = await world(); const db = await testDb();
+    await w.ledger.approvePayee(w.owner, w.payee);
     await saveBusiness(db, w.owner.toLowerCase(), w.snap([w.inv('INV-1', { status: 'paid', paid: { txHash: '0x1', at: 1, by: 'owner', wallet: w.wallet } }), w.inv('INV-2')]), 0);
     await db.query("insert into agent_leases (owner, holder, until) values ($1, 'other', now() + interval '1 minute')", [w.owner.toLowerCase()]);
     const r = await runAgentOnce({ db, chain: w.chain, agent: w.agentPort, holder: 'me', recentChangeMs: 1, gasMin: null, log: () => {} });

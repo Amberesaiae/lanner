@@ -3,7 +3,7 @@ export type RevertCode =
   | 'IntentNotFound' | 'IntentExpired' | 'NotAuthorized' | 'OwnerPaused' | 'PayeeNotRegistered'
   | 'ZeroAmount' | 'ExceedsPerInvoiceCap' | 'ExceedsDailyCap' | 'InvoiceAlreadyPaid' | 'TransferFailed'
   | 'ZeroAddress' | 'AlreadyRegistered' | 'NotRegistered' | 'InvalidSignature' | 'NoPendingRecovery'
-  | 'RecoveryTooEarly' | 'NotCurrentWallet' | 'AgentNotFound'
+  | 'RecoveryTooEarly' | 'NotCurrentWallet' | 'AgentNotFound' | 'PayeeNotApproved' | 'NotPayee' | 'RecoveryPending'
   | 'InsufficientAllowance' | 'InsufficientBalance';
 
 export class ChainRevert extends Error {
@@ -40,6 +40,9 @@ export function describeError(e: unknown): string {
       case 'NoPendingRecovery': return 'There is no recovery waiting.';
       case 'RecoveryTooEarly': return 'The 72-hour wait isn’t over yet.';
       case 'NotCurrentWallet': return 'Only the current payout wallet can do that.';
+      case 'PayeeNotApproved': return 'Your agent can only pay payees you have paid or approved yourself.';
+      case 'NotPayee': return 'Only the payee can start a recovery of their own wallet.';
+      case 'RecoveryPending': return 'A wallet recovery is already in progress for this payee.';
       case 'AgentNotFound': return 'That agent isn’t registered.';
       case 'InsufficientAllowance': return 'The router isn’t allowed to spend enough. Raise the spending allowance.';
       case 'InsufficientBalance': return 'There isn’t enough balance to pay this.';

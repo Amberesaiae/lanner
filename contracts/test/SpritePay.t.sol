@@ -65,6 +65,7 @@ contract SpritePayTest is Test {
         // Owner sets the agent's spending intent and approves the router.
         vm.startPrank(owner);
         router.setIntent(agent, PER_INVOICE, PER_DAY, block.timestamp + 7 days);
+        router.approvePayee(designer); // the agent may only pay approved payees (F-2)
         token.approve(address(router), type(uint256).max);
         vm.stopPrank();
     }
@@ -140,7 +141,7 @@ contract SpritePayTest is Test {
     // ── Recovery ────────────────────────────────────────────────────────────
 
     function testRecovery_finalizedAfter72h_walletUpdated() public {
-        vm.prank(attacker); // anyone may open a recovery — even a stranger
+        vm.prank(designer); // only the payee identity may open a recovery (F-1)
         registry.requestRecovery(designer, recoveredWallet);
 
         vm.warp(block.timestamp + 72 hours);
@@ -154,6 +155,7 @@ contract SpritePayTest is Test {
     }
 
     function testRecovery_finalizeBefore72hReverts() public {
+        vm.prank(designer);
         registry.requestRecovery(designer, recoveredWallet);
         vm.warp(block.timestamp + 71 hours);
         vm.expectRevert(
@@ -244,7 +246,12 @@ contract SpritePayTest is Test {
     /// payee vetoes from the current wallet; after 72h the finalize reverts
     /// and the wallet is unchanged.
     function testAttack_recoveryVetoedByRealPayee() public {
+        // A stranger can no longer open a recovery for someone else (F-1)…
         vm.prank(attacker);
+        vm.expectRevert(PayeeRegistry.NotPayee.selector);
+        registry.requestRecovery(designer, attackerWallet);
+        // …so the case left is a stolen payee identity key requesting a wallet the attacker controls.
+        vm.prank(designer);
         registry.requestRecovery(designer, attackerWallet);
 
         // Attacker cannot veto their own attack away from scrutiny — only
@@ -263,6 +270,53 @@ contract SpritePayTest is Test {
 
         assertEq(registry.payoutWalletOf(designer), wallet1);
         assertEq(token.balanceOf(attackerWallet), 0);
+    }
+
+    /// A5 (F-1) — Nobody can keep restarting a pending recovery to block it or reset its timer.
+    function testAttack_pendingRecoveryCannotBeReplacedOrRestarted() public {
+        vm.prank(designer);
+        registry.requestRecovery(designer, recoveredWallet);
+        (, uint256 executableAt,) = registry.pendingRecovery(designer);
+
+        vm.warp(block.timestamp + 71 hours);
+        vm.prank(designer);
+        vm.expectRevert(PayeeRegistry.RecoveryPending.selector);
+        registry.requestRecovery(designer, attackerWallet);
+        vm.prank(attacker);
+        vm.expectRevert(PayeeRegistry.NotPayee.selector);
+        registry.requestRecovery(designer, attackerWallet);
+
+        (address pendingWallet, uint256 stillAt,) = registry.pendingRecovery(designer);
+        assertEq(pendingWallet, recoveredWallet);
+        assertEq(stillAt, executableAt);
+        vm.warp(executableAt);
+        registry.finalizeRecovery(designer);
+        assertEq(registry.payoutWalletOf(designer), recoveredWallet);
+    }
+
+    /// A6 (F-2) — A stolen agent key can't pay a payee the owner never approved, even a registered one.
+    function testAttack_agentCannotPayUnapprovedPayee() public {
+        vm.prank(attacker);
+        registry.register(attackerWallet);
+
+        vm.prank(agent);
+        vm.expectRevert(SpritePayRouter.PayeeNotApproved.selector);
+        router.pay(owner, INV_1, attacker, 100e6);
+        assertEq(token.balanceOf(attackerWallet), 0);
+
+        // The owner paying a payee themself is the approval; after that the agent may pay them.
+        vm.prank(owner);
+        router.pay(owner, INV_1, attacker, 1e6);
+        assertTrue(router.isApprovedPayee(owner, attacker));
+        vm.prank(agent);
+        router.pay(owner, INV_2, attacker, 1e6);
+
+        // And the owner can take the approval back.
+        vm.prank(owner);
+        router.revokePayee(attacker);
+        vm.prank(agent);
+        vm.expectRevert(SpritePayRouter.PayeeNotApproved.selector);
+        router.pay(owner, bytes32("INV-3"), attacker, 1e6);
     }
 
     // ── Caps, expiry, double-pay, pause ─────────────────────────────────────

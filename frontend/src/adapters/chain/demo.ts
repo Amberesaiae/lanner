@@ -67,6 +67,7 @@ export class DemoChain implements ChainPort {
   async isPaused(a: Address) { return this.ledger.isPaused(a); }
   async spentToday(a: Address) { return this.ledger.spentToday(a); }
   async isPaid(o: Address, ref: Hex) { return this.ledger.isPaid(o, ref); }
+  async isApprovedPayee(o: Address, p: Address) { return this.ledger.isApprovedPayee(o, p); }
   async payee(i: Address): Promise<PayeeChain> { return this.ledger.payee(i); }
   async walletHistory(i: Address): Promise<WalletEvent[]> { return this.ledger.walletHistory(i); }
   async agentIdOf(w: Address) { return this.ledger.agentIdOf(w); }
@@ -95,6 +96,8 @@ export class DemoChain implements ChainPort {
   setIntent(i: Intent) { return this.write((s) => this.ledger.setIntent(s, i)); }
   clearIntent() { return this.write((s) => this.ledger.clearIntent(s)); }
   pause() { return this.write((s) => this.ledger.pause(s)); }
+  approvePayee(p: Address) { return this.write((s) => this.ledger.approvePayee(s, p)); }
+  revokePayee(p: Address) { return this.write((s) => this.ledger.revokePayee(s, p)); }
   unpause() { return this.write((s) => this.ledger.unpause(s)); }
   pay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }) { return this.write((s) => this.ledger.pay(s, a.owner, a.ref, a.payee, a.amount)); }
 

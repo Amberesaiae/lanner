@@ -20,7 +20,7 @@ export interface ViemChainOptions {
 const REVERTS = new Set<string>([
   'IntentNotFound', 'IntentExpired', 'NotAuthorized', 'OwnerPaused', 'PayeeNotRegistered', 'ZeroAmount', 'ExceedsPerInvoiceCap',
   'ExceedsDailyCap', 'InvoiceAlreadyPaid', 'TransferFailed', 'ZeroAddress', 'AlreadyRegistered', 'NotRegistered', 'InvalidSignature',
-  'NoPendingRecovery', 'RecoveryTooEarly', 'NotCurrentWallet', 'AgentNotFound',
+  'NoPendingRecovery', 'RecoveryTooEarly', 'NotCurrentWallet', 'AgentNotFound', 'PayeeNotApproved', 'NotPayee', 'RecoveryPending',
 ]);
 
 /** Turn anything viem or a wallet throws into the app's own errors. */
@@ -93,6 +93,7 @@ export class ViemChain implements ChainPort {
   }
   isPaused(owner: Address) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'isPaused', args: [owner] }); }
   spentToday(owner: Address) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'spentToday', args: [owner] }); }
+  isApprovedPayee(owner: Address, payee: Address) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'isApprovedPayee', args: [owner, payee] }); }
   isPaid(owner: Address, ref: Hex) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'isPaid', args: [owner, ref] }); }
   async payee(identity: Address): Promise<PayeeChain> {
     const r = (functionName: 'isRegistered' | 'payoutWalletOf' | 'walletLastChangedAt' | 'rotationNonce') =>
@@ -194,6 +195,8 @@ export class ViemChain implements ChainPort {
   setIntent(i: Intent) { return this.router('setIntent', [i.agent, i.maxPerInvoice, i.maxPerDay, BigInt(Math.floor(i.expiry / 1000))]); }
   clearIntent() { return this.router('clearIntent'); }
   pause() { return this.router('pause'); }
+  approvePayee(p: Address) { return this.router('approvePayee', [p]); }
+  revokePayee(p: Address) { return this.router('revokePayee', [p]); }
   unpause() { return this.router('unpause'); }
   pay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }) { return this.router('pay', [a.owner, a.ref, a.payee, a.amount]); }
 

@@ -18,7 +18,7 @@ export interface ChainView {
   /** True when this runner holds the key for the agent the owner authorised. */
   agentHere: boolean;
   recoveryDelayMs: number;
-  payees: Record<string, { chain: PayeeChain; history: WalletEvent[] } | undefined>;
+  payees: Record<string, { chain: PayeeChain; history: WalletEvent[]; approved?: boolean } | undefined>;
 }
 
 export interface CycleDeps {
@@ -55,8 +55,8 @@ export async function readView(d: CycleDeps, s: Snapshot): Promise<ChainView | n
   const agentGas = agentHere && d.gasMin !== null ? await chain.nativeBalanceOf(s.agentAddress!) : null;
   const entries = await Promise.all(identities.map(async (a) => {
     const addr = s.invoices.find((i) => i.payee?.toLowerCase() === a)!.payee!;
-    const c = await chain.payee(addr);
-    return [a, { chain: c, history: c.registered ? await chain.walletHistory(addr) : [] }] as const;
+    const [c, approved] = await Promise.all([chain.payee(addr), chain.isApprovedPayee(owner, addr)]);
+    return [a, { chain: c, history: c.registered ? await chain.walletHistory(addr) : [], approved }] as const;
   }));
   return { chainNow, balance, allowance, intent, paused, spentToday, agentId, agentGas, agentHere, recoveryDelayMs, payees: Object.fromEntries(entries) };
 }

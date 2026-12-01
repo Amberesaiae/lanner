@@ -16,6 +16,8 @@ contract PayeeRegistry {
     error NoPendingRecovery();
     error RecoveryTooEarly(uint256 executableAt);
     error NotCurrentWallet();
+    error NotPayee();
+    error RecoveryPending();
 
     // ── Events ──────────────────────────────────────────────────────────────
     event Registered(address indexed payee, address payoutWallet);
@@ -97,12 +99,15 @@ contract PayeeRegistry {
 
     // ── Recovery (lost-key path: 72h public delay, vetoable) ────────────────
 
-    /// @notice Anyone may open a recovery for a registered payee. The new
-    ///         wallet only takes effect after RECOVERY_DELAY, and only if
-    ///         the current payout wallet does not veto.
+    /// @notice The payee identity (the account that registered) opens a recovery when its payout
+    ///         wallet is lost. The new wallet only takes effect after RECOVERY_DELAY, and only if the
+    ///         current payout wallet does not veto. A pending recovery can't be replaced or restarted,
+    ///         so nobody can keep resetting the timer (F-1).
     function requestRecovery(address payee, address newWallet) external {
         if (newWallet == address(0)) revert ZeroAddress();
         if (!_payees[payee].registered) revert NotRegistered();
+        if (msg.sender != payee) revert NotPayee();
+        if (_recoveries[payee].pending) revert RecoveryPending();
         uint256 executableAt = block.timestamp + RECOVERY_DELAY;
         _recoveries[payee] = Recovery({newWallet: newWallet, executableAt: executableAt, pending: true});
         emit RecoveryRequested(payee, newWallet, executableAt);

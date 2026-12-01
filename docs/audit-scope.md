@@ -25,7 +25,17 @@ Out of scope: `MockERC20.sol` (tests only). Compiler: Solidity ^0.8.24, `evm_ver
 
 ## Static analysis
 
-Slither could not be run in this environment (the compiler download host is blocked). Run on a machine with network access:
+Slither 0.11 with solc 0.8.24 (`--evm-version paris --optimize`), after the F-1/F-2 changes:
+
+| Contract | Findings (excluding informational and expected `timestamp`) |
+|---|---|
+| `SpritePayRouter` | 1: `arbitrary-send-erc20` in `pay`: the `from` is the `owner` argument. **Intended**: only that owner or their intent agent can call `pay`, the agent only to approved payees (F-2), within caps. |
+| `PayeeRegistry` | 0 |
+| `IdentityRegistry` | 0 (`shadowing-local` fixed by renaming the parameter) |
+
+Also fixed from the Slither run: `Paid` is now emitted before the token call (checks-effects-interactions, `reentrancy-events`).
+
+To reproduce on another machine:
 
 ```bash
 pip install slither-analyzer solc-select
@@ -40,8 +50,8 @@ Not yet fixed: each changes contract behaviour and needs the owner's sign-off.
 
 | # | Severity | Finding | Recommendation |
 |---|---|---|---|
-| F-1 | **High** (availability) | `requestRecovery` can be called by anyone and **overwrites** a pending recovery, resetting its 72-hour timer. An attacker can block a legitimate recovery forever by re-requesting just before it matures. They can also keep a payee in "recovery pending" so every payment to that payee is held for a person. | Don't overwrite a pending recovery (revert `RecoveryPending`), and/or require a bond from the requester that is slashed on veto. At minimum, make only the payee identity able to request. |
-| F-2 | **Medium** | A compromised agent key can pay **any** registered payee, including one an attacker registers. Redirection of a *real* payee's money is impossible, but loss up to `maxPerDay` per day is possible until the owner pauses. The app's payee rules are off-chain. | Optional per-owner on-chain payee allowlist (`approvePayee(payee)`), checked in `pay` for agent calls (not owner calls). Keeps the agent unable to invent new payees. |
+| F-1 | **Fixed** — was High (availability) | `requestRecovery` can be called by anyone and **overwrites** a pending recovery, resetting its 72-hour timer. An attacker can block a legitimate recovery forever by re-requesting just before it matures. They can also keep a payee in "recovery pending" so every payment to that payee is held for a person. | **Fixed:** only the payee identity can request (`NotPayee`), and a pending recovery can't be replaced or restarted (`RecoveryPending`). Tests: Foundry A5, conformance "only the payee requests…". |
+| F-2 | **Fixed** — was Medium | A compromised agent key can pay **any** registered payee, including one an attacker registers. Redirection of a *real* payee's money is impossible, but loss up to `maxPerDay` per day is possible until the owner pauses. The app's payee rules are off-chain. | **Fixed:** per-owner on-chain approved payees. The agent can only pay approved payees (`PayeeNotApproved`). The owner approves a payee by paying them once (the human approval of a first payment) or explicitly with `approvePayee`, and can `revokePayee`. Tests: Foundry A6, conformance "approved payees (F-2)", randomised invariants. |
 | F-3 | **Medium** (portability) | `if (!token.transferFrom(...)) revert` fails on tokens that return no value (USDT-style). tUSD8 is standard, so this is fine today. | Use a SafeERC20-style low-level call that accepts empty return data. |
 | F-4 | Low | `_recover` does not reject high-`s` signatures (malleability). The signature commits to the nonce, which is burned on use, so a malleated copy can't be replayed. | Reject `s > secp256k1n/2` and `v ∉ {27, 28}` (OpenZeppelin `ECDSA.recover` semantics). Also consider ERC-1271 so smart-contract wallets can rotate. |
 | F-5 | Low (by design, document) | The daily cap uses UTC day buckets, so up to `2 × maxPerDay` can move across midnight. | Document it, or switch to a rolling 24-hour window. |
