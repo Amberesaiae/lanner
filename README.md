@@ -47,6 +47,8 @@ sequenceDiagram
 | [`docs/architecture.md`](docs/architecture.md) | Layers, ports and adapters, the agent loop, data flow |
 | [`docs/threat-model.md`](docs/threat-model.md) | Attacks, what stops each one, and what is out of scope |
 | [`docs/demo-script.md`](docs/demo-script.md) | The 3-minute demo, click by click |
+| [`docs/production.md`](docs/production.md) | Production runbook: what runs where, launch checklist, alerts, incidents |
+| [`docs/audit-scope.md`](docs/audit-scope.md) | Audit scope, test evidence, and pre-audit findings with fixes |
 | [`docs/deploy.md`](docs/deploy.md) | Deploying to Aevum (Node, Foundry or Remix) and verifying on the explorer |
 | [`docs/strategy.md`](docs/strategy.md) | Challenge criteria, positioning, plan, open decisions |
 | [`docs/illustrations.md`](docs/illustrations.md) · [`delivery`](docs/illustrations-delivery.md) · [`recolour`](docs/illustrations-recolour.md) | Illustration brief, what was delivered, and the recolour to the neutral palette |
@@ -77,17 +79,17 @@ See [`docs/deploy.md`](docs/deploy.md) for Foundry and Remix, and [`frontend/.en
 | Check | Command | Covers |
 |---|---|---|
 | Types | `npm run typecheck` | app, server function, tests |
-| Unit + integration | `npm test` | 110 tests: amounts, rules engine, intake parser, notices, review model, scenarios, the app in jsdom |
-| Real contracts | `npm run test:chain` | 25 conformance checks: the **same** suite against the simulated ledger and the compiled Solidity on a local EVM |
+| Unit + integration | `npm test` | 124 tests: rules engine, intake, the app in jsdom, the backend (accounts, store, API) and the server agent on in-process Postgres, plus randomised invariants on the simulated chain |
+| Real contracts | `npm run test:chain` | 25 conformance checks (the **same** suite as the simulated ledger) plus randomised invariants, against the compiled Solidity on a local EVM |
 | Real browser, real chain | `npm run smoke:chain` | onboarding, agent funded and registered, payee registers, dry run, owner pays, **agent pays on its own**, public receipt |
 | Wallet picker | `npm run smoke:connectkit` | ConnectKit connect, on-chain onboarding, reload, then sign again without a picker |
 | Contracts | `forge test` (in `contracts/`) | the Foundry suite |
 
 ## Status and what needs a person
 
-Done: contracts, both app modes, browser-held agent with its own key and gas, pre-flight dry run, email intake with fraud flags (an optional Claude endpoint), ConnectKit, deploy tooling, Vercel build.
+Built: contracts; both app modes; agent in the browser **or** on the server (scheduled, leased, pluggable KMS signer); Sign-In with Ethereum accounts with a Postgres store; dry run before paying; email intake with fraud flags; ConnectKit; security headers and rate limits; error reporting; deploy tooling; production runbook and audit scope.
 
-Needs the owner: a funded testnet deployer key to deploy and verify on Aevum; optionally `ANTHROPIC_API_KEY` (email intake by model) and a WalletConnect project id; turning off Vercel deployment protection for public judging; the demo video.
+Needs the owner: a funded testnet deployer key; a Postgres `DATABASE_URL` and the server settings in [`docs/production.md`](docs/production.md); decisions on audit findings F-1 and F-2 (contract changes); an independent audit before real funds; legal review.
 
 ## License
 

@@ -5,6 +5,7 @@ import { compileContracts } from '../../../scripts/compile.mjs';
 import { toInvoiceRef } from '../../domain/invoice';
 import type { Network } from '../../domain/types';
 import { chainConformance, type Harness, type Who } from './conformance';
+import { chainInvariants } from './invariants';
 import { ViemChain, translateError } from './viem';
 import { LocalKeyWallet, toViemChain } from './wallets';
 
@@ -33,7 +34,7 @@ async function deploy() {
   return { wc, token, payeeRegistry, router, identityRegistry };
 }
 
-chainConformance('viem + real contracts (local Hardhat node)', async (): Promise<Harness> => {
+const viemHarness = async (): Promise<Harness> => {
   const d = await deploy();
   const keys = Object.fromEntries(WHO.map((w) => [w, generatePrivateKey()])) as Record<Who, `0x${string}`>;
   const accounts: Record<string, LocalAccount> = {};
@@ -59,7 +60,10 @@ chainConformance('viem + real contracts (local Hardhat node)', async (): Promise
       await pub.waitForTransactionReceipt({ hash, pollingInterval: 20 });
     },
   };
-});
+};
+chainConformance('viem + real contracts (local Hardhat node)', viemHarness);
+chainInvariants('real contracts (local Hardhat node)', viemHarness, { seeds: [11, 12], steps: 40 });
+
 
 describe('ViemChain specifics', () => {
   it('refuses an RPC on the wrong chain', async () => {
