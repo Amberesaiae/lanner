@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Avatar, Button, Group, IconButton, SectionHeader, Pic } from '../ui/primitives';
+import { Avatar, Group, IconButton, SectionHeader, Pic } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
 import { Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { needsYou } from '../state/selectors';
 import { deriveNotices } from '../domain/notices';
-import { invoiceChip, invoiceLine } from '../domain/copy';
+import { invoiceLine } from '../domain/copy';
 import { short } from '../domain/format';
 import { PayeesSheet, RequestSheet } from './Sheets';
 import type { Invoice } from '../domain/types';
@@ -15,7 +15,6 @@ import type { Invoice } from '../domain/types';
 export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: string; onClick?: () => void }) {
   const { fmt } = useApp();
   const { line, tone } = invoiceLine(invoice);
-  const chip = invoiceChip(invoice);
   const paid = invoice.status === 'paid' && invoice.paid ? invoice.paid : null;
   const dest = to ?? (invoice.status === 'held' ? `/invoices/${invoice.id}` : paid ? `/receipt/${paid.txHash}` : null);
   const body = (
@@ -23,9 +22,8 @@ export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: st
       <span className="hrow-av">{initials(invoice.payeeName)}{tone === 'hold' && <i aria-hidden />}{paid && <i className="ok" aria-hidden />}</span>
       <span className="hrow-n">{invoice.payeeName}</span>
       <span className="hrow-a num">{fmt.amount(invoice.amount)}</span>
-      <span className="hrow-c"><em className={tone === 'hold' ? 'u' : chip.tone === 'paid' ? 'p' : ''}>{chip.label}</em><span className={paid ? 'mono' : ''}>{paid ? short(paid.wallet) : invoice.id}</span></span>
+      <span className={`hrow-c ${tone}`}>{paid ? <span className="mono">{short(paid.wallet)} · {paid.by === 'agent' ? 'agent' : 'you'}</span> : line}</span>
       <span className="hrow-d">{paid ? fmt.relative(paid.at) : fmt.due(invoice.dueAt)}</span>
-      <span className="sr-only">{line}</span>
     </>
   );
   if (onClick) return <button type="button" className="hrow" onClick={onClick}>{body}</button>;
@@ -39,14 +37,13 @@ export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: st
 export function HeldCard({ invoice }: { invoice: Invoice }) {
   const { fmt } = useApp();
   const { line, tone } = invoiceLine(invoice);
-  const chip = invoiceChip(invoice);
   const urgent = tone === 'hold';
   return (
     <Link to={`/invoices/${invoice.id}`} className="hrow" aria-label={`${invoice.payeeName}, ${fmt.amount(invoice.amount)}: ${line}`}>
       <span className="hrow-av">{initials(invoice.payeeName)}{urgent && <i aria-hidden />}</span>
       <span className="hrow-n">{invoice.payeeName}</span>
       <span className="hrow-a num">{fmt.amount(invoice.amount)}</span>
-      <span className="hrow-c"><em className={urgent ? 'u' : ''}>{chip.label}</em><span>{invoice.id}</span></span>
+      <span className={`hrow-c ${tone}`}>{line}</span>
       <span className="hrow-d">{fmt.due(invoice.dueAt)}</span>
     </Link>
   );
@@ -56,49 +53,6 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((
 
 function Quick({ icon, label, main, onClick }: { icon: IconName; label: string; main?: boolean; onClick: () => void }) {
   return <button className={`qa ${main ? 'main' : ''}`} onClick={onClick}><b><Icon name={icon} size={20} /></b>{label}</button>;
-}
-
-/**
- * OKX-style "1/3 Get started": one next step at a time, with Skip. Steps are derived from real state,
- * so a step disappears the moment it is done, on any device. Skips are a per-browser convenience.
- */
-function GetStarted({ onRequest, onEmail }: { onRequest: () => void; onEmail: () => void }) {
-  const { snapshot, view, services, actions } = useApp();
-  const toast = useToast();
-  const key = `${services.config.storageKey}.getstarted.skipped`;
-  const [skipped, setSkipped] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { return []; } });
-  const [busy, setBusy] = useState(false);
-  if (!view) return null;
-  const gasLow = view.agentGas !== null && !!services.agentGas && view.agentGas < services.agentGas.min;
-  const steps = [
-    { id: 'gas', art: 'agent', show: view.agentGas !== null, done: !gasLow, title: 'Give your agent gas', body: 'It pays its own network fees from a small top-up.', cta: 'Top up', run: () => actions.fundAgent() },
-    { id: 'identity', art: 'identity-badge', show: view.agentHere, done: view.agentId !== null, title: 'Give your agent an identity', body: 'An on-chain ID, so payees can see which agent paid them.', cta: 'Register', run: () => actions.registerAgentIdentity() },
-    { id: 'request', art: 'request', show: true, done: snapshot.invoices.length > 0, title: 'Ask a supplier for an invoice', body: 'They register the wallet they want paid. Nobody else can change it.', cta: 'Request', run: async () => onRequest() },
-    { id: 'email', art: 'email-blocked', show: true, done: false, title: 'Try the fraud check', body: 'Paste a supplier email. We flag changed bank details and hidden instructions.', cta: 'Paste email', run: async () => onEmail() },
-  ].filter((s) => s.show);
-  const open = steps.filter((s) => !s.done && !skipped.includes(s.id));
-  const step = open[0];
-  if (!step) return null;
-  const n = steps.indexOf(step) + 1;
-  const skip = () => { const next = [...skipped, step.id]; setSkipped(next); try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* private mode */ } };
-  const go = async () => {
-    setBusy(true);
-    try { await step.run(); if (step.id === 'email') skip(); } catch (e) { toast.fail(e); } finally { setBusy(false); }
-  };
-  return (
-    <div className="pad" style={{ marginTop: 14 }}>
-      <section className="gs" aria-label="Get started">
-        <Pic className="gs-art" name={step.art} alt="" />
-        <div className="gs-k">{n}/{steps.length} Get started</div>
-        <h2 className="gs-t">{step.title}</h2>
-        <p className="gs-b">{step.body}</p>
-        <div className="gs-a">
-          <Button variant="mist" size="md" onClick={skip}>Skip</Button>
-          <Button size="md" loading={busy} onClick={go}>{step.cta}</Button>
-        </div>
-      </section>
-    </div>
-  );
 }
 
 export function Home() {
@@ -135,15 +89,13 @@ export function Home() {
           <div className="band-k">{fmt.symbol} balance{account && <span className="chip on-dark"><Icon name="wallet" size={13} />{short(account)}</span>}</div>
           <div className="band-v big num">{fmt.amount(view.balance)}</div>
           <div className="qa-row">
-            <Quick main icon="mail" label="From email" onClick={() => setSheet('email')} />
+            <Quick main icon="add" label="Request" onClick={() => setSheet('request')} />
             <Quick icon="send" label="Pay" onClick={() => nav(needs[0] ? `/invoices/${needs[0].id}` : '/invoices')} />
             <Quick icon="people" label="Payees" onClick={() => setSheet('payees')} />
             <Quick icon="pause" label={view.paused ? 'Resume' : 'Pause'} onClick={() => run(view.paused ? actions.resume : actions.pause, view.paused ? 'Payments resumed' : 'Paused. Every payment now needs a person.')} />
           </div>
         </div>
       </div>
-
-      <GetStarted onRequest={() => setSheet('request')} onEmail={() => setSheet('email')} />
 
       {notices.length > 0 && <div style={{ marginTop: 14 }}>{notices.map((n) => (
         <div key={n.id} className={`notice ${n.tone === 'info' ? 'info' : ''}`}>

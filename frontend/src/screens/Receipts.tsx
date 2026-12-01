@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Art, Button, Segmented } from '../ui/primitives';
+import { Art, Button, Segmented, IconButton } from '../ui/primitives';
 import { EmptyState, Loading } from '../ui/shell';
 import { InvoiceRow } from './Home';
 import { RequestSheet } from './Sheets';
@@ -18,6 +18,7 @@ export function Receipts() {
     <div className="screen has-tabs">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 className="t-title">Receipts</h1>
+        <IconButton lime icon="add" label="Request an invoice" onClick={() => setReq(true)} />
       </div>
       <div className="pad" style={{ marginTop: 16 }}>
         <Segmented<Tab> value={tab} onChange={setTab} options={[{ id: 'all', label: 'All' }, { id: 'agent', label: 'By agent' }, { id: 'people', label: 'By you' }]} />

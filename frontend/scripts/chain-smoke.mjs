@@ -139,7 +139,7 @@ try {
   await shot('2-home');
 
   // business: ask a payee for an invoice (their account address is required on a real chain)
-  await page.click('.tab.compose');
+  await page.click('.qa:has-text("Request")');
   await page.fill('#rq-payee', 'Real Payee'); await page.fill('#rq-amt', '250'); await page.fill('#rq-memo', 'Logo work'); await page.fill('#rq-addr', people.payee.address);
   await page.click('.sheet .btn:has-text("Create request link")'); await page.waitForSelector('.sheet', { state: 'detached' });
   await page.goto(APP + '/invoices'); await page.waitForSelector('text=Waiting on payee');
@@ -176,7 +176,7 @@ try {
   const hash = page.url().split('/receipt/')[1];
 
   // a second invoice from the same, now-known payee is routine: the browser agent pays it on its own
-  await page.goto(APP + '/home'); await page.click('.tab.compose');
+  await page.goto(APP + '/home'); await page.click('.qa:has-text("Request")');
   await page.fill('#rq-payee', 'Real Payee'); await page.fill('#rq-amt', '100'); await page.fill('#rq-memo', 'Second round'); await page.fill('#rq-addr', people.payee.address);
   await page.click('.sheet .btn:has-text("Create request link")'); await page.waitForSelector('.sheet', { state: 'detached' });
   let bal2 = 0n;
@@ -185,7 +185,7 @@ try {
   const paidLogs = await pub.getContractEvents({ address: router, abi: art.SpritePayRouter.abi, eventName: 'Paid', fromBlock: 0n });
   const last = paidLogs.at(-1);
   if (getAddress(last.args.paidBy) !== agentAddr) await die('second payment was not sent by the agent');
-  await page.goto(APP + '/invoices'); await page.click('[role=tab]:has-text("Paid"), button:has-text("Paid")'); await page.waitForSelector('.hrow:has-text("Agent paid")', { timeout: 20000 });
+  await page.goto(APP + '/invoices'); await page.click('[role=tab]:has-text("Paid"), button:has-text("Paid")'); await page.waitForSelector('.hrow:has-text("agent")', { timeout: 20000 });
   ok('routine invoice paid by the agent itself (its key, its gas), to the registered wallet');
   await shot('7-agent-paid');
 

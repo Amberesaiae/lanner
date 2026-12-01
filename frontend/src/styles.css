@@ -362,3 +362,8 @@ button.hrow { width: 100%; text-align: left; }
 .hrow-av i.ok { background: var(--lime); }
 .hrow-c em.p { background: #e9ffd4; }
 .hrow-c .mono { font-family: var(--f-mono); font-size: 12px; }
+
+/* canvas row second line: the reason, coloured by what it means */
+.hrow-c { font: 500 13px var(--f-app); color: var(--fg2); }
+.hrow-c.hold { color: #b06f00; font-weight: 600; }
+.hrow-c.new { color: var(--fg2); font-weight: 600; }
