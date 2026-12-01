@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar, Button, Group, IconButton, SectionHeader, Pic } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
-import { AgentFab, Loading, useToast } from '../ui/shell';
+import { Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { needsYou } from '../state/selectors';
 import { deriveNotices } from '../domain/notices';
@@ -120,7 +120,7 @@ export function Home() {
   const run = async (f: () => Promise<unknown>, ok: string) => { try { await f(); toast.say(ok); } catch (e) { toast.fail(e); } };
 
   return (
-    <div className="screen has-tabs" style={{ paddingBottom: 'calc(var(--tab-h) + 104px)' }}>
+    <div className="screen has-tabs" style={{ paddingBottom: 'calc(var(--tab-h) + 40px)' }}>
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <Avatar name={snapshot.businessName ?? ''} />
@@ -174,7 +174,6 @@ export function Home() {
           <div style={{ width: `${pct}%`, height: '100%', background: 'var(--lime)', borderRadius: 5, transition: 'width .4s' }} />
         </div>
       </div>
-      <AgentFab />
       {(sheet === 'request' || sheet === 'email') && <RequestSheet start={sheet === 'email' ? 'paste' : 'form'} onClose={() => setSheet(null)} />}
       {sheet === 'payees' && <PayeesSheet onClose={() => setSheet(null)} />}
     </div>

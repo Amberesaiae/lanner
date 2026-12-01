@@ -46,7 +46,7 @@ export function PublicReceipt() {
   return (
     <div className="screen has-foot">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Link to="/" className="brand"><span className="brand-mascot"><Pic name="agent" alt="" width={26} /></span>SpritePay receipt</Link>
+        <Link to="/" className="brand"><Pic name="logo-mark" alt="" width={24} height={24} />SpritePay receipt</Link>
         <Chip tone="lime" icon="shield">Verified on {app.services.config.network.name}</Chip>
       </div>
       <div className="pad" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -77,7 +77,7 @@ export function PublicReceipt() {
         <ShareSheet url={here} onClose={() => setSharing(false)}
           text={`Paid ${app.fmt.amount(r.amount)} ${app.fmt.symbol} to the wallet ${local?.payeeName ?? 'the payee'} registered. Verify it:`}
           card={<div className="share-card">
-            <div className="sc-top"><span className="sc-mascot"><Pic name="agent" alt="" width={30} /></span><b>SpritePay</b><span className="chip lime"><Icon name="shield" size={13} />Verified</span></div>
+            <div className="sc-top"><Pic name="logo-mark" alt="" width={28} height={28} /><b>SpritePay</b><span className="chip lime"><Icon name="shield" size={13} />Verified</span></div>
             <div className="sc-amt num">{app.fmt.amount(r.amount)}<small>{app.fmt.symbol}</small></div>
             <div className="sc-row"><span>Paid to</span><b className="mono">{short(r.wallet)}</b></div>
             <div className="sc-row"><span>Invoice</span><b>{id}</b></div>

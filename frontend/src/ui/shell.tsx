@@ -65,14 +65,6 @@ export function TabBar({ onCompose }: { onCompose?: () => void }) {
   );
 }
 
-export function AgentFab() {
-  return (
-    <Link to="/agent" className="fab" aria-label="Open your agent">
-      <Pic name="agent" alt="" />
-    </Link>
-  );
-}
-
 /** Business area: needs a signed-in business. Detail screens hide the tab bar. */
 export function BusinessLayout({ compose }: { compose?: (close: () => void) => ReactNode }) {
   const { onboarded, phase } = useApp();
