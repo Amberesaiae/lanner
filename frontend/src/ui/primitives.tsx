@@ -170,6 +170,16 @@ export function Field({ id, label, hint, ...rest }: { id: string; label: string;
   );
 }
 
+/** Art from public/art: WebP first (8–80 KB), PNG fallback. `alt` stays empty unless the picture carries meaning. */
+export function Pic({ name, alt = '', ...img }: { name: string; alt?: string } & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>) {
+  return (
+    <picture style={{ display: 'contents' }}>
+      <source srcSet={`/art/webp/${name}.webp`} type="image/webp" />
+      <img src={`/art/${name}.png`} alt={alt} decoding="async" {...img} />
+    </picture>
+  );
+}
+
 export const Art = ({ name, width, float, style }: { name: string; width: number; float?: boolean; style?: React.CSSProperties }) => (
-  <img className={`art ${float ? 'float' : ''}`} src={`/art/${name}.png`} alt="" width={width} style={style} />
+  <Pic className={`art ${float ? 'float' : ''}`} name={name} width={width} style={style} />
 );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Art, Button, Chip, Group, KeyValue } from '../ui/primitives';
+import { Art, Button, Chip, Group, KeyValue, Pic } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { WalletBlock, plain } from '../ui/wallet';
 import { ErrorState, Loading, useToast } from '../ui/shell';
@@ -77,12 +77,12 @@ export function PublicReceipt() {
         <ShareSheet url={here} onClose={() => setSharing(false)}
           text={`Paid ${app.fmt.amount(r.amount)} ${app.fmt.symbol} to the wallet ${local?.payeeName ?? 'the payee'} registered. Verify it:`}
           card={<div className="share-card">
-            <div className="sc-top"><img src="/art/logo-mark.png" alt="" width={28} height={28} /><b>SpritePay</b><span className="chip lime"><Icon name="shield" size={13} />Verified</span></div>
+            <div className="sc-top"><Pic name="logo-mark" alt="" width={28} height={28} /><b>SpritePay</b><span className="chip lime"><Icon name="shield" size={13} />Verified</span></div>
             <div className="sc-amt num">{app.fmt.amount(r.amount)}<small>{app.fmt.symbol}</small></div>
             <div className="sc-row"><span>Paid to</span><b className="mono">{short(r.wallet)}</b></div>
             <div className="sc-row"><span>Invoice</span><b>{id}</b></div>
             <div className="sc-row"><span>When</span><b>{dayTime(r.at)}</b></div>
-            <img className="sc-seal" src="/art/paid-seal.png" alt="" width={70} />
+            <Pic className="sc-seal" name="paid-seal" alt="" width={70} />
           </div>} />
       )}
       <div className="foot">

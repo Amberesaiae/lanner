@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { describeError } from '../domain/errors';
 import { invoiceById, needsYou, paidInvoices, waitingOnPayee } from '../state/selectors';
 import { useApp } from '../state/app';
-import { Button } from './primitives';
+import { Button, Pic } from './primitives';
 import { Icon, type IconName } from './Icon';
 
 /* Toast ------------------------------------------------------------- */
@@ -68,7 +68,7 @@ export function TabBar({ onCompose }: { onCompose?: () => void }) {
 export function AgentFab() {
   return (
     <Link to="/agent" className="fab" aria-label="Open your agent">
-      <img src="/art/agent.png" alt="" />
+      <Pic name="agent" alt="" />
     </Link>
   );
 }
@@ -117,7 +117,7 @@ export function EmptyState({ art, title, body, action }: { art: ReactNode; title
 export function ErrorState({ title, body, onRetry, art }: { title: string; body: string; onRetry?: () => void; art?: string }) {
   return (
     <div className="state" role="alert">
-      {art ? <img src={`/art/${art}.png`} alt="" width={120} style={{ display: 'block' }} /> : <Icon name="warn" size={24} />}
+      {art ? <Pic name={art} alt="" width={120} style={{ display: 'block' }} /> : <Icon name="warn" size={24} />}
       <h1 className="t-h2">{title}</h1>
       <p className="t-body">{body}</p>
       {onRetry && <div style={{ width: 200 }}><Button variant="ink" onClick={onRetry}>Try again</Button></div>}

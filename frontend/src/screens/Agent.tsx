@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Chip, Group, IconButton } from '../ui/primitives';
+import { Button, Chip, Group, IconButton, Pic } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
 import { WalletChip } from '../ui/wallet';
 import { ConfirmSheet } from './Sheets';
@@ -42,11 +42,11 @@ export function Agent() {
       </div>
       <div className="pad" style={{ marginTop: 16 }}>
         <div className="band" style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '18px 20px' }}>
-          <img src={`/art/${status === 'Active' ? 'agent' : status === 'Paused' ? 'agent-paused' : status === 'Expired' ? 'agent-expired' : 'agent-revoked'}.png`} alt="" width={88} style={{ display: 'block' }} />
+          <Pic name={status === 'Active' ? 'agent' : status === 'Paused' ? 'agent-paused' : status === 'Expired' ? 'agent-expired' : 'agent-revoked'} alt="" width={88} style={{ display: 'block' }} />
           <div>
             <div style={{ font: '800 20px var(--f-disp)', letterSpacing: '-.02em' }}>Payables agent</div>
             <div className="mono" style={{ color: 'var(--mist)', marginTop: 4, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <img src={`/art/${view.agentId !== null ? 'identity-badge' : 'identity-badge-empty'}.png`} alt="" width={22} height={22} />
+              <Pic name={view.agentId !== null ? 'identity-badge' : 'identity-badge-empty'} alt="" width={22} height={22} />
               {view.agentId !== null ? `Identity #${view.agentId}` : 'No identity yet'}
             </div>
             <div style={{ marginTop: 10 }}><Chip tone={status === 'Active' ? 'lime' : 'hold'}>{status}</Chip></div>

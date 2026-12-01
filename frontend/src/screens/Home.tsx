@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Avatar, Button, Group, IconButton, SectionHeader } from '../ui/primitives';
+import { Avatar, Button, Group, IconButton, SectionHeader, Pic } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
 import { AgentFab, Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
@@ -67,7 +67,7 @@ function GetStarted({ onRequest, onEmail }: { onRequest: () => void; onEmail: ()
   return (
     <div className="pad" style={{ marginTop: 14 }}>
       <section className="gs" aria-label="Get started">
-        <img className="gs-art" src={`/art/${step.art}.png`} alt="" />
+        <Pic className="gs-art" name={step.art} alt="" />
         <div className="gs-k">{n}/{steps.length} Get started</div>
         <h2 className="gs-t">{step.title}</h2>
         <p className="gs-b">{step.body}</p>
@@ -134,7 +134,7 @@ export function Home() {
       <SectionHeader meta={needs.length ? `${needs.length} invoice${needs.length > 1 ? 's' : ''}` : undefined}>Needs you</SectionHeader>
       <Group>
         {needs.length ? needs.map((i) => <InvoiceRow key={i.id} invoice={i} />) : (
-          <div className="li nogrid allclear"><img src="/art/all-clear.png" alt="" width={48} height={48} /><div><b>Nothing needs you</b><span>Your agent is handling the routine ones.</span></div></div>
+          <div className="li nogrid allclear"><Pic name="all-clear" alt="" width={48} height={48} /><div><b>Nothing needs you</b><span>Your agent is handling the routine ones.</span></div></div>
         )}
       </Group>
 

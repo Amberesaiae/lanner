@@ -1,3 +1,4 @@
+import { Pic } from './ui/primitives';
 import { useCallback, useEffect, useState } from 'react';
 import App from './App';
 import { ConfigError, parseConfig } from './config';
@@ -26,7 +27,7 @@ export function Boot() {
     <div className="stage"><div className="device">
       {state.error instanceof ConfigError ? (
         <div className="state" role="alert">
-          <img src="/art/config-error.png" alt="" width={96} />
+          <Pic name="config-error" alt="" width={96} />
           <h1 className="t-h2">Configuration needs attention</h1>
           <ul style={{ textAlign: 'left', font: '500 13px/1.5 var(--f-app)', color: 'var(--fg2)', paddingLeft: 18, maxWidth: 320 }}>{state.error.issues.map((i) => <li key={i}>{i}</li>)}</ul>
           <p className="t-lbl">See .env.example</p>

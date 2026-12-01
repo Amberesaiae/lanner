@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Avatar, Button, Group, IconButton } from '../ui/primitives';
+import { Avatar, Button, Group, IconButton, Pic } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { WalletBlock, WalletPair, plain } from '../ui/wallet';
 import { ConfirmSheet, CustodySheet, InviteLinkSheet, PaySheet } from './Sheets';
@@ -61,7 +61,7 @@ export function Review() {
 
       {held && m.reason && REASON_ART[m.reason] && (
         <div className="pad" style={{ marginTop: 14 }}>
-          <img className="art" src={`/art/${REASON_ART[m.reason]!.name}.png`} alt={REASON_ART[m.reason]!.alt} width={REASON_ART[m.reason]!.w} style={{ display: 'block' }} />
+          <Pic className="art" name={REASON_ART[m.reason]!.name} alt={REASON_ART[m.reason]!.alt} width={REASON_ART[m.reason]!.w} style={{ display: 'block' }} />
         </div>
       )}
       <div className="pad" style={{ marginTop: 20 }}>

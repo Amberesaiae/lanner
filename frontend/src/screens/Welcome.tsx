@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Art, Button, Chip, Sheet } from '../ui/primitives';
+import { Art, Button, Chip, Sheet, Pic } from '../ui/primitives';
 import { WalletLogos } from '../ui/web3';
 import { useApp } from '../state/app';
 import { useTask } from '../lib/hooks';
@@ -34,7 +34,7 @@ export function Welcome() {
   if (splash)
     return (
       <div className="splash" role="img" aria-label="SpritePay">
-        <img src="/art/logo-mark.png" alt="" width={104} />
+        <Pic name="logo-mark" alt="" width={104} />
         <div className="nm"><div style={{ font: '800 20px var(--f-disp)' }}>SpritePay</div><div style={{ fontSize: 12, color: 'var(--mist)', marginTop: 4 }}>Invoices that can’t be redirected</div></div>
       </div>
     );
