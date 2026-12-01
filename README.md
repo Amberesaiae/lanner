@@ -22,6 +22,7 @@ The core promise: even if the agent is fooled by a fake *"we changed our bank de
 | [docs/features.md](docs/features.md) | Feature list by priority (hackathon vs launch) |
 | [design/canvas](design/canvas/spritepay-canvas.html) | The design canvas (open the file in a browser) |
 | [frontend/](frontend/README.md) | The app: React + TypeScript. Demo mode on a simulated chain, or chain mode against the deployed contracts |
+| [docs/strategy.md](docs/strategy.md) | Challenge criteria, where we stand, positioning, 10-day plan, risks and open decisions |
 | [docs/illustrations.md](docs/illustrations.md) | Illustration brief: what to re-export, what to draw, where each piece appears |
 
 ## Roles
