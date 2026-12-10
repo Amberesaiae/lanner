@@ -86,3 +86,4 @@
 
 .pr-facts b button { gap: 4px; align-items: center; grid-auto-flow: column; font: 600 12px var(--f-app); min-height: 44px; min-width: 44px; }
 .pr-actions .cp { width: auto; padding: 0 18px; grid-auto-flow: column; gap: 8px; font: 600 15px var(--f-app); }
+.py-hero .art { margin-inline: 0; }
