@@ -94,6 +94,6 @@
 .sent, .welcome { --sand: #f5d76e; --black: #111111; --white: #fffdf4; }
 /* Yellow surfaces keep dark text in both schemes. */
 .btn.yellow, .chip.yellow, .seg em, .qa.main b, .vb, .tab.on .pillico, .signed .wc-tag, .unsigned .wc-tag,
-.wchip .ico, .sd.done, .vault, .ls-sum, .ls-rsum, .py-sign, .py-chip, .py-paid, .pr-hero, .ib.yellow, .sent {
+.wchip .ico, .sd.done, .ls-sum, .ls-rsum, .py-sign, .py-chip, .py-paid, .pr-hero, .ib.yellow, .sent {
   --ink: #111111; --deep: #3d3300; --amber-ink: #7a5200; --quiet: #5c5546; --quiet-2: #6f6757; --focus: #111111;
 }
