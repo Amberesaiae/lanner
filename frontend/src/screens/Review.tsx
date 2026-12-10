@@ -58,7 +58,7 @@ export function Review() {
       <div className="pad" style={{ marginTop: 18 }}>
         <Group flush style={{ padding: '0 16px' }}>
           <div className="li" style={{ minHeight: 62, padding: '9px 0' }}>
-            <Avatar name={inv.payeeName} />
+            <Avatar name={inv.payeeName} wallet={inv.claimedWallet ?? inv.payee ?? registeredWallet} verify={held ? 'hold' : 'none'} />
             <div><div className="n">{inv.payeeName}</div><div className="s">{inv.id} · {inv.memo}</div></div>
             <div className="a num">{fmt.amount(inv.amount)}<small>due {dayShort(inv.dueAt)}</small></div>
           </div>
@@ -72,7 +72,7 @@ export function Review() {
               onFile={{ address: m.wallets.onFile.address, who: m.wallets.onFile.label, tag: m.wallets.tags[0] }}
               onInvoice={{ address: m.wallets.other.address, signed: m.wallets.other.signed, who: m.wallets.other.label, tag: m.wallets.tags[1] }} />
           ) : (
-            <WalletBlock wide tone="signed" label={m.wallets.label} tag="Registered" who={`${inv.payeeName} · ${fmt.relative(pv?.history[0]?.at ?? view.chainNow)}`} chars={plain(m.wallets.address)} foot="The only wallet this payment can reach" />
+            <WalletBlock wide tone="signed" label={m.wallets.label} tag="Registered" who={`${inv.payeeName} · ${fmt.relative(pv?.history[0]?.at ?? view.chainNow)}`} chars={plain(m.wallets.address)} seed={m.wallets.address} foot="The only wallet this payment can reach" />
           )}
         </div>
       )}
@@ -102,7 +102,7 @@ export function Review() {
         <ConfirmSheet title={`Pay ${fmt.amount(inv.amount)} ${fmt.symbol}?`} action="Pay now"
           body={`This goes to ${short(registeredWallet)}, the wallet ${who} registered. The contract can’t send it anywhere else.`}
           onClose={() => setSheet(null)}
-          onConfirm={async () => { const tx = await actions.payNow(inv.id); toast.say(`Paid ${inv.payeeName}`); nav(`/receipt/${tx.hash}`, { replace: true }); }} />
+          onConfirm={async () => { const tx = await actions.payNow(inv.id); toast.rich({ title: `Paid ${inv.payeeName} ${fmt.amount(inv.amount)}`, sub: 'To their signed wallet', face: { seed: registeredWallet, mood: 'happy' }, action: { label: 'View', to: `/receipt/${tx.hash}` } }); nav(`/receipt/${tx.hash}`, { replace: true }); }} />
       )}
       {sheet === 'reject' && <ConfirmSheet title={`Reject ${inv.id}?`} body={`Nothing is sent. ${inv.payeeName} isn’t notified automatically, so let them know.`} action="Reject invoice" onClose={() => setSheet(null)} onConfirm={async () => { await actions.reject(inv.id); toast.say('Invoice rejected'); nav('/invoices'); }} />}
       {sheet === 'custody' && <CustodySheet wallet={registeredWallet} onClose={() => setSheet(null)} />}

@@ -1,7 +1,7 @@
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
+import { WalletFace, type Mood } from './WalletFace';
 import { Icon, type IconName } from './Icon';
-import { initials } from '../domain/format';
 
 /* Buttons ------------------------------------------------------------ */
 type Variant = 'yellow' | 'ink' | 'sand' | 'line' | 'ghost';
@@ -65,11 +65,15 @@ export function Chip({ tone = 'default', icon, children }: { tone?: 'default' | 
 export type Verify = 'signed' | 'hold' | 'new' | 'none';
 const BADGE: Record<Exclude<Verify, 'none'>, IconName> = { signed: 'tick', hold: 'unlink', new: 'warn' };
 
-export function Avatar({ name, verify = 'none', size }: { name: string; verify?: Verify; size?: 'sm' | 'xl' }) {
+const MOOD: Record<Verify, Mood> = { signed: 'happy', hold: 'unsure', new: 'shy', none: 'idle' };
+const FACE_PX = { sm: 34, xl: 56, md: 38 } as const;
+
+/** The face is drawn from the wallet when we know it, else from the name. */
+export function Avatar({ name, verify = 'none', size, wallet }: { name: string; verify?: Verify; size?: 'sm' | 'xl'; wallet?: string | null }) {
   const cls = verify === 'hold' ? 'hold' : verify === 'new' ? 'new' : '';
   return (
-    <div className={`av ${size ?? ''} ${cls}`} aria-label={name}>
-      {initials(name)}
+    <div className={`av face ${size ?? ''} ${cls}`} aria-label={name}>
+      <WalletFace seed={wallet || name} size={FACE_PX[size ?? 'md']} mood={MOOD[verify]} />
       {verify !== 'none' && (
         <span className="vb">
           <Icon name={BADGE[verify]} size={13} />

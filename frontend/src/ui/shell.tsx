@@ -1,33 +1,49 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { describeError } from '../domain/errors';
 import { invoiceById, needsYou, paidInvoices, waitingOnPayee } from '../state/selectors';
 import { useApp } from '../state/app';
 import { Button } from './primitives';
 import { Icon, type IconName } from './Icon';
+import { WalletFace, type Mood } from './WalletFace';
 
 /* Toast ------------------------------------------------------------- */
-interface ToastApi { say(msg: string): void; fail(e: unknown): void }
-const ToastCtx = createContext<ToastApi>({ say: () => undefined, fail: () => undefined });
+export interface RichToast { tone?: 'dark' | 'amber'; title: string; sub?: string; icon?: IconName; face?: { seed: string; mood?: Mood }; action?: { label: string; to?: string; onClick?: () => void } }
+interface ToastApi { say(msg: string): void; fail(e: unknown): void; rich(t: RichToast): void }
+const ToastCtx = createContext<ToastApi>({ say: () => undefined, fail: () => undefined, rich: () => undefined });
 export const useToast = () => useContext(ToastCtx);
 
+type Msg = { kind: 'say' | 'fail'; text: string } | { kind: 'rich'; rich: RichToast };
+
 export function Device({ children }: { children: ReactNode }) {
-  const [msg, setMsg] = useState<{ text: string; bad: boolean } | null>(null);
+  const [msg, setMsg] = useState<Msg | null>(null);
   const t = useRef<number>();
-  const show = useCallback((text: string, bad: boolean) => {
-    setMsg({ text, bad });
+  const show = useCallback((m: Msg, ms: number) => {
+    setMsg(m);
     window.clearTimeout(t.current);
-    t.current = window.setTimeout(() => setMsg(null), bad ? 4200 : 2600);
+    t.current = window.setTimeout(() => setMsg(null), ms);
   }, []);
-  const api = useRef<ToastApi>({ say: (m) => show(m, false), fail: (e) => show(describeError(e), true) }).current;
+  const api = useRef<ToastApi>({
+    say: (text) => show({ kind: 'say', text }, 2600),
+    fail: (e) => show({ kind: 'fail', text: describeError(e) }, 4200),
+    rich: (rich) => show({ kind: 'rich', rich }, 4000),
+  }).current;
+  const r = msg?.kind === 'rich' ? msg.rich : null;
   return (
     <ToastCtx.Provider value={api}>
       <div className="device">
         {children}
-        {msg && (
-          <div className="toast" role={msg.bad ? 'alert' : 'status'} style={msg.bad ? { background: 'var(--warn)', color: 'var(--ink)' } : undefined}>
-            <Icon name={msg.bad ? 'warn' : 'tick'} size={20} />
+        {msg && msg.kind !== 'rich' && (
+          <div className={`toast ${msg.kind === 'fail' ? 'bad' : ''}`} role={msg.kind === 'fail' ? 'alert' : 'status'}>
+            <Icon name={msg.kind === 'fail' ? 'warn' : 'tick'} size={20} />
             {msg.text}
+          </div>
+        )}
+        {r && (
+          <div className={`toast rich ${r.tone ?? 'dark'}`} role="status">
+            <span className="t-ico">{r.face ? <WalletFace seed={r.face.seed} size={34} mood={r.face.mood} /> : r.icon && <Icon name={r.icon} size={20} />}</span>
+            <span className="t-tx"><b>{r.title}</b>{r.sub && <small>{r.sub}</small>}</span>
+            {r.action && (r.action.to ? <Link to={r.action.to} onClick={() => setMsg(null)}>{r.action.label}</Link> : <button onClick={() => { r.action!.onClick?.(); setMsg(null); }}>{r.action.label}</button>)}
           </div>
         )}
       </div>
@@ -36,31 +52,33 @@ export function Device({ children }: { children: ReactNode }) {
 }
 
 /* Tab bar ----------------------------------------------------------- */
-const TABS: { to: string; label: string; icon: IconName }[] = [
-  { to: '/home', label: 'Home', icon: 'home' },
+const TABS: { to: string; label: string; icon: IconName | null }[] = [
+  { to: '/home', label: 'Vault', icon: 'home' },
   { to: '/invoices', label: 'Invoices', icon: 'invoices' },
-  { to: '/agent', label: 'Agent', icon: 'agent' },
+  { to: '/agent', label: 'Lanner AI', icon: null },
   { to: '/receipts', label: 'Receipts', icon: 'receipts' },
+  { to: '/home?sheet=payees', label: 'Payees', icon: 'people' },
 ];
 
 export function TabBar() {
+  const { pathname, search } = useLocation();
   return (
     <nav className="tabbar" aria-label="Main">
-      {TABS.map((t) => (
-        <NavLink key={t.to} to={t.to} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}>
-          <span className="pillico"><Icon name={t.icon} size={24} /></span>
-          {t.label}
-        </NavLink>
-      ))}
+      {TABS.map((t) => {
+        const on = t.to.includes('?') ? pathname === '/home' && search.includes('payees') : t.to === '/home' ? pathname === '/home' && !search.includes('payees') : pathname.startsWith(t.to);
+        return t.icon === null ? (
+          <Link key={t.to} to={t.to} className={`tab ai ${on ? 'on' : ''}`} aria-label="Lanner AI" aria-current={on ? 'page' : undefined}>
+            <span className="mascot"><img src="/art/lanner-falcon.png" alt="" /></span>
+            Lanner AI
+          </Link>
+        ) : (
+          <Link key={t.to} to={t.to} className={`tab ${on ? 'on' : ''}`} aria-current={on ? 'page' : undefined}>
+            <span className="pillico"><Icon name={t.icon} size={24} /></span>
+            {t.label}
+          </Link>
+        );
+      })}
     </nav>
-  );
-}
-
-export function AgentFab() {
-  return (
-    <Link to="/agent" className="fab" aria-label="Open your agent">
-      <img src="/art/lanner-logo.webp" alt="" style={{ objectFit: 'cover', borderRadius: '50%' }} />
-    </Link>
   );
 }
 

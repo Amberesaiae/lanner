@@ -2,6 +2,7 @@ import { Fragment, useMemo } from 'react';
 import { diffAddresses, toRows, type DiffChar } from '../domain/diff';
 import { Icon, type IconName } from './Icon';
 import type { ReactNode } from 'react';
+import { WalletFace } from './WalletFace';
 
 const plainChars = (a: string): DiffChar[] => [...a].map((ch) => ({ ch, differs: false }));
 
@@ -27,9 +28,11 @@ interface BlockProps {
   footIcon?: IconName;
   /** full-width blocks wrap the 42-char address in 2 rows, half-width in 3 */
   wide?: boolean;
+  /** Wallet address the face is drawn from: a look-alike address draws a different face. */
+  seed?: string;
 }
 
-export function WalletBlock({ tone, label, tag, who, chars, foot, footIcon = 'tick', wide }: BlockProps) {
+export function WalletBlock({ tone, label, tag, who, chars, foot, footIcon = 'tick', wide, seed }: BlockProps) {
   return (
     <div className={`wc ${tone}`}>
       <div className="wc-top">
@@ -39,6 +42,7 @@ export function WalletBlock({ tone, label, tag, who, chars, foot, footIcon = 'ti
           {tag}
         </span>
       </div>
+      {seed && <div className="wc-face"><WalletFace seed={seed} size={wide ? 64 : 52} mood={tone === 'signed' ? 'happy' : 'unsure'} /></div>}
       <div className="wc-who">{who}</div>
       <AddrRows chars={chars} width={wide ? 21 : 14} wide={wide} />
       {foot && (
@@ -61,13 +65,14 @@ export function WalletPair(props: {
   const [l1, l2] = props.labels ?? ['On file', 'Invoice'];
   return (
     <div className="wcs">
-      <WalletBlock tone="signed" label={l1} tag={props.onFile.tag ?? 'Signed'} who={props.onFile.who} chars={d.a} />
+      <WalletBlock tone="signed" label={l1} tag={props.onFile.tag ?? 'Signed'} who={props.onFile.who} chars={d.a} seed={props.onFile.address} />
       <WalletBlock
         tone={props.onInvoice.signed ? 'signed' : 'unsigned'}
         label={l2}
         tag={props.onInvoice.tag ?? (props.onInvoice.signed ? 'Signed' : 'Unsigned')}
         who={props.onInvoice.who}
         chars={d.b}
+        seed={props.onInvoice.address}
       />
       <div className="wc-ne" aria-label={`${d.changed} characters differ`}>≠</div>
     </div>

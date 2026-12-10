@@ -34,14 +34,14 @@ export function Agent() {
   return (
     <div className="screen has-foot" style={{ paddingBottom: 'calc(var(--tab-h) + 150px)' }}>
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1 className="t-title">Agent</h1>
+        <h1 className="t-title">Lanner AI</h1>
         <IconButton icon="bell" label="Notifications" onClick={() => toast.say(held ? `${held} payment${held > 1 ? 's' : ''} held for you` : 'No alerts')} />
       </div>
       <div className="pad" style={{ marginTop: 16 }}>
         <div className="band" style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '18px 20px' }}>
-          <img src="/art/lanner-logo.webp" alt="Lanner, your agent" width={88} height={88} style={{ display: 'block', objectFit: 'cover', borderRadius: 20 }} />
+          <img src="/art/lanner-falcon.png" alt="Lanner AI" width={88} height={88} style={{ display: 'block', objectFit: 'cover', borderRadius: '50%', background: 'var(--yellow)', boxShadow: '0 0 0 3px var(--yellow)' }} />
           <div>
-            <div style={{ font: '800 20px var(--f-disp)', letterSpacing: '-.02em' }}>Payables agent</div>
+            <div style={{ font: '800 20px var(--f-disp)', letterSpacing: '-.02em' }}>Lanner AI</div>
             <div className="mono" style={{ color: 'var(--sand)', marginTop: 4, fontSize: 12.5 }}>{view.agentId !== null ? `Identity #${view.agentId}` : 'No identity yet'}</div>
             <div style={{ marginTop: 10 }}><Chip tone={status === 'Active' ? 'yellow' : 'hold'}>{status}</Chip></div>
           </div>
