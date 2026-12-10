@@ -198,7 +198,7 @@ export function Tracker() {
       </div>
       <div className="pad" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div><div className="t-lbl" style={{ fontSize: 14 }}>From {invite.business}</div><div className="fig num" style={{ marginTop: 4 }}>{app.fmt.amount(inv.amount)}</div></div>
-        <Art name="hourglass" width={64} />
+        <Art name="success-registered" width={92} />
       </div>
       <div className="pad" style={{ marginTop: 22 }}><div className="card" style={{ padding: 22 }}><Stepper steps={steps.map((s, n) => ({ ...s, n: n + 1 }))} /></div></div>
       {identity && <PendingChange invite={invite} status={status} identity={identity} />}
@@ -222,7 +222,7 @@ export function Paid() {
   if (!p) return <Navigate to={`/pay/${encodeURIComponent(id)}/status${location.search}`} replace />;
   return (
     <div className="screen has-foot" style={{ background: 'var(--yellow)' }}>
-      <div style={{ height: 330, display: 'grid', placeItems: 'center' }}><Art name="coin-stack" width={240} float /></div>
+      <div style={{ height: 330, display: 'grid', placeItems: 'center' }}><Art name="success-paid" width={240} float /></div>
       <div className="pad" style={{ textAlign: 'center' }}>
         <div style={{ font: '600 15px var(--f-app)', color: 'var(--black)' }}>You received</div>
         <div className="num" style={{ font: '800 56px/1.05 var(--f-disp)', letterSpacing: '-.035em', marginTop: 6 }}>{app.fmt.amount(p.amount)}</div>

@@ -65,7 +65,7 @@ export function LimitsSheet({ agent, onClose, onSigned, focus }: { agent?: Addre
   const lockedAgent = !!agent && services.demo !== null;
   return (
     <Sheet onClose={onClose}>
-      <div style={{ display: 'grid', placeItems: 'center', marginTop: -8 }}><Art name="key" width={92} /></div>
+      <div style={{ display: 'grid', placeItems: 'center', marginTop: -8 }}><Art name="success-agent-approved" width={150} /></div>
       <h2 className="t-h2" style={{ textAlign: 'center', marginTop: 8 }}>{focus === 'allowance' ? 'Raise what the router can spend' : 'Set what your agent can spend'}</h2>
       <Group flush style={{ marginTop: 16, padding: '2px 16px' }}>
         <Row icon="invoices" label="Per invoice"><input aria-label="Max per invoice" inputMode="decimal" style={input} value={perInvoice} onChange={(e) => setPerInvoice(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
