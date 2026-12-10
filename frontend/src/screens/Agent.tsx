@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Chip, IconButton } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
 import { WalletChip } from '../ui/wallet';
+import { WalletFace } from '../ui/WalletFace';
 import { ConfirmSheet } from './Sheets';
 import { LimitsSheet } from './LimitsSheet';
 import { Loading, useToast } from '../ui/shell';
@@ -39,10 +40,13 @@ export function Agent() {
       </div>
       <div className="pad" style={{ marginTop: 16 }}>
         <div className="band" style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '18px 20px' }}>
-          <img src="/art/lanner-falcon.png" alt="Lanner AI" width={88} height={88} style={{ display: 'block', objectFit: 'cover', borderRadius: '50%', background: 'var(--yellow)', boxShadow: '0 0 0 3px var(--yellow)' }} />
+          <div style={{ position: 'relative', width: 88, height: 88, flex: 'none' }}>
+            <img src="/art/lanner-falcon.png" alt="Lanner AI" width={88} height={88} style={{ display: 'block', objectFit: 'cover', borderRadius: '50%', background: 'var(--yellow)', boxShadow: '0 0 0 3px var(--yellow)' }} />
+            {snapshot.agentAddress && <span aria-label="Agent wallet face" role="img" style={{ position: 'absolute', right: -8, bottom: -8, width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', boxShadow: '0 0 0 3px var(--ink)', background: 'var(--ink)' }}><WalletFace seed={snapshot.agentAddress} size="100%" /></span>}
+          </div>
           <div>
             <div style={{ font: '800 20px var(--f-disp)', letterSpacing: '-.02em' }}>Lanner AI</div>
-            <div className="mono" style={{ color: 'var(--sand)', marginTop: 4, fontSize: 12.5 }}>{view.agentId !== null ? `Identity #${view.agentId}` : 'No identity yet'}</div>
+            <div className="mono" style={{ color: 'var(--yellow)', marginTop: 4, fontSize: 12.5 }}>{view.agentId !== null ? `Identity #${view.agentId}` : 'No identity yet'}</div>
             <div style={{ marginTop: 10 }}><Chip tone={status === 'Active' ? 'yellow' : 'hold'}>{status}</Chip></div>
           </div>
         </div>
@@ -62,6 +66,9 @@ export function Agent() {
         <LimitRow icon="wallet" label="Allowance" value={fmt.whole(view.allowance)} onClick={() => setLimits('allowance')} />
         <LimitRow icon="calendar" label="Expires" value={i ? dayShort(i.expiry) : 'Set'} onClick={() => setLimits('limits')} />
       </div>
+      <p className="t-body" style={{ margin: '10px 20px 0', fontSize: 13, color: 'var(--fg2)' }}>
+        {i ? `Lanner AI can pay up to ${fmt.whole(i.maxPerInvoice)} per invoice and ${fmt.whole(i.maxPerDay)} per day. The allowance (${fmt.whole(view.allowance)} left) is the most it can ever draw from your wallet, and it can only pay signed wallets.` : 'Sign limits to let Lanner AI pay routine invoices. Until then, every payment needs you.'} Changes are signed by your wallet.
+      </p>
       <div className="foot" style={{ bottom: 'var(--tab-h)', gridTemplateColumns: '1fr 1fr', paddingBottom: 14 }}>
         {!i ? (
           <Button style={{ gridColumn: '1 / -1' }} onClick={() => setLimits('limits')}>Sign new limits</Button>

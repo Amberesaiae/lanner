@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Art, Avatar } from '../ui/primitives';
+import { WalletFace } from '../ui/WalletFace';
 import { Icon } from '../ui/Icon';
 import { Loading } from '../ui/shell';
 import { useApp } from '../state/app';
 import { needsYou, paidInvoices, queued, sumAmount, waitingOnPayee } from '../state/selectors';
-import { invoiceLine } from '../domain/copy';
+import { HOLD_CHIP, invoiceLine } from '../domain/copy';
 import type { Invoice } from '../domain/types';
 import { InviteLinkSheet, RequestSheet } from './Sheets';
 import '../styles/lists.css';
@@ -45,6 +46,7 @@ export function Invoices() {
     <div className="screen has-tabs">
       <div className="pad ls-head" style={{ paddingTop: 8 }}>
         <h1 className="ls-title">Invoices</h1>
+        <PayeeStack names={snapshot.invoices.map((x) => [x.payeeName, x.claimedWallet ?? x.payee ?? x.paid?.wallet])} />
         {request}
       </div>
 
@@ -116,13 +118,24 @@ export function Invoices() {
   );
 }
 
+const SEVERE = new Set(['wallet-mismatch', 'recent-change', 'recovery-pending']);
+
+function PayeeStack({ names }: { names: (string | null | undefined)[][] }) {
+  const seen = new Map<string, string>();
+  names.forEach(([n, w]) => { if (n && !seen.has(n)) seen.set(n, w || n); });
+  const list = [...seen.entries()].slice(0, 4);
+  if (!list.length) return <span />;
+  return <span className="ls-stack" aria-label={`${seen.size} payees`}>{list.map(([n, w]) => <span key={n} className="ls-sf"><WalletFace seed={w} size="100%" /></span>)}</span>;
+}
+
 function HeldRow({ invoice: i }: { invoice: Invoice }) {
   const { fmt } = useApp();
   const { line } = invoiceLine(i);
   return (
-    <Link to={`/invoices/${i.id}`} className="ls-row">
+    <Link to={`/invoices/${i.id}`} className={`ls-row ${i.hold && SEVERE.has(i.hold.reason) ? 'sev' : ''}`}>
       <span className="ls-face"><Avatar name={i.payeeName} wallet={i.claimedWallet ?? i.payee ?? i.paid?.wallet} /></span>
       <span className="ls-who"><b>{i.payeeName}</b><span className="amber">{line}</span></span>
+      {i.hold && <span className={`ls-sev ${SEVERE.has(i.hold.reason) ? 'hi' : ''}`}>{HOLD_CHIP[i.hold.reason]}</span>}
       <span className="ls-amt"><b className="num">{fmt.amount(i.amount).split(".")[0]}<small className="dec">{fmt.amount(i.amount).includes(".") ? "." + fmt.amount(i.amount).split(".")[1] : ""}</small></b><small>{i.id}</small></span>
     </Link>
   );

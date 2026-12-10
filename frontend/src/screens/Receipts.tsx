@@ -34,7 +34,7 @@ export function Receipts() {
         <div className="ls-row">
           <span className="ls-face"><Avatar name={i.payeeName} wallet={i.claimedWallet ?? i.payee ?? i.paid!.wallet} /></span>
           <span className="ls-who"><b>{i.payeeName}</b><span>{i.id} · {i.paid!.by === 'agent' ? 'paid by Lanner AI' : 'approved by you'} · {fmt.relative(i.paid!.at)}</span></span>
-          <span className="ls-amt"><b className="num">{fmt.amount(i.amount)}</b></span>
+          <span className="ls-amt"><b className="num">{fmt.amount(i.amount).split('.')[0]}<small className="dec">{fmt.amount(i.amount).includes('.') ? '.' + fmt.amount(i.amount).split('.')[1] : ''}</small></b></span>
         </div>
         <div className="ls-foot">
           <span><Icon name="tick" size={16} /><em>To {first}’s signed wallet</em></span>

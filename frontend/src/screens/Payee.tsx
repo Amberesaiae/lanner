@@ -9,7 +9,7 @@ import { WalletPair } from '../ui/wallet';
 import { ErrorState, Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { useInvite, usePayeeStatus, type Invite } from '../state/invite';
-import { useTask } from '../lib/hooks';
+import { useTask, copyText } from '../lib/hooks';
 import { HOLD_LINE } from '../domain/copy';
 import { short } from '../domain/format';
 import { sameAddress } from '../domain/invoice';
@@ -122,7 +122,8 @@ export function Invite() {
             <div className={`face ${walletOk ? '' : 'empty'}`}>{walletOk && <WalletFace seed={wallet} size="100%" />}</div>
             <div style={{ minWidth: 0 }}>
               <small>Your wallet</small>
-              <span className="mono">{walletOk ? short(wallet, 6, 4) : 'Not connected yet'}</span>
+              <span className="mono" style={{ wordBreak: 'break-all' }}>{walletOk ? wallet : 'Not connected yet'}</span>
+              {walletOk && <button className="linkish" style={{ marginTop: 6 }} onClick={async () => toast.say((await copyText(wallet)) ? 'Address copied' : 'Copy failed')}>Copy address</button>}
               <small className="tip">{walletOk ? 'This is your wallet’s face.' : 'Connect to see your wallet’s face.'}</small>
             </div>
           </div>
@@ -146,6 +147,16 @@ export function Invite() {
 
       <div className="py-next"><span className="n" aria-hidden="true">2</span><div><b>Get paid</b><span>Usually within minutes, by Lanner AI. You’ll get a receipt anyone can check.</span></div></div>
       <p className="py-fine row"><Icon name="shield" size={20} className="shield" />Signing is free and doesn’t move any money. After this, nobody can send your money anywhere else. Not {invite.business}’s agent, and not an email.</p>
+      <div className="py-after">
+        <h3>What happens next</h3>
+        <ol>
+          <li>You sign once. It is free and moves no money.</li>
+          <li>Lanner AI checks the invoice against {invite.business}’s limits.</li>
+          <li>Money goes only to this wallet, usually within minutes.</li>
+          <li>You get a public receipt anyone can verify.</li>
+        </ol>
+      </div>
+      {connected && walletOk && !mismatch && <button className="linkish py-lost" onClick={() => { setPayout(''); toast.say('Pick the wallet that is yours, then sign.'); }}>This isn’t my wallet</button>}
       {identity && connected && <button className="linkish py-lost" onClick={() => setRec(true)}>I lost access to my wallet</button>}
       <div style={{ height: 24 }} />
       {rec && identity && <RecoverySheet payee={identity} onClose={() => setRec(false)} />}
@@ -216,7 +227,7 @@ export function Tracker() {
       {identity && <PendingChange invite={invite} status={status} identity={identity} />}
       <button className="py-chip" aria-label={`${chip}. Pays to your wallet: ${payTo}. Copy address`} onClick={() => navigator.clipboard?.writeText(payTo).catch(() => undefined)}>
         <span className="ring"><span><WalletFace seed={payTo} size="100%" /></span></span>
-        <span><small>Pays to your wallet</small><span className="mono">{short(payTo, 8, 6)}</span></span>
+        <span><small>Pays to your wallet</small><span className="mono" style={{ wordBreak: 'break-all' }}>{payTo}</span></span>
       </button>
       <p className="py-note">This page updates when the payment lands.</p>
       {invite.local && <p className="t-lbl" style={{ textAlign: 'center', marginTop: 10 }}><Link to={`/invoices/${inv.id}`} className="linkish">Demo: open this as {invite.business}</Link></p>}
