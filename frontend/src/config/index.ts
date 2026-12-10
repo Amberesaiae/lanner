@@ -53,7 +53,7 @@ export class ConfigError extends Error {
 
 /** The one place defaults live. Everything is overridable through VITE_* variables (see .env.example). */
 export const DEFAULTS = {
-  network: { chainId: 44005, name: 'Aevum Testnet', nativeSymbol: 'AEV' },
+  network: { chainId: 44005, name: 'Aevum Testnet', nativeSymbol: 'tQDAY' },
   limits: { perInvoice: '500', perDay: '2000', limitDays: 30, allowanceDays: 7 },
   recentChangeHours: 72,
   pollSeconds: 15,

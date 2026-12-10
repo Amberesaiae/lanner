@@ -9,18 +9,22 @@ export interface Db {
 }
 
 let pool: Db | null = null;
+let opening: Promise<Db> | null = null;
 
 /** Tests: use this database instead of DATABASE_URL. */
-export function setDb(db: Db | null) { pool = db; }
+export function setDb(db: Db | null) { pool = db; opening = null; }
 
-/** Production: DATABASE_URL. One pool per function instance. */
-export async function getDb(): Promise<Db> {
-  if (pool) return pool;
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not set');
+/** Local hosts get a plain connection; everything else must present a valid certificate. Parses the URL: the password or query can't fool it. */
+export function sslFor(url: string): { rejectUnauthorized: true } | undefined {
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase(); } catch { /* unparsable: treat as remote, so TLS stays on */ }
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1' ? undefined : { rejectUnauthorized: true };
+}
+
+async function open(url: string): Promise<Db> {
   const { default: pg } = await import('pg');
-  const p = new pg.Pool({ connectionString: url, max: 3, ssl: /localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: true } });
-  pool = {
+  const p = new pg.Pool({ connectionString: url, max: 3, ssl: sslFor(url) });
+  const db: Db = {
     query: async (sql, params) => (await p.query(sql, params as unknown[])).rows as never,
     async tx(f) {
       const c = await p.connect();
@@ -30,8 +34,17 @@ export async function getDb(): Promise<Db> {
       finally { c.release(); }
     },
   };
-  await migrate(pool);
-  return pool;
+  await migrate(db);
+  return db;
+}
+
+/** Production: DATABASE_URL. One pool per function instance; callers only ever see a migrated pool. */
+export async function getDb(): Promise<Db> {
+  if (pool) return pool;
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL is not set');
+  opening ??= open(url).then((db) => { pool = db; return db; }, (e) => { opening = null; throw e; });
+  return opening;
 }
 
 /** Ordered, idempotent migrations. Append only; never edit a shipped one. */
@@ -86,12 +99,18 @@ export const MIGRATIONS: string[] = [
    )`,
 ];
 
+/** Arbitrary constant: serialises migrations across instances (transaction-scoped advisory lock). */
+const MIGRATE_LOCK = 727_001;
+
 export async function migrate(db: Db) {
-  await db.query('create table if not exists schema_version (n integer primary key)');
-  const done = new Set((await db.query<{ n: number }>('select n from schema_version')).map((r) => r.n));
-  for (let i = 0; i < MIGRATIONS.length; i++) {
-    if (done.has(i)) continue;
-    await db.query(MIGRATIONS[i]!);
-    await db.query('insert into schema_version (n) values ($1) on conflict do nothing', [i]);
-  }
+  await db.tx(async (q) => {
+    await q.query('select pg_advisory_xact_lock($1)', [MIGRATE_LOCK]);
+    await q.query('create table if not exists schema_version (n integer primary key)');
+    const done = new Set((await q.query<{ n: number }>('select n from schema_version')).map((r) => r.n));
+    for (let i = 0; i < MIGRATIONS.length; i++) {
+      if (done.has(i)) continue;
+      await q.query(MIGRATIONS[i]!);
+      await q.query('insert into schema_version (n) values ($1) on conflict do nothing', [i]);
+    }
+  });
 }

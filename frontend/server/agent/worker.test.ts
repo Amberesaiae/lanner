@@ -66,3 +66,29 @@ describe('server agent worker', () => {
     expect(w.ledger.balanceOf(w.wallet)).toBe(0n);
   });
 });
+
+describe('worker hardening (B7, B9)', () => {
+  it('records the payment in the audit log and keeps the lease fresh while it works', async () => {
+    const w = await world(); const db = await testDb();
+    await w.ledger.approvePayee(w.owner, w.payee);
+    await w.chain.pay({ owner: w.owner, ref: '0x' + '01'.padEnd(64, '0') as `0x${string}`, payee: w.payee, amount: U(1) });
+    await saveBusiness(db, w.owner.toLowerCase(), w.snap([w.inv('INV-1', { status: 'paid', paid: { txHash: '0x1', at: 1, by: 'owner', wallet: w.wallet } }), w.inv('INV-2')]), 0);
+    const r = await runAgentOnce({ db, chain: w.chain, agent: w.agentPort, holder: 'run-9', recentChangeMs: 72 * 3_600_000, gasMin: null, leaseMs: 5_000, log: () => {} });
+    expect(r.paid).toBe(1);
+    const acts = (await db.query<{ action: string }>('select action from audit_log order by id')).map((x) => x.action);
+    expect(acts).toContain('payment');
+    expect(await db.query('select 1 from agent_leases')).toHaveLength(0); // released at the end
+  });
+
+  it('stops a business whose lease was taken over mid-run, instead of racing', async () => {
+    const w = await world(); const db = await testDb();
+    await w.ledger.approvePayee(w.owner, w.payee);
+    await saveBusiness(db, w.owner.toLowerCase(), w.snap([w.inv('INV-2')]), 0);
+    const logs: string[] = [];
+    const steal = { ...w.chain, now: async () => { await db.query("update agent_leases set holder = 'thief', until = now() + interval '1 minute'"); return w.chain.now(); } } as never;
+    const chain = Object.assign(Object.create(w.chain), { now: (steal as { now: () => Promise<number> }).now });
+    const r = await runAgentOnce({ db, chain, agent: w.agentPort, holder: 'me', recentChangeMs: 1, gasMin: null, log: (e) => logs.push(e) });
+    expect(r.failed).toBe(1);
+    expect(logs).toContain('agent.business.error');
+  });
+});

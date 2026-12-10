@@ -54,7 +54,8 @@ export class RemoteRepository implements Repository {
   /** Saves are serialised; a 409 reloads the server copy and tells subscribers. */
   save(s: Snapshot): Promise<void> {
     this.current = s;
-    this.queue = this.queue.then(async () => {
+    // A failed save rejects its own caller only; it must not stall every save after it.
+    const run = this.queue.catch(() => undefined).then(async () => {
       if (!s.owner) return;
       const r = await this.call<{ version?: number; error?: string }>('/business', { method: 'PUT', body: JSON.stringify({ snapshot: JSON.parse(encodeSnapshot(this.current)), version: this.version }) });
       if (r.status === 200) { this.version = r.body.version!; return; }
@@ -62,7 +63,8 @@ export class RemoteRepository implements Repository {
       if (r.status === 401) return; // signed out elsewhere: the next action asks to sign in again
       throw new Error(r.body.error ?? 'Could not save');
     });
-    return this.queue;
+    this.queue = run.catch(() => undefined);
+    return run;
   }
 
   subscribe(cb: (s: Snapshot) => void) {

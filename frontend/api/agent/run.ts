@@ -5,7 +5,7 @@ import { toViemChain } from '../../src/adapters/chain/wallets';
 import { getDb } from '../../server/db';
 import { log } from '../../server/http';
 import { agentWallet } from '../../server/agent/signer';
-import { runAgentOnce } from '../../server/agent/worker';
+import { reapStuckRuns, runAgentOnce, startRun } from '../../server/agent/worker';
 
 /**
  * The server-side payables agent, run by a private Vercel Schedule (no public URL; see vercel.json).
@@ -15,18 +15,20 @@ import { runAgentOnce } from '../../server/agent/worker';
 export const POST = handleSchedule(async (meta) => {
   const env = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} is not set`); return v; };
   const db = await getDb();
-  // At most one recorded run per scheduled occurrence: deliveries can repeat.
-  const fresh = await db.query('insert into agent_runs (execution_id) values ($1) on conflict do nothing returning id', [meta.executionId]);
-  if (!fresh.length) { log('agent.run.duplicate', { executionId: meta.executionId }); return; }
+  await reapStuckRuns(db, Number(process.env.AGENT_STUCK_MS ?? 600_000));
+  // At most one recorded run per scheduled occurrence: deliveries can repeat, but a failed one is retried.
+  if (!(await startRun(db, meta.executionId))) { log('agent.run.duplicate', { executionId: meta.executionId }); return; }
 
-  const network = { chainId: Number(env('CHAIN_ID')), name: process.env.CHAIN_NAME ?? 'Aevum Testnet', nativeSymbol: process.env.NATIVE_SYMBOL ?? 'tQDAY', rpcUrl: env('RPC_URL') };
+  const network = { chainId: Number(process.env.CHAIN_ID ?? process.env.VITE_CHAIN_ID ?? 44005), name: process.env.CHAIN_NAME ?? 'Aevum Testnet', nativeSymbol: process.env.NATIVE_SYMBOL ?? 'tQDAY', rpcUrl: env('RPC_URL') };
   const publicClient = createPublicClient({ chain: toViemChain(network), transport: http(network.rpcUrl) });
   const addresses = { token: env('TOKEN_ADDRESS') as `0x${string}`, router: env('ROUTER_ADDRESS') as `0x${string}`, payeeRegistry: env('PAYEE_REGISTRY_ADDRESS') as `0x${string}`, identityRegistry: process.env.IDENTITY_REGISTRY_ADDRESS as `0x${string}` | undefined };
   const deployBlock = BigInt(process.env.DEPLOY_BLOCK ?? 0);
-  const wallet = agentWallet(network, network.rpcUrl);
+  const wallet = await agentWallet(network, network.rpcUrl);
+  const maxLogRange = BigInt(process.env.LOG_BLOCK_RANGE ?? 1000);
+  const receiptTimeoutMs = Number(process.env.RECEIPT_TIMEOUT_MS ?? 60_000);
   const [chain, agent] = await Promise.all([
-    ViemChain.create({ network, publicClient, wallet, addresses, deployBlock }),
-    ViemChain.create({ network, publicClient, wallet, addresses, deployBlock }),
+    ViemChain.create({ network, publicClient, wallet, addresses, deployBlock, maxLogRange, receiptTimeoutMs }),
+    ViemChain.create({ network, publicClient, wallet, addresses, deployBlock, maxLogRange, receiptTimeoutMs }),
   ]);
   try {
     const r = await runAgentOnce({

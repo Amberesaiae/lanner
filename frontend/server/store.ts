@@ -38,6 +38,29 @@ function validate(s: Snapshot, owner: string) {
   }
 }
 
+const CAP = 50;
+/** What a save changed: ids added/removed and status moves (capped), plus the new version and count. Never memos or names. */
+export function diffSummary(before: Map<string, string>, s: Snapshot, version: number) {
+  const added: string[] = [], changed: { id: string; from: string; to: string }[] = [];
+  for (const i of s.invoices) {
+    const was = before.get(i.id);
+    if (was === undefined) added.push(i.id);
+    else if (was !== i.status) changed.push({ id: i.id, from: was, to: i.status });
+  }
+  const now = new Set(s.invoices.map((i) => i.id));
+  const removed = [...before.keys()].filter((id) => !now.has(id));
+  return {
+    version, invoices: s.invoices.length,
+    added: added.slice(0, CAP), removed: removed.slice(0, CAP), changed: changed.slice(0, CAP),
+    truncated: added.length > CAP || removed.length > CAP || changed.length > CAP,
+  };
+}
+
+/** Append one real action to the audit log (payment, login, hold…). */
+export async function recordAudit(db: Db, owner: string, actor: string, action: string, data: Record<string, unknown> = {}) {
+  await db.query('insert into audit_log (owner, actor, action, data) values ($1, $2, $3, $4)', [owner.toLowerCase(), actor, action, JSON.stringify(data)]);
+}
+
 /** Replace the business's data if `expectedVersion` matches; returns the new version. */
 export async function saveBusiness(db: Db, owner: string, s: Snapshot, expectedVersion: number, actor = owner): Promise<number> {
   validate(s, owner);
@@ -47,6 +70,7 @@ export async function saveBusiness(db: Db, owner: string, s: Snapshot, expectedV
     if (cur!.version !== expectedVersion) throw new HttpError(409, 'Your data changed somewhere else. Reload to continue.');
     const next = cur!.version + 1;
     await db.query('update businesses set name = $2, agent_address = $3, version = $4, updated_at = now() where owner = $1', [owner, s.businessName, s.agentAddress?.toLowerCase() ?? null, next]);
+    const before = new Map((await db.query<{ id: string; status: string }>('select id, status from invoices where owner = $1', [owner])).map((r) => [r.id, r.status]));
     const keep = s.invoices.map((i) => i.id);
     await db.query('delete from invoices where owner = $1 and not (id = any($2::text[]))', [owner, keep]);
     for (const i of s.invoices) {
@@ -58,7 +82,7 @@ export async function saveBusiness(db: Db, owner: string, s: Snapshot, expectedV
         [owner, i.id, i.status, i.payee?.toLowerCase() ?? null, JSON.stringify(data)],
       );
     }
-    await db.query('insert into audit_log (owner, actor, action, data) values ($1, $2, $3, $4)', [owner, actor, 'save', JSON.stringify({ version: next, invoices: s.invoices.length })]);
+    await db.query('insert into audit_log (owner, actor, action, data) values ($1, $2, $3, $4)', [owner, actor, 'save', JSON.stringify(diffSummary(before, s, next))]);
     return next;
   });
 }

@@ -29,6 +29,11 @@ export interface CycleDeps {
   recentChangeMs: number;
   /** Below this the agent can't pay its fees. Null when gas doesn't apply (simulation). */
   gasMin: bigint | null;
+  /**
+   * Read the payees' wallet-change logs. The rules only need the last wallet move, which `PayeeChain.lastChangedAt`
+   * already gives; logs are for display. When false they are read only for payees changed within `recentChangeMs`. Default true.
+   */
+  fetchHistory?: boolean;
 }
 
 export interface CycleHooks {
@@ -40,6 +45,19 @@ export interface CycleHooks {
   update(id: string, f: (i: Invoice) => Invoice): Promise<void>;
   /** Structured log line. */
   log?(event: string, data: Record<string, unknown>): void;
+}
+
+/** Logs for one payee. A failing or oversized log query must never stop payments: fall back to the on-chain `lastChangedAt`. */
+async function payeeHistory(d: CycleDeps, addr: Address, c: PayeeChain, now: number): Promise<WalletEvent[]> {
+  const old = c.lastChangedAt !== null && now - c.lastChangedAt > d.recentChangeMs;
+  if (d.fetchHistory === false && old) return [];
+  try {
+    return await d.chain.walletHistory(addr);
+  } catch {
+    // Conservative: treat the last change as a wallet move, so a recent one is held for a person rather than paid blind.
+    if (c.lastChangedAt === null || !c.payoutWallet) return [];
+    return [{ kind: 'rotated', wallet: c.payoutWallet, previous: null, at: c.lastChangedAt, txHash: '0x' as never }];
+  }
 }
 
 export async function readView(d: CycleDeps, s: Snapshot): Promise<ChainView | null> {
@@ -56,7 +74,7 @@ export async function readView(d: CycleDeps, s: Snapshot): Promise<ChainView | n
   const entries = await Promise.all(identities.map(async (a) => {
     const addr = s.invoices.find((i) => i.payee?.toLowerCase() === a)!.payee!;
     const [c, approved] = await Promise.all([chain.payee(addr), chain.isApprovedPayee(owner, addr)]);
-    return [a, { chain: c, history: c.registered ? await chain.walletHistory(addr) : [], approved }] as const;
+    return [a, { chain: c, history: c.registered ? await payeeHistory(d, addr, c, chainNow) : [], approved }] as const;
   }));
   return { chainNow, balance, allowance, intent, paused, spentToday, agentId, agentGas, agentHere, recoveryDelayMs, payees: Object.fromEntries(entries) };
 }

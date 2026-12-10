@@ -45,11 +45,11 @@ class AccountWallet implements WalletAccess {
   async connect(_o: ConnectOptions) { return this.acct.address; }
 }
 
-export function agentWallet(network: Network, rpcUrl: string, remote?: RemoteSigner): WalletAccess {
+export async function agentWallet(network: Network, rpcUrl: string, remote?: RemoteSigner): Promise<WalletAccess> {
   if (remote) return new AccountWallet(remoteAccount(remote), network, rpcUrl);
   const key = process.env.AGENT_PRIVATE_KEY;
   if (!key || !/^0x[0-9a-fA-F]{64}$/.test(key)) throw new Error('AGENT_PRIVATE_KEY is not set (or plug in a RemoteSigner)');
   const w = new LocalKeyWallet(key as Hex, network, rpcUrl);
-  void w.connect({});
+  await w.connect({}); // a failure here must stop the run, not vanish
   return w;
 }

@@ -15,6 +15,21 @@ export interface ViemChainOptions {
   timeTravel?: (ms: number) => Promise<void>;
   /** How often to re-read on new blocks. */
   pollingIntervalMs?: number;
+  /** Widest `eth_getLogs` block range one request may ask for (RPCs commonly cap at 1000-10000). Default 1000. */
+  maxLogRange?: bigint;
+  /** How long to wait for a transaction receipt before giving up. Default 120 s. */
+  receiptTimeoutMs?: number;
+}
+
+/** Runs `fetch(from, to)` over [from, to] in windows of at most `range` blocks, in order. */
+export async function chunkedRange<T>(from: bigint, to: bigint, range: bigint, fetch: (from: bigint, to: bigint) => Promise<T[]>): Promise<T[]> {
+  const size = range > 0n ? range : 1000n;
+  const out: T[] = [];
+  for (let a = from; a <= to; a += size) {
+    const b = a + size - 1n < to ? a + size - 1n : to;
+    out.push(...(await fetch(a, b)));
+  }
+  return out;
 }
 
 const REVERTS = new Set<string>([
@@ -47,6 +62,7 @@ const E = {
   registered: parseAbiItem('event Registered(address indexed payee, address payoutWallet)'),
   rotated: parseAbiItem('event Rotated(address indexed payee, address oldWallet, address newWallet)'),
   finalized: parseAbiItem('event RecoveryFinalized(address indexed payee, address newWallet)'),
+  paid: parseAbiItem('event Paid(bytes32 indexed invoiceId, address indexed payee, address wallet, uint256 amount, address paidBy)'),
 };
 
 /** ChainPort over the deployed contracts. */
@@ -112,27 +128,36 @@ export class ViemChain implements ChainPort {
   }
   async recoveryDelayMs() { return Number(await this.pub.readContract({ address: this.a.payeeRegistry, abi: payeeRegistryAbi, functionName: 'RECOVERY_DELAY' })) * 1000; }
 
+  /** Per-identity cursor: events already read and the last block scanned, so a refresh only reads new blocks. */
+  private historyCursor = new Map<string, { to: bigint; events: WalletEvent[] }>();
+
+  private logs(event: unknown, args: Record<string, unknown>, from: bigint, to: bigint, address: Address) {
+    return chunkedRange(from, to, this.o.maxLogRange ?? 1000n, (a, b) =>
+      this.pub.getLogs({ address, event, args, fromBlock: a, toBlock: b } as never) as unknown as Promise<Array<{ args: Record<string, Address>; blockNumber: bigint; logIndex: number; transactionHash: Hex }>>);
+  }
+
   async walletHistory(identity: Address): Promise<WalletEvent[]> {
-    const fromBlock = this.o.deployBlock ?? 0n;
-    const base = { address: this.a.payeeRegistry, args: { payee: identity }, fromBlock, toBlock: 'latest' as const };
-    const [reg, rot, fin] = await Promise.all([
-      this.pub.getLogs({ ...base, event: E.registered }),
-      this.pub.getLogs({ ...base, event: E.rotated }),
-      this.pub.getLogs({ ...base, event: E.finalized }),
-    ]);
+    const key = identity.toLowerCase();
+    const cur = this.historyCursor.get(key);
+    const latest = await this.pub.getBlockNumber();
+    const fromBlock = cur ? cur.to + 1n : this.o.deployBlock ?? 0n;
+    if (cur && fromBlock > latest) return cur.events;
+    const q = (event: unknown) => this.logs(event, { payee: identity }, fromBlock, latest, this.a.payeeRegistry);
+    const [reg, rot, fin] = await Promise.all([q(E.registered), q(E.rotated), q(E.finalized)]);
     const all = [
       ...reg.map((l) => ({ l, kind: 'registered' as const, wallet: l.args.payoutWallet!, previous: null as Address | null })),
       ...rot.map((l) => ({ l, kind: 'rotated' as const, wallet: l.args.newWallet!, previous: l.args.oldWallet as Address })),
       ...fin.map((l) => ({ l, kind: 'recovered' as const, wallet: l.args.newWallet!, previous: null as Address | null })),
     ].sort((x, y) => Number(x.l.blockNumber! - y.l.blockNumber!) || x.l.logIndex! - y.l.logIndex!);
     const blocks = new Map<bigint, number>();
-    const out: WalletEvent[] = [];
-    let last: Address | null = null;
+    const out: WalletEvent[] = [...(cur?.events ?? [])];
+    let last: Address | null = out.length ? out[out.length - 1]!.wallet : null;
     for (const e of all) {
       if (!blocks.has(e.l.blockNumber!)) blocks.set(e.l.blockNumber!, Number((await this.pub.getBlock({ blockNumber: e.l.blockNumber! })).timestamp) * 1000);
       out.push({ kind: e.kind, wallet: e.wallet, previous: e.kind === 'recovered' ? last : e.previous, at: blocks.get(e.l.blockNumber!)!, txHash: e.l.transactionHash! });
       last = e.wallet;
     }
+    this.historyCursor.set(key, { to: latest, events: out });
     return out;
   }
 
@@ -160,10 +185,8 @@ export class ViemChain implements ChainPort {
   }
 
   async findPayment(ref: Hex, owner?: Address): Promise<PaymentReceipt | null> {
-    const logs = await this.pub.getLogs({
-      address: this.a.router, event: parseAbiItem('event Paid(bytes32 indexed invoiceId, address indexed payee, address wallet, uint256 amount, address paidBy)'),
-      args: { invoiceId: ref }, fromBlock: this.o.deployBlock ?? 0n, toBlock: 'latest',
-    });
+    const latest = await this.pub.getBlockNumber();
+    const logs = await this.logs(E.paid, { invoiceId: ref }, this.o.deployBlock ?? 0n, latest, this.a.router);
     for (const l of [...logs].reverse()) {
       const r = await this.receipt(l.transactionHash!);
       if (r && (!owner || r.owner?.toLowerCase() === owner.toLowerCase())) return r;
@@ -180,7 +203,7 @@ export class ViemChain implements ChainPort {
       await this.o.wallet.ensureChain();
       const sim = await this.pub.simulateContract({ account: this.o.wallet.signerFor(account), address, abi, functionName, args } as never);
       const hash = await wallet.writeContract(sim.request as never);
-      const receipt = await this.pub.waitForTransactionReceipt({ hash, pollingInterval: 50 });
+      const receipt = await this.pub.waitForTransactionReceipt({ hash, pollingInterval: 50, timeout: this.o.receiptTimeoutMs ?? 120_000 });
       if (receipt.status !== 'success') throw new ChainRevert('TransferFailed');
       const block = await this.pub.getBlock({ blockNumber: receipt.blockNumber });
       return { hash, at: Number(block.timestamp) * 1000, result: sim.result };
@@ -222,7 +245,7 @@ export class ViemChain implements ChainPort {
       // Wallets word "not enough gas" differently; check it ourselves so the app gets one clear error.
       if ((await this.pub.getBalance({ address: account })) < amount) throw new ChainRevert('InsufficientBalance');
       const hash = await wallet.sendTransaction({ account: this.o.wallet.signerFor(account), to, value: amount, chain: wallet.chain } as never);
-      const r = await this.pub.waitForTransactionReceipt({ hash, pollingInterval: 50 });
+      const r = await this.pub.waitForTransactionReceipt({ hash, pollingInterval: 50, timeout: this.o.receiptTimeoutMs ?? 120_000 });
       const block = await this.pub.getBlock({ blockNumber: r.blockNumber });
       return { hash, at: Number(block.timestamp) * 1000 };
     } catch (e) {

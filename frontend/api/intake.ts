@@ -1,22 +1,25 @@
 // Vercel Function: POST /api/intake { text } → invoice draft. Needs ANTHROPIC_API_KEY on the project.
 // The app only calls it when VITE_INTAKE_API=/api/intake; without it, intake runs on rules in the browser.
+// Signed-in owners only: it is a paid model call.
 import Anthropic from '@anthropic-ai/sdk';
 import { IntakeError, extractDraft } from '../server/intake';
-import { HttpError, clientKey, rateLimit } from '../server/http';
+import { HttpError, handler, json, rateLimit, readJson, requireSameOrigin, requireSession } from '../server/http';
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+/** Body cap: the text limit is 20 k characters, so anything much larger is refused before parsing. */
+export const INTAKE_MAX_BYTES = 64_000;
 
-export async function POST(request: Request): Promise<Response> {
-  try { rateLimit(`intake:${clientKey(request)}`, 10, 60_000); } catch (e) { return json({ error: (e as HttpError).message }, 429); }
-  if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'Email reading by model is not configured on this deployment.' }, 503);
-  let body: { text?: unknown };
-  try { body = await request.json(); } catch { return json({ error: 'Expected JSON.' }, 400); }
+export const POST = handler(async (request) => {
+  requireSameOrigin(request);
+  const s = requireSession(request);
+  rateLimit(`intake:${s.address}`, Number(process.env.INTAKE_PER_MIN ?? 10), 60_000);
+  if (!process.env.ANTHROPIC_API_KEY) throw new HttpError(503, 'Email reading by model is not configured on this deployment.');
+  const body = await readJson<{ text?: unknown }>(request, INTAKE_MAX_BYTES);
   try {
     return json(await extractDraft(body.text));
   } catch (e) {
-    if (e instanceof IntakeError) return json({ error: e.message }, e.status);
-    if (e instanceof Anthropic.RateLimitError) return json({ error: 'Busy, try again shortly.' }, 429);
-    if (e instanceof Anthropic.APIError) return json({ error: 'The model service failed.' }, 502);
-    return json({ error: 'Unexpected error.' }, 500);
+    if (e instanceof IntakeError) throw new HttpError(e.status, e.message);
+    if (e instanceof Anthropic.RateLimitError) throw new HttpError(429, 'Busy, try again shortly.');
+    if (e instanceof Anthropic.APIError) throw new HttpError(502, 'The model service failed.');
+    throw e;
   }
-}
+});
