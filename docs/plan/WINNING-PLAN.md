@@ -3,6 +3,7 @@
 Written 10 Dec 2026, 23:40 UTC. **Submissions close 11 Dec, 08:00 UTC: about 8 h 20 min from now.** Submit by
 **06:30 UTC** (the portal slows near the deadline). Demo Day for the top 5: 15 Dec, 06:00 UTC, live.
 
+Full rules and production checklist: `docs/research/hackathon-criteria-full.md` (note: the DoraHacks form requires a demo video).
 Companion documents: `docs/plan/RUST.md` (Rust build), `docs/research/innovation-2026-12-10.md` (research and
 sources), `docs/handoff/UI-REMAINING.md` (UI work for the next agent), `docs/review/*` (the three reviews).
 
