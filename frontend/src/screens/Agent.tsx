@@ -68,7 +68,7 @@ export function Agent() {
         ) : (
           <>
             <Button variant="ink" icon="pause" onClick={() => run(view.paused ? actions.resume : actions.pause, view.paused ? 'Payments resumed' : 'Paused. Every payment now needs a person.')}>{view.paused ? 'Resume' : 'Pause'}</Button>
-            <Button variant="sand" onClick={() => setRevoke(true)}>Revoke</Button>
+            <Button variant="line" onClick={() => setRevoke(true)}>Revoke</Button>
           </>
         )}
       </div>

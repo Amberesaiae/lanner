@@ -26,7 +26,7 @@ export function Device({ children }: { children: ReactNode }) {
   const api = useRef<ToastApi>({
     say: (text) => show({ kind: 'say', text }, 2600),
     fail: (e) => show({ kind: 'fail', text: describeError(e) }, 4200),
-    rich: (rich) => show({ kind: 'rich', rich }, 4000),
+    rich: (rich) => show({ kind: 'rich', rich }, rich.action ? 10000 : 4000),
   }).current;
   const r = msg?.kind === 'rich' ? msg.rich : null;
   return (

@@ -1,4 +1,4 @@
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { WalletFace, type Mood } from './WalletFace';
 import { Icon, type IconName } from './Icon';
@@ -72,7 +72,7 @@ const FACE_PX = { sm: 34, xl: 56, md: 38 } as const;
 export function Avatar({ name, verify = 'none', size, wallet }: { name: string; verify?: Verify; size?: 'sm' | 'xl'; wallet?: string | null }) {
   const cls = verify === 'hold' ? 'hold' : verify === 'new' ? 'new' : '';
   return (
-    <div className={`av face ${size ?? ''} ${cls}`} aria-label={name}>
+    <div className={`av face ${size ?? ''} ${cls}`} role="img" aria-label={name}>
       <WalletFace seed={wallet || name} size={FACE_PX[size ?? 'md']} mood={MOOD[verify]} />
       {verify !== 'none' && (
         <span className="vb">
@@ -142,15 +142,28 @@ export function Stepper({ steps }: { steps: { title: string; sub?: ReactNode; st
 
 /* Sheet -------------------------------------------------------------- */
 export function Sheet({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const prev = document.activeElement as HTMLElement | null;
+    const box = ref.current;
+    const focusables = () => Array.from(box?.querySelectorAll<HTMLElement>('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])') ?? []).filter((n) => !n.hasAttribute('disabled'));
+    (focusables()[1] ?? focusables()[0] ?? box)?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'Tab') return;
+      const f = focusables();
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); prev?.focus?.(); };
   }, [onClose]);
   return (
     <>
       <div className="dim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref} tabIndex={-1}>
         <div className="grab" />
         <div className="sheet-h">
           {title ? <h2 className="t-h2">{title}</h2> : <span />}

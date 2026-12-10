@@ -19,7 +19,7 @@ export function supportedWallets(walletConnect: boolean) {
 export function WalletLogos({ walletConnect, label }: { walletConnect: boolean; label?: string }) {
   const list = supportedWallets(walletConnect);
   return (
-    <div className="w3-row" aria-label={label ?? `Works with ${list.map((w) => w.name).join(', ')}`}>
+    <div className="w3-row" role="group" aria-label={label ?? `Works with ${list.map((w) => w.name).join(', ')}`}>
       <span className="w3-stack" aria-hidden>
         {list.map(({ name, Icon }) => <span key={name} className="w3-disc" title={name}><Icon size={22} variant="branded" /></span>)}
       </span>

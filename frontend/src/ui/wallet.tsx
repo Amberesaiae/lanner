@@ -8,7 +8,7 @@ const plainChars = (a: string): DiffChar[] => [...a].map((ch) => ({ ch, differs:
 
 function AddrRows({ chars, width, wide }: { chars: DiffChar[]; width: number; wide?: boolean }) {
   return (
-    <div className={`wc-addr ${wide ? 'wide' : ''}`} aria-label={chars.map((c) => c.ch).join('')}>
+    <div className={`wc-addr ${wide ? 'wide' : ''}`} role="img" aria-label={chars.map((c) => c.ch).join('')}>
       {toRows(chars, width).map((row, i) => (
         <div key={i} aria-hidden>
           {row.map((c, j) => (c.differs ? <mark key={j}>{c.ch}</mark> : <Fragment key={j}>{c.ch}</Fragment>))}
@@ -74,7 +74,7 @@ export function WalletPair(props: {
         chars={d.b}
         seed={props.onInvoice.address}
       />
-      <div className="wc-ne" aria-label={`${d.changed} characters differ`}>≠</div>
+      <div className="wc-ne" role="alert" aria-label={`${d.changed} characters differ`}>≠</div>
     </div>
   );
 }

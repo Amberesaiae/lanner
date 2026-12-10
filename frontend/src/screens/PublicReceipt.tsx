@@ -65,11 +65,12 @@ export function PublicReceipt() {
         <div><span>Invoice</span><b>{id}</b></div>
         <div><span>Payer</span><b className="mono">{r.owner ? short(r.owner) : '—'}</b></div>
         <div><span>Transaction</span><b className="mono">{short(r.txHash)}
-          <button aria-label="Copy transaction hash" onClick={async () => toast.say((await copyText(r.txHash)) ? 'Transaction hash copied' : 'Copy failed')}><Icon name="copy" size={16} /></button></b></div>
+          <button aria-label="Copy transaction hash" onClick={async () => toast.say((await copyText(r.txHash)) ? 'Transaction hash copied' : 'Copy failed')}><Icon name="copy" size={16} /><span>Copy</span></button></b></div>
+        <div><span>Network</span><b>{app.services.config.network.name} · chain {app.services.config.network.chainId}</b></div>
       </div>
       <div className="pr-actions">
         {explorer && <a className="open" href={explorer} target="_blank" rel="noreferrer">Open in explorer ↗</a>}
-        <button className="cp" aria-label="Copy receipt link" onClick={copyLink}><Icon name="copy" size={20} /></button>
+        <button className="cp" aria-label="Copy receipt link" onClick={copyLink}><Icon name="copy" size={20} /><span>Copy link</span></button>
       </div>
       {app.onboarded && <div className="pr-more"><Button variant="ghost" size="md" onClick={() => nav('/receipts')}>Back to receipts</Button></div>}
       <p className="pr-foot">This page reads the record straight from the chain. Lanner can’t edit it, and neither can anyone else.</p>

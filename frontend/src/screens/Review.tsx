@@ -52,7 +52,7 @@ export function Review() {
       <div className="pad" style={{ marginTop: 20 }}>
         <h1 className="t-title" style={{ fontSize: 38, lineHeight: 1 }}>{held ? <>{m.headline[0]}{m.headline[1] && <>{' '}<br />{m.headline[1]}</>}</> : inv.status === 'rejected' ? 'You rejected this invoice' : 'Waiting for the payee'}</h1>
         <p className="t-body" style={{ marginTop: 10 }}>{held ? m.sub : 'Nothing has been sent.'}</p>
-        {held && <img src="/art/empty-held-payment.png" alt="" width={170} style={{ display: 'block', margin: '14px auto 0' }} />}
+        {held && !m.wallets && <img src="/art/empty-held-payment.png" alt="" width={170} style={{ display: 'block', margin: '14px auto 0' }} />}
       </div>
 
       <div className="pad" style={{ marginTop: 18 }}>
@@ -91,6 +91,7 @@ export function Review() {
       <div className="foot">
         {held && (
           <>
+            {m.wallets?.kind === 'pair' && <p className="foot-warn" role="note">The wallet changed. Compare both addresses before you pay.</p>}
             <Button disabled={m.primary.action === 'wait'} onClick={primary}>{m.primary.label}</Button>
             {m.secondary.map((s) => <Button key={s.label} variant="ghost" size="md" onClick={() => secondary(s.action)}>{s.label}</Button>)}
           </>

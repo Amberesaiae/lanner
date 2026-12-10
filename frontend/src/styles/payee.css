@@ -83,3 +83,6 @@
 .pr-more { margin: 10px 12px 0; }
 .pr-foot { margin: 16px 24px 24px; font: 400 12px/1.5 var(--f-app); color: var(--fg2); text-align: center; }
 .pr-actions .cp:only-child { width: 100%; }
+
+.pr-facts b button { gap: 4px; align-items: center; grid-auto-flow: column; font: 600 12px var(--f-app); min-height: 44px; min-width: 44px; }
+.pr-actions .cp { width: auto; padding: 0 18px; grid-auto-flow: column; gap: 8px; font: 600 15px var(--f-app); }

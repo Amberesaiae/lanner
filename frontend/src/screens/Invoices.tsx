@@ -87,7 +87,7 @@ export function Invoices() {
                   <button key={i.id} className="ls-row" onClick={() => setLink(i.id)}>
                     <span className="ls-q" aria-hidden>?</span>
                     <span className="ls-who"><b>{i.payeeName}</b><span>{invoiceLine(i).line}</span></span>
-                    <span className="ls-amt"><b className="num">{fmt.amount(i.amount)}</b><u>Get link</u></span>
+                    <span className="ls-amt"><b className="num">{fmt.amount(i.amount).split(".")[0]}<small className="dec">{fmt.amount(i.amount).includes(".") ? "." + fmt.amount(i.amount).split(".")[1] : ""}</small></b><u>Get link</u></span>
                   </button>
                 ))}
               </div>
@@ -102,7 +102,7 @@ export function Invoices() {
                   <Link key={i.id} to={`/receipt/${i.paid!.txHash}`} className="ls-row">
                     <span className="ls-face"><Avatar name={i.payeeName} wallet={i.claimedWallet ?? i.payee ?? i.paid?.wallet} /></span>
                     <span className="ls-who"><b>{i.payeeName}</b><span>Paid by {i.paid!.by === 'agent' ? 'Lanner AI' : 'you'} · {fmt.relative(i.paid!.at)}</span></span>
-                    <span className="ls-amt"><b className="num">{fmt.amount(i.amount)}</b></span>
+                    <span className="ls-amt"><b className="num">{fmt.amount(i.amount).split(".")[0]}<small className="dec">{fmt.amount(i.amount).includes(".") ? "." + fmt.amount(i.amount).split(".")[1] : ""}</small></b></span>
                   </Link>
                 ))}
               </div>
@@ -123,7 +123,7 @@ function HeldRow({ invoice: i }: { invoice: Invoice }) {
     <Link to={`/invoices/${i.id}`} className="ls-row">
       <span className="ls-face"><Avatar name={i.payeeName} wallet={i.claimedWallet ?? i.payee ?? i.paid?.wallet} /></span>
       <span className="ls-who"><b>{i.payeeName}</b><span className="amber">{line}</span></span>
-      <span className="ls-amt"><b className="num">{fmt.amount(i.amount)}</b><small>{i.id}</small></span>
+      <span className="ls-amt"><b className="num">{fmt.amount(i.amount).split(".")[0]}<small className="dec">{fmt.amount(i.amount).includes(".") ? "." + fmt.amount(i.amount).split(".")[1] : ""}</small></b><small>{i.id}</small></span>
     </Link>
   );
 }

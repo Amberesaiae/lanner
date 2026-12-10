@@ -2,7 +2,7 @@
 .ls-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ls-title { margin: 0; font: 800 34px/1 var(--f-disp); font-variation-settings: 'wdth' 78; letter-spacing: -0.01em; }
 .ls-sub { margin: 6px 0 0; font: 400 14px/1.4 var(--f-app); color: var(--fg2); }
-.ls-pill { height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--ink); color: #fff; font: 600 14px var(--f-app); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.ls-pill { height: 44px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--ink); color: #fff; font: 600 14px var(--f-app); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .ls-pill-wide { width: 100%; height: 52px; border-radius: 26px; font-size: 16px; justify-content: center; }
 
 .ls-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 16px 18px; border-radius: 22px; background: var(--yellow); color: var(--ink); }
@@ -12,7 +12,7 @@
 .ls-sum .m { font: 500 10px var(--f-mono); letter-spacing: -0.02em; color: #3d3300; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .ls-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.ls-chip { height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 500 13px var(--f-app); cursor: pointer; }
+.ls-chip { min-height: 44px;height: 44px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 500 13px var(--f-app); cursor: pointer; }
 .ls-chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
 
 .ls-h { padding: 22px 20px 8px; font: 700 13px var(--f-app); color: var(--fg2); }
@@ -64,3 +64,5 @@
 .ls-empty .ls-pill { margin-top: 26px; }
 .ls-hint { margin: 22px 12px 0; padding: 16px; border-radius: 20px; border: 1.5px dashed #b89a2e; display: flex; gap: 12px; align-items: center; font: 400 13px/1.4 var(--f-app); color: var(--fg2); }
 .ls-hint .ls-q { width: 40px; height: 40px; }
+.ls-amt .dec { opacity: .5; font-size: inherit; font-weight: inherit; }
+.ls-amt b { font-variant-numeric: tabular-nums; }
