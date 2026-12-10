@@ -13,7 +13,7 @@ describe('onboarding', () => {
   it('walks a new business from welcome to a working home', async () => {
     const u = userEvent.setup();
     const { services } = await mount('fresh', '/welcome');
-    await ready(/get paid by the wallet/i);
+    await ready(/get paid in stablecoins/i);
     await u.click(screen.getByRole('button', { name: 'Create account' }));
     await u.click(await screen.findByRole('button', { name: /connect wallet/i }));
     await u.type(await screen.findByLabelText('Business name'), 'Acme Ltd');

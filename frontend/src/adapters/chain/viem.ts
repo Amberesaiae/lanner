@@ -1,7 +1,7 @@
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, erc20Abi, getAddress, parseAbiItem, parseEventLogs, type PublicClient } from 'viem';
 import { ChainRevert, NoWallet, Unsupported, UserRejected, type RevertCode } from '../../domain/errors';
 import type { Address, Hex, Intent, Network, PayeeChain, PaymentReceipt, TokenInfo, TxResult, WalletEvent } from '../../domain/types';
-import type { ChainPort, ConnectOptions } from '../../ports/chain';
+import type { ChainPort, ConnectOptions, PayCheck } from '../../ports/chain';
 import { identityRegistryAbi, payeeRegistryAbi, routerAbi } from './abi.generated';
 import type { WalletAccess } from './wallets';
 
@@ -20,7 +20,7 @@ export interface ViemChainOptions {
 const REVERTS = new Set<string>([
   'IntentNotFound', 'IntentExpired', 'NotAuthorized', 'OwnerPaused', 'PayeeNotRegistered', 'ZeroAmount', 'ExceedsPerInvoiceCap',
   'ExceedsDailyCap', 'InvoiceAlreadyPaid', 'TransferFailed', 'ZeroAddress', 'AlreadyRegistered', 'NotRegistered', 'InvalidSignature',
-  'NoPendingRecovery', 'RecoveryTooEarly', 'NotCurrentWallet', 'AgentNotFound',
+  'NoPendingRecovery', 'RecoveryTooEarly', 'NotCurrentWallet', 'AgentNotFound', 'PayeeNotApproved', 'NotPayee', 'RecoveryPending',
 ]);
 
 /** Turn anything viem or a wallet throws into the app's own errors. */
@@ -85,6 +85,7 @@ export class ViemChain implements ChainPort {
 
   /* reads */
   balanceOf(owner: Address) { return this.pub.readContract({ address: this.a.token, abi: erc20Abi, functionName: 'balanceOf', args: [owner] }); }
+  nativeBalanceOf(a: Address) { return this.pub.getBalance({ address: a }); }
   allowanceOf(owner: Address) { return this.pub.readContract({ address: this.a.token, abi: erc20Abi, functionName: 'allowance', args: [owner, this.a.router] }); }
   async intentOf(owner: Address): Promise<Intent | null> {
     const [agent, maxPerInvoice, maxPerDay, expiry, exists] = await this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'intentOf', args: [owner] });
@@ -92,6 +93,7 @@ export class ViemChain implements ChainPort {
   }
   isPaused(owner: Address) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'isPaused', args: [owner] }); }
   spentToday(owner: Address) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'spentToday', args: [owner] }); }
+  isApprovedPayee(owner: Address, payee: Address) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'isApprovedPayee', args: [owner, payee] }); }
   isPaid(owner: Address, ref: Hex) { return this.pub.readContract({ address: this.a.router, abi: routerAbi, functionName: 'isPaid', args: [owner, ref] }); }
   async payee(identity: Address): Promise<PayeeChain> {
     const r = (functionName: 'isRegistered' | 'payoutWalletOf' | 'walletLastChangedAt' | 'rotationNonce') =>
@@ -193,8 +195,42 @@ export class ViemChain implements ChainPort {
   setIntent(i: Intent) { return this.router('setIntent', [i.agent, i.maxPerInvoice, i.maxPerDay, BigInt(Math.floor(i.expiry / 1000))]); }
   clearIntent() { return this.router('clearIntent'); }
   pause() { return this.router('pause'); }
+  approvePayee(p: Address) { return this.router('approvePayee', [p]); }
+  revokePayee(p: Address) { return this.router('revokePayee', [p]); }
   unpause() { return this.router('unpause'); }
   pay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }) { return this.router('pay', [a.owner, a.ref, a.payee, a.amount]); }
+
+  async simulatePay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }): Promise<PayCheck> {
+    const account = this.o.wallet.account();
+    if (!account) throw new NoWallet();
+    try {
+      // Pin one block so the dry run and the wallet we report describe the same chain state.
+      const blockNumber = await this.pub.getBlockNumber();
+      await this.pub.simulateContract({ account: this.o.wallet.signerFor(account), address: this.a.router, abi: routerAbi, functionName: 'pay', args: [a.owner, a.ref, a.payee, a.amount], blockNumber } as never);
+      const wallet = await this.pub.readContract({ address: this.a.payeeRegistry, abi: payeeRegistryAbi, functionName: 'payoutWalletOf', args: [a.payee], blockNumber });
+      return { ok: true, wallet, amount: a.amount };
+    } catch (e) {
+      return { ok: false, error: translateError(e) };
+    }
+  }
+  async sendNative(to: Address, amount: bigint): Promise<TxResult> {
+    const wallet = this.o.wallet.client();
+    const account = this.o.wallet.account();
+    if (!wallet || !account) throw new NoWallet();
+    try {
+      await this.o.wallet.ensureChain();
+      // Wallets word "not enough gas" differently; check it ourselves so the app gets one clear error.
+      if ((await this.pub.getBalance({ address: account })) < amount) throw new ChainRevert('InsufficientBalance');
+      const hash = await wallet.sendTransaction({ account: this.o.wallet.signerFor(account), to, value: amount, chain: wallet.chain } as never);
+      const r = await this.pub.waitForTransactionReceipt({ hash, pollingInterval: 50 });
+      const block = await this.pub.getBlock({ blockNumber: r.blockNumber });
+      return { hash, at: Number(block.timestamp) * 1000 };
+    } catch (e) {
+      const t = translateError(e);
+      if (!(t instanceof ChainRevert) && /insufficient funds|enough funds/i.test(t.message)) throw new ChainRevert('InsufficientBalance');
+      throw t;
+    }
+  }
 
   registerPayee(w: Address) { return this.registry('register', [w]); }
   async rotateWallet(newWallet: Address, signer?: Address) {
@@ -218,6 +254,14 @@ export class ViemChain implements ChainPort {
   requestRecovery(p: Address, w: Address) { return this.registry('requestRecovery', [p, w]); }
   vetoRecovery(p: Address) { return this.registry('vetoRecovery', [p]); }
   finalizeRecovery(p: Address) { return this.registry('finalizeRecovery', [p]); }
+
+  async signMessage(message: string) {
+    const wallet = this.o.wallet.client();
+    const account = this.o.wallet.account();
+    if (!wallet || !account) throw new NoWallet();
+    try { return await wallet.signMessage({ account: this.o.wallet.signerFor(account), message }); }
+    catch (e) { throw translateError(e); }
+  }
 
   async registerAgent(uri: string) {
     if (!this.a.identityRegistry) throw new Unsupported('Agent identity');

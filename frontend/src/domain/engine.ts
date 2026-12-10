@@ -2,7 +2,7 @@ import { decide, type RuleContext } from './rules';
 import { sameAddress } from './invoice';
 import type { Intent, Invoice, PayeeChain, WalletEvent } from './types';
 
-export interface PayeeView { chain: PayeeChain; history: WalletEvent[] }
+export interface PayeeView { chain: PayeeChain; history: WalletEvent[]; /** Owner approved this payee on-chain, so the agent may pay them. */ approved?: boolean }
 
 export interface EngineContext {
   now: number;
@@ -49,7 +49,7 @@ export function reconcile(invoices: Invoice[], c: EngineContext): EngineResult {
       if (inv.status !== 'awaiting-payee') out = { ...inv, status: 'awaiting-payee', hold: undefined };
     } else {
       const ctx: RuleContext = {
-        invoice: inv, payee: view.chain, history: view.history, paidBefore: paidBefore.has(inv.payee.toLowerCase()),
+        invoice: inv, payee: view.chain, history: view.history, paidBefore: view.approved ?? paidBefore.has(inv.payee.toLowerCase()),
         intent: c.intent, paused: c.paused, spentToday: spent, balance, allowance, now: c.now, recentChangeMs: c.recentChangeMs,
       };
       const d = decide(ctx);
@@ -79,6 +79,8 @@ export function holdFromRevert(code: string): import('./types').HoldReason {
     case 'InsufficientAllowance':
     case 'InsufficientBalance': return 'funds';
     case 'PayeeNotRegistered': return 'unregistered';
+    case 'PayeeNotApproved': return 'new-payee';
+    case 'RecoveryPending': return 'recovery-pending';
     default: return 'agent-inactive';
   }
 }

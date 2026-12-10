@@ -2,11 +2,11 @@ import { keccak256, stringToHex } from 'viem';
 import { privateKeyToAddress } from 'viem/accounts';
 import { NoWallet } from '../../domain/errors';
 import type { Address, Hex, Intent, Network, PayeeChain, PaymentReceipt, TokenInfo, TxResult, WalletEvent } from '../../domain/types';
-import type { ChainPort, ConnectOptions } from '../../ports/chain';
+import type { ChainPort, ConnectOptions, PayCheck } from '../../ports/chain';
 import { SimulatedLedger } from './ledger';
 
 /** A stable, fake-but-valid address for a label. Demo accounts and seeds are derived, never typed in. */
-export const deriveAddress = (label: string): Address => privateKeyToAddress(keccak256(stringToHex(`lanner-demo:${label}`)));
+export const deriveAddress = (label: string): Address => privateKeyToAddress(keccak256(stringToHex(`spritepay-demo:${label}`)));
 
 const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
@@ -61,11 +61,13 @@ export class DemoChain implements ChainPort {
 
   /* reads */
   async balanceOf(a: Address) { return this.ledger.balanceOf(a); }
+  async nativeBalanceOf(a: Address) { return this.ledger.nativeBalanceOf(a); }
   async allowanceOf(a: Address) { return this.ledger.allowanceOf(a); }
   async intentOf(a: Address): Promise<Intent | null> { return this.ledger.intentOf(a); }
   async isPaused(a: Address) { return this.ledger.isPaused(a); }
   async spentToday(a: Address) { return this.ledger.spentToday(a); }
   async isPaid(o: Address, ref: Hex) { return this.ledger.isPaid(o, ref); }
+  async isApprovedPayee(o: Address, p: Address) { return this.ledger.isApprovedPayee(o, p); }
   async payee(i: Address): Promise<PayeeChain> { return this.ledger.payee(i); }
   async walletHistory(i: Address): Promise<WalletEvent[]> { return this.ledger.walletHistory(i); }
   async agentIdOf(w: Address) { return this.ledger.agentIdOf(w); }
@@ -94,8 +96,20 @@ export class DemoChain implements ChainPort {
   setIntent(i: Intent) { return this.write((s) => this.ledger.setIntent(s, i)); }
   clearIntent() { return this.write((s) => this.ledger.clearIntent(s)); }
   pause() { return this.write((s) => this.ledger.pause(s)); }
+  approvePayee(p: Address) { return this.write((s) => this.ledger.approvePayee(s, p)); }
+  revokePayee(p: Address) { return this.write((s) => this.ledger.revokePayee(s, p)); }
   unpause() { return this.write((s) => this.ledger.unpause(s)); }
   pay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }) { return this.write((s) => this.ledger.pay(s, a.owner, a.ref, a.payee, a.amount)); }
+
+  async simulatePay(a: { owner: Address; ref: Hex; payee: Address; amount: bigint }): Promise<PayCheck> {
+    const sender = this.me();
+    try {
+      return { ok: true, wallet: this.ledger.checkPay(sender, a.owner, a.ref, a.payee, a.amount), amount: a.amount };
+    } catch (e) {
+      return { ok: false, error: e as Error };
+    }
+  }
+  sendNative(to: Address, amount: bigint) { return this.write((s) => this.ledger.sendNative(s, to, amount)); }
 
   /* payee */
   registerPayee(w: Address) { return this.write((s) => this.ledger.register(s, w)); }
@@ -105,6 +119,12 @@ export class DemoChain implements ChainPort {
   requestRecovery(p: Address, w: Address) { return this.write((s) => this.ledger.requestRecovery(s, p, w)); }
   vetoRecovery(p: Address) { return this.write((s) => this.ledger.vetoRecovery(s, p)); }
   finalizeRecovery(p: Address) { return this.write((s) => this.ledger.finalizeRecovery(s, p)); }
+
+  /** Simulated people don't hold keys; the demo never signs in to a server. */
+  async signMessage(message: string): Promise<`0x${string}`> {
+    this.me();
+    return keccak256(stringToHex(`demo-signature:${this.acct}:${message}`));
+  }
 
   async registerAgent(uri: string) {
     const sender = this.me();

@@ -20,6 +20,21 @@ export interface AppConfig {
     /** A wallet rotation younger than this makes the agent hand the payment to a person. */
     recentChangeMs: number;
   };
+  /**
+   * Chain mode: who holds the agent's key. "browser" = a testnet key this browser generates and keeps,
+   * so the agent really pays on its own; "external" = the owner enters an agent wallet run elsewhere.
+   */
+  agentMode: 'browser' | 'external' | 'server';
+  /** Chain mode: the agent's gas, in native units. Below `min` it stops and asks for a top-up of `topUp`. */
+  agentGas: { min: string; topUp: string };
+  /** Chain mode: ConnectKit's wallet picker, or the bare injected wallet (window.ethereum). */
+  walletUi: 'connectkit' | 'injected';
+  /** Optional: enables WalletConnect (mobile wallets) in the ConnectKit picker. */
+  walletConnectProjectId: string | null;
+  /** Chain mode: where the business's data lives. "local" = this browser; "remote" = the SpritePay backend (/api). */
+  dataStore: 'local' | 'remote';
+  /** Optional endpoint that reads pasted emails with a model. Rules-only when unset. */
+  intakeApi: string | null;
   /** Chain polling interval. 0 disables polling. */
   pollMs: number;
   /** Demo only: simulated network latency. */
@@ -42,6 +57,7 @@ export const DEFAULTS = {
   limits: { perInvoice: '500', perDay: '2000', limitDays: 30, allowanceDays: 7 },
   recentChangeHours: 72,
   pollSeconds: 15,
+  agentGas: { min: '0.002', topUp: '0.02' },
   demoLatencyMs: 650,
   demoToken: { symbol: 'tUSD8', decimals: 6 },
 } as const;
@@ -91,6 +107,15 @@ export function parseConfig(env: Env): AppConfig {
     return raw;
   };
 
+  const agentMode = (get('VITE_AGENT_MODE') ?? 'browser') as AppConfig['agentMode'];
+  if (!['browser', 'external', 'server'].includes(agentMode)) issues.push(`VITE_AGENT_MODE must be "browser", "external" or "server" (got "${agentMode}")`);
+  const gasMin = amount('VITE_AGENT_GAS_MIN', DEFAULTS.agentGas.min);
+  const gasTopUp = amount('VITE_AGENT_GAS_TOPUP', DEFAULTS.agentGas.topUp);
+  if (Number(gasTopUp) < Number(gasMin)) issues.push('VITE_AGENT_GAS_TOPUP must be at least VITE_AGENT_GAS_MIN');
+
+  const walletUi = (get('VITE_WALLET_UI') ?? 'connectkit') as AppConfig['walletUi'];
+  if (walletUi !== 'connectkit' && walletUi !== 'injected') issues.push(`VITE_WALLET_UI must be "connectkit" or "injected" (got "${walletUi}")`);
+
   const chain = source === 'chain';
   const rpcUrl = get('VITE_RPC_URL');
   if (chain && !rpcUrl) issues.push('VITE_RPC_URL is required when VITE_DATA_SOURCE=chain');
@@ -125,10 +150,16 @@ export function parseConfig(env: Env): AppConfig {
       allowanceDays: num('VITE_ALLOWANCE_DAYS', DEFAULTS.limits.allowanceDays, 1),
     },
     rules: { recentChangeMs: num('VITE_RECENT_CHANGE_HOURS', DEFAULTS.recentChangeHours, 0) * 3_600_000 },
+    agentMode,
+    intakeApi: get('VITE_INTAKE_API') ?? null,
+    dataStore: get('VITE_DATA_STORE') === 'remote' ? 'remote' : 'local',
+    walletUi,
+    walletConnectProjectId: get('VITE_WALLETCONNECT_PROJECT_ID') ?? null,
+    agentGas: { min: gasMin, topUp: gasTopUp },
     pollMs: num('VITE_POLL_SECONDS', DEFAULTS.pollSeconds, 0) * 1000,
     demoLatencyMs: num('VITE_DEMO_LATENCY_MS', DEFAULTS.demoLatencyMs, 0),
     demoToken: { symbol: get('VITE_TOKEN_SYMBOL') ?? DEFAULTS.demoToken.symbol, decimals: num('VITE_TOKEN_DECIMALS', DEFAULTS.demoToken.decimals, 0) },
-    storageKey: get('VITE_STORAGE_KEY') ?? `lanner.${source}.${chainId}`,
+    storageKey: get('VITE_STORAGE_KEY') ?? `spritepay.${source}.${chainId}`,
   };
 }
 
