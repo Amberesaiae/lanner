@@ -1,25 +1,15 @@
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Avatar, Button, Group, IconButton, Pic } from '../ui/primitives';
+import { Avatar, Button, Group, IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { WalletBlock, WalletPair, plain } from '../ui/wallet';
-import { ConfirmSheet, CustodySheet, InviteLinkSheet, PaySheet } from './Sheets';
+import { ConfirmSheet, CustodySheet, InviteLinkSheet } from './Sheets';
 import { LimitsSheet } from './LimitsSheet';
 import { Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { invoiceById } from '../state/selectors';
 import { reviewModel } from '../state/review';
-import { dayShort } from '../domain/format';
-import type { HoldReason } from '../domain/types';
-
-/** The illustration that shows what went wrong. Only the look-alike pair carries meaning on its own, so only it has alt text. */
-const REASON_ART: Partial<Record<HoldReason, { name: string; w: number; alt: string }>> = {
-  'wallet-mismatch': { name: 'lookalike-pair', w: 132, alt: 'Two wallet addresses that look the same but differ in the middle' },
-  'recent-change': { name: 'rotate-wallet', w: 96, alt: '' },
-  'recovery-pending': { name: 'recovery-lock', w: 96, alt: '' },
-  funds: { name: 'allowance-tap', w: 96, alt: '' },
-  'agent-inactive': { name: 'agent-paused', w: 88, alt: '' },
-};
+import { dayShort, short } from '../domain/format';
 
 /** The hero screen: verdict → evidence → action. What it says depends on why the agent stopped. */
 export function Review() {
@@ -59,14 +49,10 @@ export function Review() {
         <span />
       </div>
 
-      {held && m.reason && REASON_ART[m.reason] && (
-        <div className="pad" style={{ marginTop: 14 }}>
-          <Pic className="art" name={REASON_ART[m.reason]!.name} alt={REASON_ART[m.reason]!.alt} width={REASON_ART[m.reason]!.w} style={{ display: 'block' }} />
-        </div>
-      )}
       <div className="pad" style={{ marginTop: 20 }}>
         <h1 className="t-title" style={{ fontSize: 38, lineHeight: 1 }}>{held ? <>{m.headline[0]}{m.headline[1] && <>{' '}<br />{m.headline[1]}</>}</> : inv.status === 'rejected' ? 'You rejected this invoice' : 'Waiting for the payee'}</h1>
         <p className="t-body" style={{ marginTop: 10 }}>{held ? m.sub : 'Nothing has been sent.'}</p>
+        {held && <img src="/art/empty-held-payment.png" alt="" width={170} style={{ display: 'block', margin: '14px auto 0' }} />}
       </div>
 
       <div className="pad" style={{ marginTop: 18 }}>
@@ -113,9 +99,10 @@ export function Review() {
       </div>
 
       {sheet === 'pay' && registeredWallet && (
-        <PaySheet invoiceId={inv.id} expectedWallet={registeredWallet} amountLabel={fmt.amount(inv.amount)} who={who}
+        <ConfirmSheet title={`Pay ${fmt.amount(inv.amount)} ${fmt.symbol}?`} action="Pay now"
+          body={`This goes to ${short(registeredWallet)}, the wallet ${who} registered. The contract can’t send it anywhere else.`}
           onClose={() => setSheet(null)}
-          onPaid={(hash) => { toast.say(`Paid ${inv.payeeName}`); nav(`/receipt/${hash}`, { replace: true }); }} />
+          onConfirm={async () => { const tx = await actions.payNow(inv.id); toast.say(`Paid ${inv.payeeName}`); nav(`/receipt/${tx.hash}`, { replace: true }); }} />
       )}
       {sheet === 'reject' && <ConfirmSheet title={`Reject ${inv.id}?`} body={`Nothing is sent. ${inv.payeeName} isn’t notified automatically, so let them know.`} action="Reject invoice" onClose={() => setSheet(null)} onConfirm={async () => { await actions.reject(inv.id); toast.say('Invoice rejected'); nav('/invoices'); }} />}
       {sheet === 'custody' && <CustodySheet wallet={registeredWallet} onClose={() => setSheet(null)} />}

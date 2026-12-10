@@ -26,10 +26,10 @@ export function PayEntry() {
       if (/^https?:\/\//.test(raw)) { const u = new URL(raw); if (u.pathname.startsWith('/pay/')) { nav(u.pathname + u.search); return; } }
       if (snapshot.invoices.some((i) => i.id === raw)) { nav(`/pay/${encodeURIComponent(raw)}`); return; }
     } catch { /* fall through */ }
-    setErr('That doesn’t look like an invoice link from SpritePay.');
+    setErr('That doesn’t look like an invoice link from Lanner.');
   };
   return (
-    <div className="screen" style={{ background: 'var(--canvas)' }}>
+    <div className="screen" style={{ background: '#fff1c2' }}>
       <div className="pad"><IconButton icon="back" label="Back" onClick={() => nav('/welcome')} /></div>
       <div className="pad" style={{ marginTop: 18 }}><Art name="signature-pen" width={110} /></div>
       <form className="pad stack" style={{ marginTop: 14 }} onSubmit={go}>
@@ -51,6 +51,7 @@ function RecoverySheet({ payee, onClose }: { payee: Address; onClose: () => void
   const delay = view?.recoveryDelayMs;
   return (
     <Sheet title="I lost access to my wallet" onClose={onClose}>
+      <img src="/art/empty-recovery.png" alt="" width={130} style={{ display: 'block', margin: '4px auto 0' }} />
       <p className="t-body" style={{ marginTop: 8 }}>Name a new wallet. After a public waiting period{delay ? ` of ${Math.round(delay / 3_600_000)} hours` : ''}, it becomes your payout wallet, unless your current wallet stops it first.</p>
       <div style={{ marginTop: 14 }}><Field id="rec" label="New payout wallet" className="mono-in" placeholder="0x…" value={w} onChange={(e) => setW(e.target.value.trim())} hint={w && !isAddress(w) ? 'That isn’t a valid address.' : undefined} /></div>
       {error && <p className="inline-err" role="alert">{error}</p>}
@@ -63,7 +64,7 @@ function RecoverySheet({ payee, onClose }: { payee: Address; onClose: () => void
 }
 
 function BadLink() {
-  return <ErrorState art="link-broken" title="This invoice link isn’t valid" body="Ask the business to send it again. The link has to be copied in full." />;
+  return <ErrorState title="This invoice link isn’t valid" body="Ask the business to send it again. The link has to be copied in full." />;
 }
 
 /** The payee's view of what they are asked to sign (flow F2/F3). */
@@ -93,7 +94,7 @@ export function Invite() {
   const walletOk = isAddress(wallet);
 
   return (
-    <div className="screen has-foot" style={{ background: 'var(--canvas)' }}>
+    <div className="screen has-foot" style={{ background: '#fff1c2' }}>
       <div style={{ textAlign: 'center', marginTop: 8 }}>
         <div style={{ display: 'grid', placeItems: 'center' }}><Avatar name={invite.business || '?'} size="xl" /></div>
         <div style={{ font: '500 15px var(--f-app)', marginTop: 10, color: 'var(--fg2)' }}>{invite.business} {mismatch ? 'asked you to confirm a new wallet for' : 'wants to pay you'}</div>
@@ -114,7 +115,7 @@ export function Invite() {
       {mismatch ? (
         <div className="pad" style={{ marginTop: 18 }}>
           <WalletPair labels={['Registered', 'Invoice']} onFile={{ address: registered!, who: 'Your wallet today', tag: 'Signed' }} onInvoice={{ address: inv.claimedWallet!, signed: false, who: 'What the invoice asks for' }} />
-          <p className="t-body" style={{ fontSize: 13, color: 'var(--deep)', marginTop: 14 }}>If this new wallet is yours, confirm it with your current wallet. If not, ignore this: money only goes to the wallet you registered.</p>
+          <p className="t-body" style={{ fontSize: 13, color: 'var(--black)', marginTop: 14 }}>If this new wallet is yours, confirm it with your current wallet. If not, ignore this: money only goes to the wallet you registered.</p>
         </div>
       ) : (
         <div className="pad" style={{ marginTop: 76, position: 'relative' }}>
@@ -128,11 +129,11 @@ export function Invite() {
 
       {error && <p className="inline-err" role="alert" style={{ margin: '12px 20px 0' }}>{error}</p>}
       <div className="pad" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
-        <p className="t-body" style={{ fontSize: 13, color: 'var(--deep)', display: 'flex', gap: 10 }}><Icon name="shield" size={20} className="shield" />After this, nobody can send your money anywhere else. Not {invite.business}’s agent, and not an email.</p>
+        <p className="t-body" style={{ fontSize: 13, color: 'var(--black)', display: 'flex', gap: 10 }}><Icon name="shield" size={20} className="shield" />After this, nobody can send your money anywhere else. Not {invite.business}’s agent, and not an email.</p>
         {identity && connected && <button className="linkish" onClick={() => setRec(true)}>I lost access to my wallet</button>}
       </div>
 
-      <div className="foot" style={{ background: 'var(--canvas)' }}>
+      <div className="foot" style={{ background: 'linear-gradient(to top,#fff1c2 70%,rgba(255,241,194,0))' }}>
         {!connected && <Button loading={busy} onClick={async () => { await run(() => app.actions.connectPayee(inv)); }}>Connect wallet</Button>}
         {connected && !mismatch && <Button loading={busy} disabled={!walletOk} onClick={async () => { const r = await run(() => app.actions.registerPayout(inv.id, wallet as Address)); if (r.ok) { toast.say('Wallet registered'); nav(`/pay/${encodeURIComponent(id)}/status${location.search}`); } }}>Sign my wallet</Button>}
         {connected && mismatch && <Button loading={busy} onClick={async () => { const r = await run(() => app.actions.confirmWallet(identity!, inv.claimedWallet!)); if (r.ok) { toast.say('New wallet confirmed'); status.reload(); } }}>Confirm the new wallet</Button>}
@@ -156,7 +157,7 @@ function PendingChange({ invite, status, identity }: { invite: Invite; status: R
         <div><b>Someone asked to move your payout wallet</b><span>To {short(r.newWallet)}. {ready ? 'The waiting period is over.' : `It takes effect in ${fmt.countdown(r.executableAt)}.`} Not you? Stop it with your current wallet.</span></div>
         <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
           <Button size="sm" variant="ink" loading={busy} onClick={async () => { const x = await run(() => actions.vetoRecovery(identity)); if (x.ok) { toast.say('Stopped'); status.reload(); } }}>That wasn’t me, stop it</Button>
-          {ready && <Button size="sm" variant="mist" loading={busy} onClick={async () => { const x = await run(() => actions.finalizeRecovery(identity)); if (x.ok) status.reload(); }}>Finish the change</Button>}
+          {ready && <Button size="sm" variant="sand" loading={busy} onClick={async () => { const x = await run(() => actions.finalizeRecovery(identity)); if (x.ok) status.reload(); }}>Finish the change</Button>}
         </div>
         {error && <p className="inline-err">{error}</p>}
       </div>
@@ -220,14 +221,14 @@ export function Paid() {
   const p = status.payment;
   if (!p) return <Navigate to={`/pay/${encodeURIComponent(id)}/status${location.search}`} replace />;
   return (
-    <div className="screen has-foot" style={{ background: 'var(--lime)' }}>
+    <div className="screen has-foot" style={{ background: 'var(--yellow)' }}>
       <div style={{ height: 330, display: 'grid', placeItems: 'center' }}><Art name="coin-stack" width={240} float /></div>
       <div className="pad" style={{ textAlign: 'center' }}>
-        <div style={{ font: '600 15px var(--f-app)', color: 'var(--deep)' }}>You received</div>
+        <div style={{ font: '600 15px var(--f-app)', color: 'var(--black)' }}>You received</div>
         <div className="num" style={{ font: '800 56px/1.05 var(--f-disp)', letterSpacing: '-.035em', marginTop: 6 }}>{app.fmt.amount(p.amount)}</div>
-        <div style={{ font: '400 14px var(--f-app)', color: 'var(--deep)', marginTop: 8 }}>from {invite.business}, {app.fmt.relative(p.at)}</div>
+        <div style={{ font: '400 14px var(--f-app)', color: 'var(--black)', marginTop: 8 }}>from {invite.business}, {app.fmt.relative(p.at)}</div>
       </div>
-      <div className="foot" style={{ background: 'linear-gradient(to top,var(--lime) 70%,rgba(145,255,44,0))' }}>
+      <div className="foot" style={{ background: 'linear-gradient(to top,var(--yellow) 70%,rgba(245,197,24,0))' }}>
         <WalletChip label="Paid to your wallet" address={p.wallet} display={short(p.wallet, 8, 6)} />
         <Button variant="ink" onClick={() => nav(`/receipt/${p.txHash}`)}>View receipt</Button>
       </div>

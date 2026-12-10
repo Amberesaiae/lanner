@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Deploy SpritePay's contracts. Default target: Aevum Testnet with the real tUSD8.
+// Deploy Lanner's contracts. Default target: Aevum Testnet with the real tUSD8.
 //
 //   DEPLOYER_PRIVATE_KEY=0x… npm run deploy              # Aevum Testnet
 //   DEPLOYER_PRIVATE_KEY=0x… npm run deploy -- --local   # a local node with a mock token

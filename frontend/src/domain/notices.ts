@@ -1,7 +1,7 @@
 import type { ChainView } from '../state/app';
 
 export interface Notice {
-  id: 'agent-gas' | 'paused' | 'no-limits' | 'expired' | 'expiring' | 'allowance' | 'balance';
+  id: 'paused' | 'no-limits' | 'expired' | 'expiring' | 'allowance' | 'balance';
   tone: 'hold' | 'info';
   title: string;
   body: string;
@@ -11,24 +11,13 @@ export interface Notice {
 const DAY = 86_400_000;
 
 /** What needs the owner's attention before any invoice does. Pure: easy to test, easy to extend. */
-export interface NoticeOptions {
-  /** Below this the agent can't pay for its own transactions. Null when gas doesn't apply. */
-  agentGasMin?: bigint | null;
-  nativeSymbol?: string;
-}
-
-const ether = (wei: bigint) => (Number(wei) / 1e18).toLocaleString('en-US', { maximumFractionDigits: 4 });
-
-export function deriveNotices(v: ChainView | null, fmt: { amount(u: bigint): string; symbol: string }, o: NoticeOptions = {}): Notice[] {
+export function deriveNotices(v: ChainView | null, fmt: { amount(u: bigint): string; symbol: string }): Notice[] {
   if (!v) return [];
   const out: Notice[] = [];
   const act = { label: 'Open agent', to: '/agent' };
   if (!v.intent) {
     out.push({ id: 'no-limits', tone: 'hold', title: 'Your agent has no limits', body: 'Sign spending limits so it can pay routine invoices.', action: act });
     return out;
-  }
-  if (v.agentGas !== null && o.agentGasMin != null && v.agentGas < o.agentGasMin) {
-    out.push({ id: 'agent-gas', tone: 'hold', title: 'Your agent is out of gas', body: `It has ${ether(v.agentGas)} ${o.nativeSymbol ?? ''} for fees, so payments wait for you. Top it up from the agent screen.`.replace(' ,', ','), action: { label: 'Top up', to: '/agent' } });
   }
   if (v.paused) out.push({ id: 'paused', tone: 'hold', title: 'Payments are paused', body: 'Every invoice now waits for you.', action: { label: 'Resume', to: '/agent' } });
   if (v.chainNow > v.intent.expiry) out.push({ id: 'expired', tone: 'hold', title: 'Your agent’s limits have expired', body: 'Sign new limits to let it pay again.', action: act });

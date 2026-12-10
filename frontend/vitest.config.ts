@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   test: {
-    include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     exclude: ['src/**/*.chain.test.ts', 'node_modules'],
     environment: 'node',
     environmentMatchGlobs: [['src/**/*.dom.test.tsx', 'jsdom']],

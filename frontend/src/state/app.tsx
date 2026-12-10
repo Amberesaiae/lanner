@@ -1,16 +1,31 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { reconcile, holdFromRevert } from '../domain/engine';
 import { ChainRevert, NoWallet, Unsupported, WrongAccount } from '../domain/errors';
 import { nextInvoiceId, sameAddress, toInvoiceRef } from '../domain/invoice';
 import { encodeInvite } from '../domain/share';
-import type { Address, Hex, Invoice, Snapshot, TokenInfo, TxResult } from '../domain/types';
+import type { Address, Hex, Intent, Invoice, Snapshot, TokenInfo, TxResult, PayeeChain, WalletEvent } from '../domain/types';
 import { emptySnapshot } from '../ports/repository';
-import { runCycle, type ChainView } from '../agent/cycle';
 import type { PayCheck } from '../ports/chain';
 import type { Services } from '../services';
 import { formatAmount, formatWhole } from '../domain/amounts';
 import { relative, dueLabel, countdown } from '../domain/format';
 
-export type { ChainView } from '../agent/cycle';
+/** Everything read from the chain for the signed-in business. Refreshed, never edited. */
+export interface ChainView {
+  chainNow: number;
+  balance: bigint;
+  allowance: bigint;
+  intent: Intent | null;
+  paused: boolean;
+  spentToday: bigint;
+  agentId: bigint | null;
+  /** The agent wallet's gas, when this app runs the agent on a real chain. */
+  agentGas: bigint | null;
+  /** True when this app holds the key for the agent the owner authorised, so it can pay on its own. */
+  agentHere: boolean;
+  recoveryDelayMs: number;
+  payees: Record<string, { chain: PayeeChain; history: WalletEvent[] } | undefined>;
+}
 
 export interface InvoiceInput {
   payeeName: string;
@@ -98,13 +113,61 @@ export function AppProvider({ services, children }: { services: Services; childr
 
   /* ───────── reading the chain and letting the agent work ───────── */
   const doRefresh = useCallback(async () => {
-    const r = await runCycle(
-      { chain, agent, recentChangeMs: config.rules.recentChangeMs, gasMin: services.agentGas?.min ?? null },
-      snap.current,
-      { onView: setView, saveAll: (invoices) => commit({ ...snap.current, invoices }), update: setInvoice },
-    );
-    if (!r.view) setView(null);
-    if (r.again) again.current = true;
+    const s = snap.current;
+    const owner = s.owner;
+    if (!owner) { setView(null); return; }
+    const identities = [...new Set(s.invoices.map((i) => i.payee?.toLowerCase()).filter(Boolean) as string[])];
+    const [chainNow, balance, allowance, intent, paused, spentToday, recoveryDelayMs] = await Promise.all([
+      chain.now(), chain.balanceOf(owner), chain.allowanceOf(owner), chain.intentOf(owner), chain.isPaused(owner), chain.spentToday(owner), chain.recoveryDelayMs(),
+    ]);
+    const agentId = s.agentAddress ? await chain.agentIdOf(s.agentAddress) : null;
+    const agentHere = !!agent && !!s.agentAddress && sameAddress(agent.account(), s.agentAddress);
+    const agentGas = agentHere && services.agentGas ? await chain.nativeBalanceOf(s.agentAddress!) : null;
+    const gasOk = agentGas === null || agentGas >= services.agentGas!.min;
+    const entries = await Promise.all(identities.map(async (a) => {
+      const addr = s.invoices.find((i) => i.payee?.toLowerCase() === a)!.payee!;
+      const c = await chain.payee(addr);
+      return [a, { chain: c, history: c.registered ? await chain.walletHistory(addr) : [] }] as const;
+    }));
+    const v: ChainView = { chainNow, balance, allowance, intent, paused, spentToday, agentId, agentGas, agentHere, recoveryDelayMs, payees: Object.fromEntries(entries) };
+    setView(v);
+
+    // Anything paid on-chain that we haven't recorded (another tab, another device).
+    let invoices = snap.current.invoices;
+    for (const inv of invoices.filter((i) => i.status !== 'paid' && i.status !== 'rejected' && i.payee)) {
+      if (await chain.isPaid(owner, toInvoiceRef(inv.id))) {
+        const r = await chain.findPayment(toInvoiceRef(inv.id), owner);
+        if (r) invoices = invoices.map((i) => (i.id === inv.id ? { ...i, status: 'paid', hold: undefined, paid: { txHash: r.txHash, at: r.at, by: sameAddress(r.paidBy, owner) ? 'owner' : 'agent', wallet: r.wallet } } : i));
+      }
+    }
+
+    const res = reconcile(invoices, {
+      now: chainNow, recentChangeMs: config.rules.recentChangeMs, intent, paused, spentToday, balance, allowance, payees: v.payees, agentCanPay: agentHere && gasOk,
+    });
+    if (res.changed || invoices !== snap.current.invoices) await commit({ ...snap.current, invoices: res.invoices });
+
+    // The agent pays what is routine, one at a time, with its own key.
+    for (const inv of res.pay) {
+      const view = v.payees[inv.payee!.toLowerCase()]!;
+      try {
+        // Pre-flight with the agent's own key: the chain must confirm the exact wallet the engine judged.
+        // If the payee rotated in between, a person looks at it instead.
+        const check = await agent!.simulatePay({ owner, ref: toInvoiceRef(inv.id), payee: inv.payee!, amount: inv.amount });
+        if (!check.ok) throw check.error;
+        if (!sameAddress(check.wallet, view.chain.payoutWallet)) {
+          await setInvoice(inv.id, (i) => ({ ...i, status: 'held', hold: { reason: 'recent-change', at: chainNow } }));
+          again.current = true;
+          continue;
+        }
+        const tx = await agent!.pay({ owner, ref: toInvoiceRef(inv.id), payee: inv.payee!, amount: inv.amount });
+        const r = await chain.receipt(tx.hash);
+        await setInvoice(inv.id, (i) => ({ ...i, status: 'paid', hold: undefined, paid: { txHash: tx.hash, at: tx.at, by: 'agent', wallet: r?.wallet ?? view.chain.payoutWallet! } }));
+      } catch (e) {
+        if (e instanceof ChainRevert) await setInvoice(inv.id, (i) => ({ ...i, status: 'held', hold: { reason: holdFromRevert(e.code), at: chainNow } }));
+        else throw e;
+      }
+      again.current = true; // spend changed, look again
+    }
   }, [agent, chain, commit, config.rules.recentChangeMs, services.agentGas, setInvoice]);
 
   const refresh = useCallback(async () => {
@@ -161,12 +224,6 @@ export function AppProvider({ services, children }: { services: Services; childr
       refresh,
       async connectOwner() {
         const a = await chain.connect();
-        if (repo.signIn) {
-          // Remote store: prove wallet ownership once, then load this owner's business from the server.
-          await repo.signIn(a, (m) => chain.signMessage(m));
-          const s = await repo.load();
-          snap.current = s; setSnapshot(s);
-        }
         const cur = snap.current.owner;
         if (cur && !sameAddress(cur, a)) { await chain.connect({ as: cur }).catch(() => undefined); throw new WrongAccount(cur); }
         if (!cur) await mutate((s) => ({ ...s, owner: a }));
@@ -188,7 +245,7 @@ export function AppProvider({ services, children }: { services: Services; childr
       },
       async registerAgentIdentity() {
         if (!agent || !sameAddress(agent.account(), snap.current.agentAddress)) throw new Unsupported('Registering the agent’s identity from here');
-        return after(agent.registerAgent(`agent://spritepay/payables/${snap.current.owner}`));
+        return after(agent.registerAgent(`agent://lanner/payables/${snap.current.owner}`));
       },
       async fundAgent() {
         const to = snap.current.agentAddress;

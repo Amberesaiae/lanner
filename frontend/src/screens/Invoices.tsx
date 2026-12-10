@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Group, SectionHeader, Segmented, IconButton } from '../ui/primitives';
+import { Group, IconButton, SectionHeader, Segmented } from '../ui/primitives';
 import { Art } from '../ui/primitives';
 import { EmptyState, Loading } from '../ui/shell';
 import { useApp } from '../state/app';
 import { needsYou, paidInvoices, paidThisWeek, queued, sumAmount, waitingOnPayee } from '../state/selectors';
-import { HeldCard, InvoiceRow } from './Home';
+import { InvoiceRow } from './Home';
 import { InviteLinkSheet, RequestSheet } from './Sheets';
 
 type Tab = 'all' | 'needs' | 'paid';
@@ -28,11 +28,11 @@ export function Invoices() {
     <div className="screen has-tabs">
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 className="t-title">Invoices</h1>
-        <IconButton lime icon="add" label="Request an invoice" onClick={() => setReq(true)} />
+        <IconButton yellow icon="add" label="Request an invoice" onClick={() => setReq(true)} />
       </div>
 
       {empty ? (
-        <EmptyState art={<Art name="request" width={150} float />} title="No invoices yet" body="Request an invoice and send the payee a link. They register their wallet once, and you’re set." />
+        <EmptyState art={<Art name="empty-no-invoices" width={170} float />} title="No invoices yet" body="Request an invoice and send the payee a link. They register their wallet once, and you’re set." />
       ) : (
         <>
           <div className="pad" style={{ marginTop: 16 }}>
@@ -40,14 +40,14 @@ export function Invoices() {
               <div className="band-k">Waiting on you</div>
               <div className="band-v num">{fmt.amount(sumAmount(needs))}<small>{fmt.symbol}</small></div>
               <div className="bar3" aria-hidden>
-                <i style={{ flex: needs.length || 0.0001, background: 'var(--marigold)' }} />
-                <i style={{ flex: waiting.length + ready.length || 0.0001, background: '#8b918e' }} />
-                <i style={{ flex: week || 0.0001, background: 'var(--lime)' }} />
+                <i style={{ flex: needs.length || 0.0001, background: 'var(--warn)' }} />
+                <i style={{ flex: waiting.length + ready.length || 0.0001, background: '#111111' }} />
+                <i style={{ flex: week || 0.0001, background: 'var(--yellow)' }} />
               </div>
               <div className="legend" style={{ flexWrap: 'wrap', gap: '4px 14px' }}>
-                <span><i style={{ background: 'var(--marigold)' }} />Held <b>{needs.length}</b></span>
-                <span><i style={{ background: '#8b918e' }} />Waiting on payee <b>{waiting.length + ready.length}</b></span>
-                <span><i style={{ background: 'var(--lime)' }} />Paid this week <b>{week}</b></span>
+                <span><i style={{ background: 'var(--warn)' }} />Held <b>{needs.length}</b></span>
+                <span><i style={{ background: '#111111' }} />Waiting on payee <b>{waiting.length + ready.length}</b></span>
+                <span><i style={{ background: 'var(--yellow)' }} />Paid this week <b>{week}</b></span>
               </div>
             </div>
           </div>
@@ -57,19 +57,19 @@ export function Invoices() {
           {show('needs') && (
             <>
               <SectionHeader meta={`${needs.length} invoice${needs.length === 1 ? '' : 's'}`}>Needs you</SectionHeader>
-              {needs.length ? <div className="hlist">{needs.map((i) => <HeldCard key={i.id} invoice={i} />)}</div> : <Group><div className="t-body" style={{ padding: '18px 0' }}>Nothing is held. Your agent is handling it.</div></Group>}
+              <Group>{needs.length ? needs.map((i) => <InvoiceRow key={i.id} invoice={i} />) : <div className="t-body" style={{ padding: '18px 0' }}>Nothing is held. Your agent is handling it.</div>}</Group>
             </>
           )}
           {show('waiting') && waiting.length + ready.length > 0 && (
             <>
               <SectionHeader meta="Tap for the link">Waiting on payee</SectionHeader>
-              <div className="hlist">{[...ready, ...waiting].map((i) => <InvoiceRow key={i.id} invoice={i} onClick={() => setLink(i.id)} />)}</div>
+              <Group>{[...ready, ...waiting].map((i) => <InvoiceRow key={i.id} invoice={i} onClick={() => setLink(i.id)} />)}</Group>
             </>
           )}
           {show('paid') && paid.length > 0 && (
             <>
               <SectionHeader meta="Latest">Paid</SectionHeader>
-              <div className="hlist">{paid.slice(0, tab === 'paid' ? 30 : 3).map((i) => <InvoiceRow key={i.id} invoice={i} />)}</div>
+              <Group>{paid.slice(0, tab === 'paid' ? 30 : 3).map((i) => <InvoiceRow key={i.id} invoice={i} />)}</Group>
             </>
           )}
         </>

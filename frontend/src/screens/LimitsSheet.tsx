@@ -10,7 +10,7 @@ import type { Address } from '../domain/types';
 
 const DAY = 86_400_000;
 const dateInput = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const input: React.CSSProperties = { width: 110, height: 36, border: '1.5px solid var(--mist)', borderRadius: 12, padding: '0 10px', font: '700 15px var(--f-app)', textAlign: 'right', background: '#fff', color: 'var(--ink)' };
+const input: React.CSSProperties = { width: 110, height: 36, border: '1.5px solid var(--sand)', borderRadius: 12, padding: '0 10px', font: '700 15px var(--f-app)', textAlign: 'right', background: '#fff', color: 'var(--ink)' };
 
 function Row({ icon, label, children }: { icon: IconName; label: string; children: React.ReactNode }) {
   return (
@@ -72,15 +72,15 @@ export function LimitsSheet({ agent, onClose, onSigned, focus }: { agent?: Addre
         <Row icon="clock" label="Per day"><input aria-label="Max per day" inputMode="decimal" style={input} value={perDay} onChange={(e) => setPerDay(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
         <Row icon="wallet" label="Allowance"><input aria-label="Spending allowance" inputMode="decimal" style={input} value={allowance} onChange={(e) => setAllowance(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
         <Row icon="calendar" label="Expires"><input aria-label="Limits expire on" type="date" style={{ ...input, width: 140 }} value={expiry} min={dateInput(now + DAY)} onChange={(e) => setExpiry(e.target.value)} /></Row>
-        <Row icon="shield" label="Only signed payees"><span className="chip lime" style={{ height: 24 }}>Always on</span></Row>
+        <Row icon="shield" label="Only signed payees"><span className="chip yellow" style={{ height: 24 }}>Always on</span></Row>
       </Group>
       {!lockedAgent && (
         <div style={{ marginTop: 12 }}>
           <Field id="agent-addr" label="Agent wallet" className="mono-in" placeholder="0x…" value={agentAddr} onChange={(e) => setAgentAddr(e.target.value.trim())} hint={agentAddr && !isAddress(agentAddr) ? 'That isn’t a valid address.' : 'The wallet your payables agent signs with.'} />
         </div>
       )}
-      <div style={{ marginTop: 14, background: 'var(--deep)', color: '#fff', borderRadius: 22, padding: '16px 18px', font: '500 14px/1.5 var(--f-app)' }}>
-        Your agent can pay up to <b style={{ color: 'var(--lime)' }}>{a ? formatAmount(a, dec, 0) : '0'} {token.symbol} per invoice</b> and <b style={{ color: 'var(--lime)' }}>{d ? formatAmount(d, dec, 0) : '0'} a day</b>, until {Number.isFinite(exp) ? dayShort(exp) : '…'}, only to payees who registered their own wallet.
+      <div style={{ marginTop: 14, background: 'var(--black)', color: '#fff', borderRadius: 22, padding: '16px 18px', font: '500 14px/1.5 var(--f-app)' }}>
+        Your agent can pay up to <b style={{ color: 'var(--yellow)' }}>{a ? formatAmount(a, dec, 0) : '0'} {token.symbol} per invoice</b> and <b style={{ color: 'var(--yellow)' }}>{d ? formatAmount(d, dec, 0) : '0'} a day</b>, until {Number.isFinite(exp) ? dayShort(exp) : '…'}, only to payees who registered their own wallet.
       </div>
       {step > 0 && (
         <div className="txlist" aria-live="polite">

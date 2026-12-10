@@ -3,9 +3,6 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { Boot } from './boot';
 import './styles.css';
-import { installErrorReporting } from './lib/report';
-
-installErrorReporting();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

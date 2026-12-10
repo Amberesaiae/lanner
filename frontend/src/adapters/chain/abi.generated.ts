@@ -75,11 +75,6 @@ export const routerAbi = [
   },
   {
     "inputs": [],
-    "name": "PayeeNotApproved",
-    "type": "error"
-  },
-  {
-    "inputs": [],
     "name": "PayeeNotRegistered",
     "type": "error"
   },
@@ -205,44 +200,6 @@ export const routerAbi = [
     "type": "event"
   },
   {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "owner",
-        "type": "address"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "payee",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "bool",
-        "name": "approved",
-        "type": "bool"
-      }
-    ],
-    "name": "PayeeApprovalSet",
-    "type": "event"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "payee",
-        "type": "address"
-      }
-    ],
-    "name": "approvePayee",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
     "inputs": [],
     "name": "clearIntent",
     "outputs": [],
@@ -282,30 +239,6 @@ export const routerAbi = [
       {
         "internalType": "bool",
         "name": "exists",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "owner",
-        "type": "address"
-      },
-      {
-        "internalType": "address",
-        "name": "payee",
-        "type": "address"
-      }
-    ],
-    "name": "isApprovedPayee",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
         "type": "bool"
       }
     ],
@@ -407,19 +340,6 @@ export const routerAbi = [
     "inputs": [
       {
         "internalType": "address",
-        "name": "payee",
-        "type": "address"
-      }
-    ],
-    "name": "revokePayee",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
         "name": "agent",
         "type": "address"
       },
@@ -513,17 +433,7 @@ export const payeeRegistryAbi = [
   },
   {
     "inputs": [],
-    "name": "NotPayee",
-    "type": "error"
-  },
-  {
-    "inputs": [],
     "name": "NotRegistered",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "RecoveryPending",
     "type": "error"
   },
   {
@@ -535,11 +445,6 @@ export const payeeRegistryAbi = [
       }
     ],
     "name": "RecoveryTooEarly",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "Reentrancy",
     "type": "error"
   },
   {
@@ -1039,7 +944,7 @@ export const identityRegistryAbi = [
     "inputs": [
       {
         "internalType": "string",
-        "name": "uri",
+        "name": "metadataURI",
         "type": "string"
       }
     ],

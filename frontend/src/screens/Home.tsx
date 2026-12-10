@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Avatar, Group, IconButton, SectionHeader, Pic } from '../ui/primitives';
+import { Avatar, Group, IconButton, SectionHeader } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
-import { Loading, useToast } from '../ui/shell';
+import { AgentFab, Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { needsYou } from '../state/selectors';
 import { deriveNotices } from '../domain/notices';
@@ -11,73 +11,53 @@ import { short } from '../domain/format';
 import { PayeesSheet, RequestSheet } from './Sheets';
 import type { Invoice } from '../domain/types';
 
-/** Every list row: name and amount, then one tinted pill and quiet sub-values (OKX asset-list grammar). */
 export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: string; onClick?: () => void }) {
   const { fmt } = useApp();
   const { line, tone } = invoiceLine(invoice);
-  const paid = invoice.status === 'paid' && invoice.paid ? invoice.paid : null;
-  const dest = to ?? (invoice.status === 'held' ? `/invoices/${invoice.id}` : paid ? `/receipt/${paid.txHash}` : null);
+  const verify = invoice.status === 'paid' ? 'signed' : invoice.status === 'held' ? (tone === 'hold' ? 'hold' : 'new') : invoice.status === 'awaiting-payee' && invoice.confirmationRequested ? 'new' : 'none';
+  const note = invoice.status === 'paid' && invoice.paid ? fmt.relative(invoice.paid.at) : fmt.due(invoice.dueAt);
+  const dest = to ?? (invoice.status === 'held' ? `/invoices/${invoice.id}` : invoice.status === 'paid' && invoice.paid ? `/receipt/${invoice.paid.txHash}` : null);
   const body = (
     <>
-      <span className="hrow-av">{initials(invoice.payeeName)}{tone === 'hold' && <i aria-hidden />}{paid && <i className="ok" aria-hidden />}</span>
-      <span className="hrow-n">{invoice.payeeName}</span>
-      <span className="hrow-a num">{fmt.amount(invoice.amount)}</span>
-      <span className={`hrow-c ${tone}`}>{paid ? <span className="mono">{short(paid.wallet)} · {paid.by === 'agent' ? 'agent' : 'you'}</span> : line}</span>
-      <span className="hrow-d">{paid ? fmt.relative(paid.at) : fmt.due(invoice.dueAt)}</span>
+      <Avatar name={invoice.payeeName} verify={verify} />
+      <div>
+        <div className="n">{invoice.payeeName}</div>
+        <div className={`s ${tone === 'hold' ? 'hold' : tone === 'new' ? 'new' : ''}`}>{invoice.status === 'paid' && invoice.paid ? `${short(invoice.paid.wallet)} · ${invoice.paid.by === 'agent' ? 'by agent' : 'by you'}` : line}</div>
+      </div>
+      <div className="a num">{fmt.amount(invoice.amount)}<small>{note}</small></div>
     </>
   );
-  if (onClick) return <button type="button" className="hrow" onClick={onClick}>{body}</button>;
-  return dest ? <Link to={dest} className="hrow">{body}</Link> : <div className="hrow">{body}</div>;
+  if (onClick) return <button className="li" onClick={onClick}>{body}</button>;
+  return dest ? <Link to={dest} className="li">{body}</Link> : <div className="li">{body}</div>;
 }
-
-/**
- * A held payment, verdict first: why the agent stopped, then who and how much, then the one way forward.
- * Amber marks "a person should look" (wallet changed, recovery); a quiet outline marks routine policy holds.
- */
-export function HeldCard({ invoice }: { invoice: Invoice }) {
-  const { fmt } = useApp();
-  const { line, tone } = invoiceLine(invoice);
-  const urgent = tone === 'hold';
-  return (
-    <Link to={`/invoices/${invoice.id}`} className="hrow" aria-label={`${invoice.payeeName}, ${fmt.amount(invoice.amount)}: ${line}`}>
-      <span className="hrow-av">{initials(invoice.payeeName)}{urgent && <i aria-hidden />}</span>
-      <span className="hrow-n">{invoice.payeeName}</span>
-      <span className="hrow-a num">{fmt.amount(invoice.amount)}</span>
-      <span className={`hrow-c ${tone}`}>{line}</span>
-      <span className="hrow-d">{fmt.due(invoice.dueAt)}</span>
-    </Link>
-  );
-}
-
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
 
 function Quick({ icon, label, main, onClick }: { icon: IconName; label: string; main?: boolean; onClick: () => void }) {
   return <button className={`qa ${main ? 'main' : ''}`} onClick={onClick}><b><Icon name={icon} size={20} /></b>{label}</button>;
 }
 
 export function Home() {
-  const { snapshot, view, actions, fmt, account, phase, services } = useApp();
+  const { snapshot, view, actions, fmt, account, phase } = useApp();
   const nav = useNavigate();
   const toast = useToast();
-  const [sheet, setSheet] = useState<'request' | 'email' | 'payees' | null>(null);
+  const [sheet, setSheet] = useState<'request' | 'payees' | null>(null);
   if (phase === 'booting' || !view) return <Loading />;
 
   const needs = needsYou(snapshot);
-  const notices = deriveNotices(view, fmt, { agentGasMin: services.agentGas?.min ?? null, nativeSymbol: services.config.network.nativeSymbol });
+  const notices = deriveNotices(view, fmt);
   const cap = view.intent?.maxPerDay ?? 0n;
   const pct = cap > 0n ? Math.min(100, Number((view.spentToday * 10_000n) / cap) / 100) : 0;
   const status = !view.intent ? 'No agent limits' : view.paused ? 'Agent paused' : 'Agent active';
   const run = async (f: () => Promise<unknown>, ok: string) => { try { await f(); toast.say(ok); } catch (e) { toast.fail(e); } };
 
   return (
-    <div className="screen has-tabs" style={{ paddingBottom: 'calc(var(--tab-h) + 40px)' }}>
+    <div className="screen has-tabs" style={{ paddingBottom: 'calc(var(--tab-h) + 104px)' }}>
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <Avatar name={snapshot.businessName ?? ''} />
           <div>
             <div style={{ font: '700 16px var(--f-app)' }}>{snapshot.businessName}</div>
             <div className="t-lbl" style={{ marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <i style={{ width: 7, height: 7, borderRadius: '50%', background: view.intent && !view.paused ? 'var(--lime)' : 'var(--marigold)' }} />{status}
+              <i style={{ width: 7, height: 7, borderRadius: '50%', background: view.intent && !view.paused ? '#f5c518' : 'var(--warn)' }} />{status}
             </div>
           </div>
         </div>
@@ -105,12 +85,11 @@ export function Home() {
       ))}</div>}
 
       <SectionHeader meta={needs.length ? `${needs.length} invoice${needs.length > 1 ? 's' : ''}` : undefined}>Needs you</SectionHeader>
-      {needs.length > 0 && <div className="hlist">{needs.slice(0, 3).map((i) => <HeldCard key={i.id} invoice={i} />)}{needs.length > 3 && <Link className="held-more" to="/invoices">See all {needs.length} held payments</Link>}</div>}
-      {needs.length === 0 && <Group>
-        {(
-          <div className="li nogrid allclear"><Pic name="all-clear" alt="" width={48} height={48} /><div><b>Nothing needs you</b><span>Your agent is handling the routine ones.</span></div></div>
+      <Group>
+        {needs.length ? needs.map((i) => <InvoiceRow key={i.id} invoice={i} />) : (
+          <div className="li nogrid" style={{ minHeight: 64 }}><div className="t-body">Nothing needs you. Your agent is handling it.</div><Icon name="tick" size={20} /></div>
         )}
-      </Group>}
+      </Group>
 
       <SectionHeader meta="Resets at midnight UTC">Agent today</SectionHeader>
       <div className="grp" style={{ padding: '16px 18px' }}>
@@ -118,11 +97,12 @@ export function Home() {
           <span style={{ font: '700 15px var(--f-app)' }}>Spent</span>
           <span className="num t-lbl" style={{ fontSize: 13 }}><b style={{ color: 'var(--ink)', fontSize: 15 }}>{fmt.amount(view.spentToday)}</b>{view.intent ? ` of ${fmt.whole(cap)}` : ''}</span>
         </div>
-        <div style={{ height: 10, borderRadius: 5, background: 'var(--mist2)', overflow: 'hidden', marginTop: 12 }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Agent spend today">
-          <div style={{ width: `${pct}%`, height: '100%', background: 'var(--lime)', borderRadius: 5, transition: 'width .4s' }} />
+        <div style={{ height: 10, borderRadius: 5, background: 'var(--sand2)', overflow: 'hidden', marginTop: 12 }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Agent spend today">
+          <div style={{ width: `${pct}%`, height: '100%', background: 'var(--yellow)', borderRadius: 5, transition: 'width .4s' }} />
         </div>
       </div>
-      {(sheet === 'request' || sheet === 'email') && <RequestSheet start={sheet === 'email' ? 'paste' : 'form'} onClose={() => setSheet(null)} />}
+      <AgentFab />
+      {sheet === 'request' && <RequestSheet onClose={() => setSheet(null)} />}
       {sheet === 'payees' && <PayeesSheet onClose={() => setSheet(null)} />}
     </div>
   );

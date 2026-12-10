@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { describeError } from '../domain/errors';
 import { invoiceById, needsYou, paidInvoices, waitingOnPayee } from '../state/selectors';
 import { useApp } from '../state/app';
-import { Button, Pic } from './primitives';
+import { Button } from './primitives';
 import { Icon, type IconName } from './Icon';
 
 /* Toast ------------------------------------------------------------- */
@@ -25,7 +25,7 @@ export function Device({ children }: { children: ReactNode }) {
       <div className="device">
         {children}
         {msg && (
-          <div className="toast" role={msg.bad ? 'alert' : 'status'} style={msg.bad ? { background: 'var(--marigold)', color: 'var(--ink)' } : undefined}>
+          <div className="toast" role={msg.bad ? 'alert' : 'status'} style={msg.bad ? { background: 'var(--warn)', color: 'var(--ink)' } : undefined}>
             <Icon name={msg.bad ? 'warn' : 'tick'} size={20} />
             {msg.text}
           </div>
@@ -43,40 +43,37 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: '/receipts', label: 'Receipts', icon: 'receipts' },
 ];
 
-/** Four destinations and one raised action in the middle: asking for an invoice, from anywhere. */
-export function TabBar({ onCompose }: { onCompose?: () => void }) {
-  const tab = (t: (typeof TABS)[number]) => (
-    <NavLink key={t.to} to={t.to} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}>
-      <span className="pillico"><Icon name={t.icon} size={24} /></span>
-      {t.label}
-    </NavLink>
-  );
+export function TabBar() {
   return (
-    <nav className={`tabbar ${onCompose ? 'five' : ''}`} aria-label="Main">
-      {TABS.slice(0, 2).map(tab)}
-      {onCompose && (
-        <button type="button" className="tab compose" onClick={onCompose} aria-label="Request an invoice">
-          <span className="disc"><Icon name="add" size={24} /></span>
-          Request
-        </button>
-      )}
-      {TABS.slice(2).map(tab)}
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map((t) => (
+        <NavLink key={t.to} to={t.to} className={({ isActive }) => `tab ${isActive ? 'on' : ''}`}>
+          <span className="pillico"><Icon name={t.icon} size={24} /></span>
+          {t.label}
+        </NavLink>
+      ))}
     </nav>
   );
 }
 
+export function AgentFab() {
+  return (
+    <Link to="/agent" className="fab" aria-label="Open your agent">
+      <img src="/art/lanner-logo.webp" alt="" style={{ objectFit: 'cover', borderRadius: '50%' }} />
+    </Link>
+  );
+}
+
 /** Business area: needs a signed-in business. Detail screens hide the tab bar. */
-export function BusinessLayout({ compose }: { compose?: (close: () => void) => ReactNode }) {
+export function BusinessLayout() {
   const { onboarded, phase } = useApp();
   const { pathname } = useLocation();
-  const [composing, setComposing] = useState(false);
   if (phase === 'booting') return <Loading />;
   if (!onboarded) return <Navigate to="/welcome" replace />;
   return (
     <>
       <Outlet />
-      {!/^\/invoices\/.+/.test(pathname) && <TabBar onCompose={compose ? () => setComposing(true) : undefined} />}
-      {composing && compose?.(() => setComposing(false))}
+      {!/^\/invoices\/.+/.test(pathname) && <TabBar />}
     </>
   );
 }
@@ -106,10 +103,10 @@ export function EmptyState({ art, title, body, action }: { art: ReactNode; title
   );
 }
 
-export function ErrorState({ title, body, onRetry, art }: { title: string; body: string; onRetry?: () => void; art?: string }) {
+export function ErrorState({ title, body, onRetry }: { title: string; body: string; onRetry?: () => void }) {
   return (
     <div className="state" role="alert">
-      {art ? <Pic name={art} alt="" width={120} style={{ display: 'block' }} /> : <Icon name="warn" size={24} />}
+      <Icon name="warn" size={24} />
       <h1 className="t-h2">{title}</h1>
       <p className="t-body">{body}</p>
       {onRetry && <div style={{ width: 200 }}><Button variant="ink" onClick={onRetry}>Try again</Button></div>}
@@ -135,7 +132,7 @@ export function Rail() {
   void invoiceById;
   return (
     <aside className="rail">
-      <h1>SpritePay</h1>
+      <h1>Lanner</h1>
       <p>{demo ? 'Demo build on a simulated chain. Jump between screens, switch the scenario, or move time forward.' : `Connected to ${app.services.config.network.name}.`}</p>
       {groups.map((g) => (
         <div key={g.group}>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Chip, Group, IconButton, Pic } from '../ui/primitives';
+import { Button, Chip, IconButton } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
 import { WalletChip } from '../ui/wallet';
 import { ConfirmSheet } from './Sheets';
@@ -8,8 +8,6 @@ import { Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { needsYou, paidThisWeek } from '../state/selectors';
 import { dayShort, short } from '../domain/format';
-
-const ether = (wei: bigint) => (Number(wei) / 1e18).toLocaleString('en-US', { maximumFractionDigits: 4 });
 
 function LimitRow({ icon, label, value, onClick }: { icon: IconName; label: string; value: string; onClick: () => void }) {
   return (
@@ -31,7 +29,6 @@ export function Agent() {
   const i = view.intent;
   const held = needsYou(snapshot).length;
   const status = !i ? 'No limits' : view.paused ? 'Paused' : now > i.expiry ? 'Expired' : 'Active';
-  const gasLow = view.agentGas !== null && !!services.agentGas && view.agentGas < services.agentGas.min;
   const run = async (f: () => Promise<unknown>, ok: string) => { try { await f(); toast.say(ok); } catch (e) { toast.fail(e); } };
 
   return (
@@ -42,33 +39,21 @@ export function Agent() {
       </div>
       <div className="pad" style={{ marginTop: 16 }}>
         <div className="band" style={{ display: 'flex', gap: 16, alignItems: 'center', padding: '18px 20px' }}>
-          <Pic name={status === 'Active' ? 'agent' : status === 'Paused' ? 'agent-paused' : status === 'Expired' ? 'agent-expired' : 'agent-revoked'} alt="" width={88} style={{ display: 'block' }} />
+          <img src="/art/lanner-logo.webp" alt="Lanner, your agent" width={88} height={88} style={{ display: 'block', objectFit: 'cover', borderRadius: 20 }} />
           <div>
             <div style={{ font: '800 20px var(--f-disp)', letterSpacing: '-.02em' }}>Payables agent</div>
-            <div className="mono" style={{ color: 'var(--mist)', marginTop: 4, fontSize: 12.5, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Pic name={view.agentId !== null ? 'identity-badge' : 'identity-badge-empty'} alt="" width={22} height={22} />
-              {view.agentId !== null ? `Identity #${view.agentId}` : 'No identity yet'}
-            </div>
-            <div style={{ marginTop: 10 }}><Chip tone={status === 'Active' ? 'lime' : 'hold'}>{status}</Chip></div>
+            <div className="mono" style={{ color: 'var(--sand)', marginTop: 4, fontSize: 12.5 }}>{view.agentId !== null ? `Identity #${view.agentId}` : 'No identity yet'}</div>
+            <div style={{ marginTop: 10 }}><Chip tone={status === 'Active' ? 'yellow' : 'hold'}>{status}</Chip></div>
           </div>
         </div>
       </div>
       {snapshot.agentAddress && <div className="pad" style={{ marginTop: 12 }}><WalletChip label="Agent wallet" address={snapshot.agentAddress} display={short(snapshot.agentAddress, 8, 6)} /></div>}
-      {view.agentGas !== null && services.agentGas && (
-        <div className="pad" style={{ marginTop: 12 }}>
-          <Group flush style={{ padding: '2px 16px' }}>
-            <div className={`chk ${gasLow ? 'no' : ''}`}><Icon name={gasLow ? 'warn' : 'tick'} size={20} />Gas for fees<b className="num">{ether(view.agentGas)} {services.config.network.nativeSymbol}</b></div>
-          </Group>
-          <p className="t-small" style={{ marginTop: 8 }}>{gasLow ? 'Your agent pays its own network fees. It waits for you until you top it up.' : 'This browser holds your agent’s key. It can only pay inside the limits below.'}</p>
-          {gasLow && <div style={{ marginTop: 10 }}><Button variant="ink" size="md" onClick={() => run(actions.fundAgent, 'Agent topped up')}>Send it {ether(services.agentGas.topUp)} {services.config.network.nativeSymbol}</Button></div>}
-        </div>
-      )}
-      {view.agentId === null && view.agentHere && !gasLow && (
-        <div className="pad" style={{ marginTop: 10 }}><Button variant="mist" size="md" onClick={() => run(actions.registerAgentIdentity, 'Agent identity registered')}>Register the agent’s identity</Button></div>
+      {view.agentId === null && services.agent && (
+        <div className="pad" style={{ marginTop: 10 }}><Button variant="sand" size="md" onClick={() => run(actions.registerAgentIdentity, 'Agent identity registered')}>Register the agent’s identity</Button></div>
       )}
       <div className="pad" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
         <div className="card" style={{ padding: '16px 18px' }}><div className="t-lbl">Paid this week</div><div className="num" style={{ font: '800 34px/1 var(--f-disp)', letterSpacing: '-.03em', marginTop: 8 }}>{paidThisWeek(snapshot, now)}</div></div>
-        <div className="card" style={{ padding: '16px 18px' }}><div className="t-lbl">Held for you</div><div className="num" style={{ font: '800 34px/1 var(--f-disp)', letterSpacing: '-.03em', marginTop: 8, color: held ? 'var(--ink)' : undefined }}>{held}</div></div>
+        <div className="card" style={{ padding: '16px 18px' }}><div className="t-lbl">Held for you</div><div className="num" style={{ font: '800 34px/1 var(--f-disp)', letterSpacing: '-.03em', marginTop: 8, color: held ? '#b57900' : undefined }}>{held}</div></div>
       </div>
       <div className="sh"><span>Spending limits</span><em>{i ? `Until ${dayShort(i.expiry)}` : 'Not set'}</em></div>
       <div className="grp" style={{ padding: '2px 16px' }}>
@@ -83,7 +68,7 @@ export function Agent() {
         ) : (
           <>
             <Button variant="ink" icon="pause" onClick={() => run(view.paused ? actions.resume : actions.pause, view.paused ? 'Payments resumed' : 'Paused. Every payment now needs a person.')}>{view.paused ? 'Resume' : 'Pause'}</Button>
-            <Button variant="mist" onClick={() => setRevoke(true)}>Revoke</Button>
+            <Button variant="sand" onClick={() => setRevoke(true)}>Revoke</Button>
           </>
         )}
       </div>

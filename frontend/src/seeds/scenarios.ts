@@ -85,7 +85,6 @@ class Builder {
   paid(k: Key, memo: string, amount: number, by: 'agent' | 'owner', o: Partial<Invoice> = {}) {
     const inv = this.invoice(k, memo, amount, o);
     const sender = by === 'agent' ? this.agent : this.owner;
-    if (by === 'agent' && !this.ledger.isApprovedPayee(this.owner, identity(k))) this.ledger.approvePayee(this.owner, identity(k));
     const hash = this.ledger.pay(sender, this.owner, toInvoiceRef(inv.id), identity(k), inv.amount);
     inv.status = 'paid';
     inv.paid = { txHash: hash, at: this.ledger.now(), by, wallet: this.ledger.payee(identity(k)).payoutWallet! };
@@ -149,7 +148,7 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       const b = onboardedBase(c);
       b.at(c.now - 28 * H); b.register('efua'); b.register('yaw'); b.register('abena');
       b.at(c.now - 26 * H); b.rotate('yaw');
-      b.at(c.now - 20 * H); b.ledger.requestRecovery(identity('abena'), identity('abena'), deriveAddress('wallet:abena:new'));
+      b.at(c.now - 20 * H); b.ledger.requestRecovery(deriveAddress('stranger:abena'), identity('abena'), deriveAddress('wallet:abena:new'));
       b.at(c.now - 5 * H); b.paid('ama', 'Illustration set', 450, 'agent'); b.paid('kwame', 'Print run', 320, 'agent');
       b.at(c.now - 3 * H);
       b.held('northline', 'Freight, Nov', 1860, 'wallet-mismatch', { claimedWallet: lookalike(payout('northline')), dueAt: c.now + 3 * D });

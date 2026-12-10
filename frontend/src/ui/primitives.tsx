@@ -4,7 +4,7 @@ import { Icon, type IconName } from './Icon';
 import { initials } from '../domain/format';
 
 /* Buttons ------------------------------------------------------------ */
-type Variant = 'lime' | 'ink' | 'mist' | 'line' | 'ghost';
+type Variant = 'yellow' | 'ink' | 'sand' | 'line' | 'ghost';
 interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: 'lg' | 'md' | 'sm';
@@ -12,7 +12,7 @@ interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
-export function Button({ variant = 'lime', size = 'lg', icon, loading, children, disabled, className = '', ...rest }: BtnProps) {
+export function Button({ variant = 'yellow', size = 'lg', icon, loading, children, disabled, className = '', ...rest }: BtnProps) {
   return (
     <button
       {...rest}
@@ -26,7 +26,7 @@ export function Button({ variant = 'lime', size = 'lg', icon, loading, children,
   );
 }
 
-export function LinkButton({ variant = 'lime', size = 'lg', icon, children, className = '', ...rest }: Omit<LinkProps, 'className'> & { variant?: Variant; size?: 'lg' | 'md' | 'sm'; icon?: IconName; className?: string }) {
+export function LinkButton({ variant = 'yellow', size = 'lg', icon, children, className = '', ...rest }: Omit<LinkProps, 'className'> & { variant?: Variant; size?: 'lg' | 'md' | 'sm'; icon?: IconName; className?: string }) {
   return (
     <Link {...rest} className={`btn ${variant} ${size === 'lg' ? '' : size} ${className}`}>
       {icon && <Icon name={icon} size={20} />}
@@ -35,24 +35,24 @@ export function LinkButton({ variant = 'lime', size = 'lg', icon, children, clas
   );
 }
 
-export function IconButton({ icon, label, lime, ...rest }: { icon: IconName; label: string; lime?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+export function IconButton({ icon, label, yellow, ...rest }: { icon: IconName; label: string; yellow?: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...rest} aria-label={label} className={`ib ${lime ? 'lime' : ''}`}>
+    <button {...rest} aria-label={label} className={`ib ${yellow ? 'yellow' : ''}`}>
       <Icon name={icon} size={20} />
     </button>
   );
 }
 
-export function LinkIcon({ icon, label, lime, ...rest }: { icon: IconName; label: string; lime?: boolean } & Omit<LinkProps, 'className'>) {
+export function LinkIcon({ icon, label, yellow, ...rest }: { icon: IconName; label: string; yellow?: boolean } & Omit<LinkProps, 'className'>) {
   return (
-    <Link {...rest} aria-label={label} className={`ib ${lime ? 'lime' : ''}`}>
+    <Link {...rest} aria-label={label} className={`ib ${yellow ? 'yellow' : ''}`}>
       <Icon name={icon} size={20} />
     </Link>
   );
 }
 
 /* Chips -------------------------------------------------------------- */
-export function Chip({ tone = 'default', icon, children }: { tone?: 'default' | 'lime' | 'soft' | 'hold' | 'dark'; icon?: IconName; children: ReactNode }) {
+export function Chip({ tone = 'default', icon, children }: { tone?: 'default' | 'yellow' | 'soft' | 'hold' | 'dark'; icon?: IconName; children: ReactNode }) {
   return (
     <span className={`chip ${tone === 'default' ? '' : tone}`}>
       {icon && <Icon name={icon} size={13} />}
@@ -170,16 +170,6 @@ export function Field({ id, label, hint, ...rest }: { id: string; label: string;
   );
 }
 
-/** Art from public/art: WebP first (8–80 KB), PNG fallback. `alt` stays empty unless the picture carries meaning. */
-export function Pic({ name, alt = '', ...img }: { name: string; alt?: string } & Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'>) {
-  return (
-    <picture style={{ display: 'contents' }}>
-      <source srcSet={`/art/webp/${name}.webp`} type="image/webp" />
-      <img src={`/art/${name}.png`} alt={alt} decoding="async" {...img} />
-    </picture>
-  );
-}
-
 export const Art = ({ name, width, float, style }: { name: string; width: number; float?: boolean; style?: React.CSSProperties }) => (
-  <Pic className={`art ${float ? 'float' : ''}`} name={name} width={width} style={style} />
+  <img className={`art ${float ? 'float' : ''}`} src={`/art/${name}.png`} alt="" width={width} style={style} />
 );
