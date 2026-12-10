@@ -8,11 +8,11 @@ Reviewer: backend-first-principles method (Audit + Review modes, Map first). Evi
 
 Why, in order of weight:
 
-1. **The repo does not currently build or pass its own tests, and the cause is not Rust.** Commit `8081171` ("push current frontend", 20:48 UTC) pasted a stale copy of about 15 core files over newer work. `tsc` reports 18 errors, 4 of 104 tests fail, and the entire server (`frontend/server`, `frontend/api`) lost its dependencies, its schedule, its CSP and its type-check and test coverage (section 3). Fixing that is worth more points than any new component, and the Rust plan's own precondition ("assumes existing UI + contracts ready", research:112) is false.
+1. **The repo does not currently build or pass its own tests, and the cause is not Rust.** Commit `8081171` ("push current frontend", 20:48 UTC) pasted a stale copy of about 15 core files over newer work. `tsc` reports 18 errors, 4 of 104 tests fail, and the entire server (`frontend/server`, `frontend/api`) lost its dependencies, its schedule, its CSP and its type-check and test coverage (sections 3 and 4). Fixing that is worth more points than any new component, and the Rust plan's own precondition ("assumes existing UI + contracts ready", research:112) is false.
 2. **The doc targets a stack that does not exist.** There is no SvelteKit. The UI is React 18 + Vite (`frontend/package.json:21-24`, `frontend/vite.config.ts:4`), in `frontend/`, not `web/` (research:74).
 3. **It creates a fourth copy of the rules**, and the doc never names a single source of truth (section 4).
 4. **The safety story is overclaimed and weaker than what already ships.** The router already enforces the caps, expiry, pause, approved payees, registered destination and paid-once on-chain (`contracts/src/SpritePayRouter.sol:135-168`), which is what actually stops a compromised agent. A caller-fed off-chain decision service is advisory at best (section 6).
-5. **The schedule is not credible** (section 7): no deploy host for a long-running Axum process (Vercel serverless is where the app lives, `docs/production.md:5-10`), new toolchain, wire-format work, and a UI that cannot compile today.
+5. **The schedule is not credible** (section 6): no deploy host for a long-running Axum process (Vercel serverless is where the app lives, `docs/production.md:5-10`), new toolchain, wire-format work, and a UI that cannot compile today.
 
 What is good in the doc and worth keeping: shared golden JSON fixtures as the contract (research:56), the pure-function discipline (research:53), integer money and `checked_add`, the honest "claims not to make" list (research:126), and the observation that on-chain caps are the real roadmap. Those fit the slice in section 9.
 
@@ -37,8 +37,8 @@ The decision rules already live in three places:
 The Rust crate would be a fourth. The drift is not hypothetical, it already shows in the doc:
 - Expiry boundary: research:104 says "expiry == now held". Router: `block.timestamp > intent.expiry` reverts (`SpritePayRouter.sol:140`), so `now == expiry` is **valid**; TS agrees (`rules.ts:29`, `c.now > c.intent.expiry`).
 - Cooldown: research:87 uses `walletChangeCooldownSeconds: 86400` (24 h). Repo: 72 h (`config/index.ts:43`, `rules.ts:35`, `PayeeRegistry.sol:31`).
-- Reason codes: research:100 lists 11 codes. Repo has 9 hold reasons (`domain/types.ts:74-83`: `unregistered, wallet-mismatch, recent-change, recovery-pending, new-payee, over-limit, daily-cap, funds, agent-inactive`). The doc lacks `recovery-pending`, `new-payee`, `funds`, a distinct `paused`; the repo lacks `AMOUNT_NOT_POSITIVE` and `CHAIN_OR_TOKEN_MISMATCH` as rules (the first is a router revert `ZeroAmount`, the second a `ViemChain.create` check at `viem.ts:41`).
-- Daily cap: the doc takes `spentTodayMinor` as an input (research:86); the router computes it on a UTC calendar day (`:148-149`) and the app reads it from chain (`viem.ts:66`).
+- Reason codes: research:100 lists 11 codes. Repo has 9 hold reasons (`domain/types.ts:74-83`: `unregistered, wallet-mismatch, recent-change, recovery-pending, new-payee, over-limit, daily-cap, funds, agent-inactive`). The doc lacks `recovery-pending`, `new-payee`, `funds`, a distinct `paused`; the repo lacks `AMOUNT_NOT_POSITIVE` and `CHAIN_OR_TOKEN_MISMATCH` as rules (the first is a router revert `ZeroAmount`, the second a `ViemChain.create` check at `viem.ts:69`).
+- Daily cap: the doc takes `spentTodayMinor` as an input (research:86); the router computes it on a UTC calendar day (`:148-149`) and the app reads it from chain (`viem.ts:94`).
 The single source of truth the plan should name: **the deployed contracts for anything that moves or limits money** (they are the only layer that holds if the UI, the agent or a new service is compromised), **and `frontend/src/domain/rules.ts` as the one off-chain policy spec** for the advisory holds the chain cannot know (look-alike wallet, recent change, first payee). Rust, if built, is a conformance mirror: it must pass the same golden fixtures that are generated from `rules.ts` and the router tests. The repo already has the right pattern (one suite, two implementations); extend it, do not add a service. Do not describe Rust as "the source of truth for the serde/TS contract" (research:56): that inverts the dependency and forces the TS app to follow generated types.
 Fix: one sentence at the top of the plan naming chain-as-authority and `rules.ts`-as-spec; fixtures live in the repo and both sides must pass them.
 
@@ -55,7 +55,7 @@ Evidence: research:58 (hash chain, in-memory ring "demo mode only", JSONL if `AU
 - Inputs are caller-supplied (R3), so the hash proves what the caller said, not what was true.
 - A chain with a `prevAuditHash` needs one writer. Several instances fork it; two concurrent requests need a lock (lens 16).
 - "Later `txHash` attached" mutates a hashed record; append-only needs a second event record.
-- The system already has a stronger trail: `Paid` events and receipts rebuilt from chain logs with no login (`viem.ts:142-158`, `docs/threat-model.md` row 10) and a Postgres `audit_log` (`server/db.ts:63-71`). The Rust log would be a third store.
+- The system already has a stronger trail: `Paid` events and receipts rebuilt from chain logs with no login (`viem.ts:143-159`, `docs/threat-model.md` row 10) and a Postgres `audit_log` (`server/db.ts:63-71`). The Rust log would be a third store.
 Fix wording: "hash-chained decision log (not tamper-proof, not on-chain)". Point judges to the on-chain `Paid` events as the audit trail.
 
 ### R5 [P2] [Confirmed] Wrong premises about the repo (research:127-133 "could not verify")
@@ -73,7 +73,7 @@ The doc lists as unknown things the repo answers:
 - **TOCTOU (failure view):** decision at t, payee rotates, payment at t+n. The repo already closes this with a dry run that compares the destination to the judged wallet (`agent/cycle.ts:98-105`, `state/app.tsx:155-160`). The doc does not mention it and the service would add another stale window.
 - **Failure modes (23-25):** 5 s timeout, no retry policy, no breaker, no defined UI behaviour (R3). Free-tier hosts sleep longer than 5 s.
 - **Rollback / kill switch (28):** none. A wrong policy version in the service blocks every payment; there is no flag to bypass it.
-- **Input boundary (3):** `u64` minor units while the app deliberately never assumes decimals (`domain/amounts.test.ts:5`, `viem.ts:36-43` reads decimals from the token) and the router uses `uint256`.
+- **Input boundary (3):** `u64` minor units while the app deliberately never assumes decimals (`domain/amounts.test.ts:5`, `viem.ts:63-70` reads decimals from the token) and the router uses `uint256`.
 - **Privacy (40):** audit rows hold `displayName` and amounts; research:58 says "keep PII out" yet specifies them.
 - **Supply chain / CI (43, 49):** adds `Cargo.lock` and a Docker build; the repo has no CI at all (`.github` absent).
 - **Good:** no keys in Rust, CORS allowlist, body limit, no `unwrap` in handlers, `policyVersion` in output.
@@ -99,12 +99,12 @@ Fix: restore `vercel.json` from `a18a681`. Verify: deployed `curl -I` shows the 
 Evidence: router requires approval for agents (`SpritePayRouter.sol:145`, `PayeeNotApproved` `:29`; `approvePayee/revokePayee/isApprovedPayee` `:113-126`). At HEAD `ChainPort` lacks them (`ports/chain.ts`), `abi.generated.ts` has 24 entries vs 29 in the compiled contracts (failing `abi.sync.test.ts:7`), `viem.ts:20-24` `REVERTS` lacks `PayeeNotApproved/NotPayee/RecoveryPending`, `domain/errors.ts` same, `engine.ts:52` computes `paidBefore` from off-chain invoice status instead of on-chain approval, `holdFromRevert` has no case (`engine.ts:75-84`), and `ViemChain` has no `simulatePay` yet `state/app.tsx:155,260` and `agent/cycle.ts:98` call it.
 Failure: in chain mode `agent.simulatePay is not a function` (TypeError, not a `ChainRevert`) escapes `cycle.ts:112` / `app.tsx` and aborts the pass; test `the agent pays a routine invoice on its own` fails. Even with it present, a first-time payee would revert `PayeeNotApproved` and be misfiled as `agent-inactive`.
 Security note: `paidBefore` (`engine.ts:34`) trusts invoice status written by the browser (`server/store.ts:34` only checks the status string is in the enum, `:35` the amount type). F-2 moved this gate on-chain precisely because the off-chain flag is forgeable.
-Fix: restore `ports/chain.ts`, `adapters/chain/{viem,ledger,demo,conformance,abi.generated}.ts`, `domain/{engine,errors,notices}.ts` from `a18a681` (see section 8), run `npm run abi`.
+Fix: restore `ports/chain.ts`, `adapters/chain/{viem,ledger,demo,conformance,abi.generated}.ts`, `domain/{engine,errors,notices}.ts` from `a18a681` (see section 4), run `npm run abi`.
 
 ### B4 [P1] [Likely] Scale / failure · unbounded `eth_getLogs` and N+1 reads on every refresh
-Evidence: `viem.ts:117-119` and `:161` query `fromBlock = deployBlock` (default `0n`: `.env.example` `VITE_DEPLOY_BLOCK=0`, `api/agent/run.ts:25`) to `latest`; one `getBlock` per event (`viem.ts:129`); refresh fires on **every new block** at a 4 s poll (`viem.ts:54`, `state/app.tsx:203`) plus 15 s timer (`:207`), and each pass makes about 8 RPCs per payee plus 2 per open invoice (`app.tsx:123-135`, `cycle.ts:50-60,79-83`). The research doc states Aevum fails `eth_getLogs` over 1,000 blocks (research:31; UNVERIFIED from this repo).
+Evidence: `viem.ts:117-119` and `:161` query `fromBlock = deployBlock` (default `0n`: `.env.example` `VITE_DEPLOY_BLOCK=0`, `api/agent/run.ts:25`) to `latest`; one `getBlock` per event (`viem.ts:130`); refresh fires on **every new block** at a 4 s poll (`viem.ts:82`, `state/app.tsx:203`) plus 15 s timer (`:207`), and each pass makes about 8 RPCs per payee plus 2 per open invoice (`app.tsx:123-135`, `cycle.ts:50-60,79-83`). The research doc states Aevum fails `eth_getLogs` over 1,000 blocks (research:31; UNVERIFIED from this repo).
 Failure: after the first thousand blocks past deploy, `walletHistory` throws, `readView` fails, and no invoice is judged or paid.
-Fix: `decide` only needs the last wallet move (`rules.ts:34`), which `PayeeChain.lastChangedAt` already provides from `walletLastChangedAt` (`viem.ts:94-100`); fetch logs only for display, chunked at the RPC limit from config, with a cursor.
+Fix: `decide` only needs the last wallet move (`rules.ts:34`), which `PayeeChain.lastChangedAt` already provides from `walletLastChangedAt` (`viem.ts:97-100`); fetch logs only for display, chunked at the RPC limit from config, with a cursor.
 
 ### B5 [P2] [Confirmed] Testing / CI · server is untested and untyped
 Evidence: `frontend/vitest.config.ts:8` includes only `src/**` (was `server/**` too, `8081171` diff), `frontend/tsconfig.json:15` includes only `src` (was `src, server, api` and `types:["node"]`). README:82 claims 132 tests; vitest runs 104. No CI directory exists. So `server/api.test.ts`, `backend.test.ts`, `intake.test.ts`, `agent/worker.test.ts` do not run and the backend is not in `typecheck`.
@@ -168,7 +168,7 @@ Mapping the known errors:
 | `ChainPort` lacks `approvePayee` / `nativeBalanceOf` / `isApprovedPayee` / `simulatePay` / `sendNative` (`invariants.ts:87`, `cycle.ts:55,58,98`, `app.tsx:125,155,254,260`) | `ports/chain.ts` is the `9b4420f` version |
 | `PayCheck` not exported (`app.tsx:8`) | same file |
 | `AppConfig` lacks `agentMode` / `agentGas` (`services.ts:46,61`) | `config/index.ts` lost `a2bcb54`..`70b02c0` fields |
-| `@web3icons/react` not installed (`ui/web3.tsx:1`) | `package.json` lost it (it is the only UI import dropped; `app.tsx` screens still need it) |
+| `@web3icons/react` not installed (`ui/web3.tsx:1`) | `package.json` lost the dependency; the import in `ui/web3.tsx` remained |
 | `abi.sync.test.ts:7` 24 vs 29 entries | `abi.generated.ts` is the `9b4420f` version; contracts are at `d029472` |
 | 3 other failing tests (`deriveNotices` gas notice, two `app.dom` tests) | `notices.ts`, `engine.ts`, `viem.ts` stale; `review.test.ts:60-62` calls a newer 3-arg signature |
 | Not in the list but real: `Receipts.tsx:40` icon size 14, `Welcome.tsx:1` unused import, 3 errors in `review.test.ts` | uncommitted screen work in progress by other agents (UNVERIFIED), not from the push |
@@ -183,7 +183,7 @@ Recovery recipe (not run, report only): `git checkout a18a681 -- frontend/src/po
 |---|---|---|---|
 | Chain id 44005 | :31 | `README.md:5`, `docs/strategy.md:50`, `frontend/src/config/index.ts:41`, `frontend/scripts/networks.mjs:5` | match |
 | tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483` | :31, :84 | `frontend/scripts/networks.mjs:12`, `contracts/script/Deploy.s.sol:17`, `docs/deploy.md:3`, `docs/strategy.md:50` (identical checksum casing) | match |
-| tUSD8 6 decimals | :31 | `contracts/src/MockERC20.sol:10`, `networks.mjs:11`, `docs/strategy.md:50`; app reads decimals from token (`viem.ts:36-43`), never hard-coded | match; doc's fixed `u64`/6dp diverges from the app rule |
+| tUSD8 6 decimals | :31 | `contracts/src/MockERC20.sol:10`, `networks.mjs:11`, `docs/strategy.md:50`; app reads decimals from token (`viem.ts:63-70`), never hard-coded | match; doc's fixed `u64`/6dp diverges from the app rule |
 | `evm_version="shanghai"` ("keep") | :31 | `contracts/foundry.toml:7` = `paris`; also `frontend/scripts/compile.mjs:17`, `deploy-lib.mjs:65`, `README.md:45`, `docs/deploy.md:5`. `docs/strategy.md:114` says foundry is `shanghai` (stale) | **mismatch**: repo deliberately targets `paris` (no PUSH0), a safe subset of Shanghai; the doc's "keep shanghai" would change the audited build |
 | Seven weights 20/15/15/15/15/10/10 = 100 | :15 | `docs/strategy.md:26-32` UX 15, demo 10, docs 10, innovation 20, technical 15, utility 15, safety 15 | match (strategy.md:135 also flags the unweighted 8th criterion, consistent with research:19) |
 | Gas token `tQDAY` 18 dp | :31 | `docs/strategy.md:50`, `networks.mjs:11`, `run.ts:22` say tQDAY; `config/index.ts:41` and `.env.example` say `AEV` | doc matches docs; **repo internally inconsistent** |
