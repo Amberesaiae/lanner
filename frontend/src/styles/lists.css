@@ -68,7 +68,7 @@
 .ls-amt b { font-variant-numeric: tabular-nums; }
 .ls-row.sev { box-shadow: inset 3px 0 0 var(--warn); padding-left: 8px; }
 .ls-sev { flex: none; align-self: flex-start; margin-top: 2px; padding: 3px 8px; border-radius: 999px; font: 600 10px var(--f-app); background: var(--amber-bg); color: var(--amber-ink); }
-.ls-sev.hi { background: var(--ink); color: var(--yellow); }
+.ls-sev.hi { background: var(--band); color: var(--yellow); }
 .ls-stack { display: inline-flex; margin-left: auto; margin-right: 10px; }
 .ls-sf { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--canvas, var(--paper)); margin-left: -8px; }
 .ls-sf:first-child { margin-left: 0; }

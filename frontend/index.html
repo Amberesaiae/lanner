@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#F5C518" />
+    <script>
+      try {
+        var m = localStorage.getItem('lanner.theme');
+        var d = m === 'dark' || (m !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-theme', m);
+        document.querySelector('meta[name="theme-color"]').content = d ? '#15130d' : '#F5C518';
+      } catch (e) {}
+    </script>
     <title>Lanner</title>
     <link rel="icon" href="/art/lanner-logo.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

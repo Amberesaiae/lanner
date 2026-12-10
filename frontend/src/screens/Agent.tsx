@@ -6,6 +6,7 @@ import { WalletFace } from '../ui/WalletFace';
 import { ConfirmSheet } from './Sheets';
 import { LimitsSheet } from './LimitsSheet';
 import { Loading, useToast } from '../ui/shell';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { useApp } from '../state/app';
 import { needsYou, paidThisWeek } from '../state/selectors';
 import { dayShort, short } from '../domain/format';
@@ -69,6 +70,7 @@ export function Agent() {
       <p className="t-body" style={{ margin: '10px 20px 0', fontSize: 13, color: 'var(--fg2)' }}>
         {i ? `Lanner AI can pay up to ${fmt.whole(i.maxPerInvoice)} per invoice and ${fmt.whole(i.maxPerDay)} per day. The allowance (${fmt.whole(view.allowance)} left) is the most it can ever draw from your wallet, and it can only pay signed wallets.` : 'Sign limits to let Lanner AI pay routine invoices. Until then, every payment needs you.'} Changes are signed by your wallet.
       </p>
+      <ThemeToggle />
       <div className="foot" style={{ bottom: 'var(--tab-h)', gridTemplateColumns: '1fr 1fr', paddingBottom: 14 }}>
         {!i ? (
           <Button style={{ gridColumn: '1 / -1' }} onClick={() => setLimits('limits')}>Sign new limits</Button>
