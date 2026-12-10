@@ -1,15 +1,17 @@
 import { useState } from 'react';
+import '../styles/payee.css';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { isAddress } from 'viem';
-import { Art, Avatar, Button, Chip, Field, Group, IconButton, Sheet, Stepper, type StepState } from '../ui/primitives';
+import { Art, Avatar, Button, Field, IconButton, Sheet, Stepper, type StepState } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
-import { WalletBlock, WalletChip, WalletPair, plain } from '../ui/wallet';
+import { WalletFace } from '../ui/WalletFace';
+import { WalletPair } from '../ui/wallet';
 import { ErrorState, Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { useInvite, usePayeeStatus, type Invite } from '../state/invite';
 import { useTask } from '../lib/hooks';
 import { HOLD_LINE } from '../domain/copy';
-import { dayFull, short } from '../domain/format';
+import { short } from '../domain/format';
 import { sameAddress } from '../domain/invoice';
 import type { Address } from '../domain/types';
 
@@ -93,51 +95,59 @@ export function Invite() {
   const wallet = (payout || (connected ? app.account : '')) as string;
   const walletOk = isAddress(wallet);
 
+  const [whole, cents] = app.fmt.amount(inv.amount).split('.');
+  const toPay = payout || (connected ? app.account ?? '' : '');
   return (
-    <div className="screen has-foot" style={{ background: '#fff1c2' }}>
-      <div style={{ textAlign: 'center', marginTop: 8 }}>
-        <div style={{ display: 'grid', placeItems: 'center' }}><Avatar name={invite.business || '?'} size="xl" /></div>
-        <div style={{ font: '500 15px var(--f-app)', marginTop: 10, color: 'var(--fg2)' }}>{invite.business} {mismatch ? 'asked you to confirm a new wallet for' : 'wants to pay you'}</div>
+    <div className="screen py">
+      <div className="py-top"><div className="brand">Lanner</div><div className="sp" /><div className="py-net"><i />{app.services.config.network.name}</div></div>
+      <div className="py-from">
+        <Avatar name={invite.business || '?'} size="xl" />
+        <div><small>{mismatch ? 'Wallet change requested by' : 'Payment request from'}</small><b>{invite.business}</b></div>
       </div>
-      <div className="pad" style={{ textAlign: 'center', marginTop: 4 }}>
-        <div className="num" style={{ font: '800 60px/1.05 var(--f-disp)', letterSpacing: '-.035em' }}>{app.fmt.amount(inv.amount)}</div>
-        <div style={{ font: '600 14px var(--f-app)', color: 'var(--fg2)', marginTop: 2 }}>{app.fmt.symbol}</div>
-      </div>
-      <div className="pad" style={{ marginTop: 16 }}>
-        <Group flush style={{ padding: '0 16px' }}>
-          <div className="li nogrid" style={{ minHeight: 62, padding: '9px 0' }}>
-            <div><div className="n">{inv.id} · {inv.memo}</div><div className="s">Due {dayFull(inv.dueAt)}</div></div>
-            <div className="a num">{app.fmt.amount(inv.amount)}<small>{app.fmt.symbol}</small></div>
-          </div>
-        </Group>
+      <div className="py-amt">
+        <div className="py-fig num">{whole}{cents !== undefined && <small>.{cents}</small>}<em>{app.fmt.symbol}</em></div>
+        <div className="py-memo">{inv.id} · {inv.memo}</div>
       </div>
 
       {mismatch ? (
-        <div className="pad" style={{ marginTop: 18 }}>
+        <div className="pad py-pair" style={{ marginTop: 22 }}>
           <WalletPair labels={['Registered', 'Invoice']} onFile={{ address: registered!, who: 'Your wallet today', tag: 'Signed' }} onInvoice={{ address: inv.claimedWallet!, signed: false, who: 'What the invoice asks for' }} />
-          <p className="t-body" style={{ fontSize: 13, color: 'var(--black)', marginTop: 14 }}>If this new wallet is yours, confirm it with your current wallet. If not, ignore this: money only goes to the wallet you registered.</p>
+          <p>If this new wallet is yours, confirm it with your current wallet. If not, ignore this: money only goes to the wallet you registered.</p>
         </div>
       ) : (
-        <div className="pad" style={{ marginTop: 76, position: 'relative' }}>
-          <Art name="signature-pen" width={68} style={{ position: 'absolute', right: 34, top: -92, zIndex: 2 }} />
-          <WalletBlock wide tone="unsigned" label="Your wallet" tag="Not signed yet" who="The only wallet this invoice can pay" chars={plain(walletOk ? wallet : '0x' + '·'.repeat(40))} foot="Registering locks it as your payout wallet" footIcon="link" />
+        <section className="py-sign" aria-label="Sign your wallet">
+          <div className="step">Step 1 of 2</div>
+          <h2>Sign where you want to be paid.</h2>
+          <div className="py-wallet">
+            <div className={`face ${walletOk ? '' : 'empty'}`}>{walletOk && <WalletFace seed={wallet} size="100%" />}</div>
+            <div style={{ minWidth: 0 }}>
+              <small>Your wallet</small>
+              <span className="mono">{walletOk ? short(wallet, 6, 4) : 'Not connected yet'}</span>
+              <small className="tip">{walletOk ? 'This is your wallet’s face.' : 'Connect to see your wallet’s face.'}</small>
+            </div>
+          </div>
+          <p className="py-why">{invite.business} sees this face on every payment to you. If anyone sends them a different wallet “from you”, it will have a different face, and Lanner won’t pay it.</p>
           {connected && (
-            <div style={{ marginTop: 12 }}><Field id="payout" label="Payout wallet" className="mono-in" value={payout || (app.account ?? '')} onChange={(e) => setPayout(e.target.value.trim())} hint={payout && !walletOk ? 'That isn’t a valid address.' : 'Defaults to the account you connected. You can name a different wallet.'} /></div>
+            <div className="py-fld"><Field id="payout" label="Payout wallet" className="mono-in" value={toPay} onChange={(e) => setPayout(e.target.value.trim())} hint={payout && !walletOk ? 'That isn’t a valid address.' : 'Defaults to the account you connected. You can name a different wallet.'} /></div>
           )}
+          {error && <p className="inline-err" role="alert" style={{ marginTop: 12 }}>{error}</p>}
+          {!connected && <Button variant="ink" loading={busy} onClick={async () => { await run(() => app.actions.connectPayee(inv)); }}>Connect wallet</Button>}
+          {connected && !mismatch && <Button variant="ink" loading={busy} disabled={!walletOk} onClick={async () => { const r = await run(() => app.actions.registerPayout(inv.id, wallet as Address)); if (r.ok) { toast.say('Wallet registered'); nav(`/pay/${encodeURIComponent(id)}/status${location.search}`); } }}>Sign with this wallet</Button>}
+        </section>
+      )}
+
+      {mismatch && (
+        <div className="pad" style={{ marginTop: 14 }}>
+          {error && <p className="inline-err" role="alert" style={{ marginBottom: 12 }}>{error}</p>}
+          {!connected && <Button loading={busy} onClick={async () => { await run(() => app.actions.connectPayee(inv)); }}>Connect wallet</Button>}
+          {connected && <Button loading={busy} onClick={async () => { const r = await run(() => app.actions.confirmWallet(identity!, inv.claimedWallet!)); if (r.ok) { toast.say('New wallet confirmed'); status.reload(); } }}>Confirm the new wallet</Button>}
         </div>
       )}
 
-      {error && <p className="inline-err" role="alert" style={{ margin: '12px 20px 0' }}>{error}</p>}
-      <div className="pad" style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
-        <p className="t-body" style={{ fontSize: 13, color: 'var(--black)', display: 'flex', gap: 10 }}><Icon name="shield" size={20} className="shield" />After this, nobody can send your money anywhere else. Not {invite.business}’s agent, and not an email.</p>
-        {identity && connected && <button className="linkish" onClick={() => setRec(true)}>I lost access to my wallet</button>}
-      </div>
-
-      <div className="foot" style={{ background: 'linear-gradient(to top,#fff1c2 70%,rgba(255,241,194,0))' }}>
-        {!connected && <Button loading={busy} onClick={async () => { await run(() => app.actions.connectPayee(inv)); }}>Connect wallet</Button>}
-        {connected && !mismatch && <Button loading={busy} disabled={!walletOk} onClick={async () => { const r = await run(() => app.actions.registerPayout(inv.id, wallet as Address)); if (r.ok) { toast.say('Wallet registered'); nav(`/pay/${encodeURIComponent(id)}/status${location.search}`); } }}>Sign my wallet</Button>}
-        {connected && mismatch && <Button loading={busy} onClick={async () => { const r = await run(() => app.actions.confirmWallet(identity!, inv.claimedWallet!)); if (r.ok) { toast.say('New wallet confirmed'); status.reload(); } }}>Confirm the new wallet</Button>}
-      </div>
+      <div className="py-next"><span className="n" aria-hidden="true">2</span><div><b>Get paid</b><span>Usually within minutes, by Lanner AI. You’ll get a receipt anyone can check.</span></div></div>
+      <p className="py-fine row"><Icon name="shield" size={20} className="shield" />Signing is free and doesn’t move any money. After this, nobody can send your money anywhere else. Not {invite.business}’s agent, and not an email.</p>
+      {identity && connected && <button className="linkish py-lost" onClick={() => setRec(true)}>I lost access to my wallet</button>}
+      <div style={{ height: 24 }} />
       {rec && identity && <RecoverySheet payee={identity} onClose={() => setRec(false)} />}
     </div>
   );
@@ -183,28 +193,34 @@ export function Tracker() {
   const held = invite.local && inv.status === 'held';
   const rejected = invite.local && inv.status === 'rejected';
   const steps: { title: string; sub?: string; state: StepState }[] = [
-    { title: 'Wallet registered', sub: `${short(status.chain.payoutWallet!)}${reg ? ` · ${app.fmt.relative(reg.at)}` : ''}`, state: 'done' },
-    { title: 'Checked by the agent', sub: held ? HOLD_LINE[inv.hold!.reason].line : rejected ? 'Not approved' : invite.local && inv.status === 'ready' ? 'Routine, paying next' : 'Being checked', state: held || rejected ? 'done' : 'wait' },
+    { title: 'You signed your wallet', sub: `${short(status.chain.payoutWallet!)}${reg ? ` · ${app.fmt.relative(reg.at)}` : ''}`, state: 'done' },
+    { title: 'Lanner AI is checking', sub: held ? HOLD_LINE[inv.hold!.reason].line : rejected ? 'Not approved' : invite.local && inv.status === 'ready' ? 'Routine, paying next' : 'Being checked', state: held || rejected ? 'done' : 'wait' },
     { title: rejected ? 'Not approved' : 'Waiting for approval', sub: rejected ? `${invite.business} rejected this invoice` : held ? 'A person is deciding' : undefined, state: held ? 'wait' : 'todo' },
     { title: 'Paid', state: 'todo' },
   ];
   const chip = rejected ? 'Not approved' : held ? 'Waiting for approval' : 'Being checked';
 
+  const [whole, cents] = app.fmt.amount(inv.amount).split('.');
+  const payTo = status.chain.payoutWallet!;
   return (
-    <div className="screen">
-      <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div className="screen py">
+      <div className="py-bar">
         <IconButton icon="back" label="Back" onClick={() => nav(`/pay/${encodeURIComponent(id)}${location.search}`)} />
-        <Chip tone="soft" icon="clock">{chip}</Chip>
+        <span className="py-pill">Wallet signed</span>
       </div>
-      <div className="pad" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div><div className="t-lbl" style={{ fontSize: 14 }}>From {invite.business}</div><div className="fig num" style={{ marginTop: 4 }}>{app.fmt.amount(inv.amount)}</div></div>
+      <div className="py-hero">
+        <div><div className="k">From {invite.business}</div><div className="py-fig num">{whole}{cents !== undefined && <small>.{cents}</small>}</div></div>
         <Art name="success-registered" width={92} />
       </div>
-      <div className="pad" style={{ marginTop: 22 }}><div className="card" style={{ padding: 22 }}><Stepper steps={steps.map((s, n) => ({ ...s, n: n + 1 }))} /></div></div>
+      <div className="py-card"><Stepper steps={steps.map((s, n) => ({ ...s, n: n + 1 }))} /></div>
       {identity && <PendingChange invite={invite} status={status} identity={identity} />}
-      <div className="pad" style={{ marginTop: 12 }}><WalletChip label="Pays to your wallet" address={status.chain.payoutWallet!} display={short(status.chain.payoutWallet!, 8, 6)} /></div>
-      <p className="t-body" style={{ textAlign: 'center', fontSize: 13, marginTop: 14 }}>This page updates when the payment lands.</p>
+      <button className="py-chip" aria-label={`${chip}. Pays to your wallet: ${payTo}. Copy address`} onClick={() => navigator.clipboard?.writeText(payTo).catch(() => undefined)}>
+        <span className="ring"><span><WalletFace seed={payTo} size="100%" /></span></span>
+        <span><small>Pays to your wallet</small><span className="mono">{short(payTo, 8, 6)}</span></span>
+      </button>
+      <p className="py-note">This page updates when the payment lands.</p>
       {invite.local && <p className="t-lbl" style={{ textAlign: 'center', marginTop: 10 }}><Link to={`/invoices/${inv.id}`} className="linkish">Demo: open this as {invite.business}</Link></p>}
+      <div style={{ height: 24 }} />
     </div>
   );
 }
@@ -220,16 +236,20 @@ export function Paid() {
   if (!invite) return <BadLink />;
   const p = status.payment;
   if (!p) return <Navigate to={`/pay/${encodeURIComponent(id)}/status${location.search}`} replace />;
+  const [whole, cents] = app.fmt.amount(p.amount).split('.');
   return (
-    <div className="screen has-foot" style={{ background: 'var(--yellow)' }}>
-      <div style={{ height: 330, display: 'grid', placeItems: 'center' }}><Art name="success-paid" width={240} float /></div>
-      <div className="pad" style={{ textAlign: 'center' }}>
-        <div style={{ font: '600 15px var(--f-app)', color: 'var(--black)' }}>You received</div>
-        <div className="num" style={{ font: '800 56px/1.05 var(--f-disp)', letterSpacing: '-.035em', marginTop: 6 }}>{app.fmt.amount(p.amount)}</div>
-        <div style={{ font: '400 14px var(--f-app)', color: 'var(--black)', marginTop: 8 }}>from {invite.business}, {app.fmt.relative(p.at)}</div>
+    <div className="screen has-foot py-paid">
+      <div className="art"><Art name="success-paid" width={240} float /></div>
+      <div className="mid">
+        <div className="k">You received</div>
+        <div className="py-fig num">{whole}{cents !== undefined && <small>.{cents}</small>}</div>
+        <div className="from">from {invite.business}, {app.fmt.relative(p.at)}</div>
       </div>
-      <div className="foot" style={{ background: 'linear-gradient(to top,var(--yellow) 70%,rgba(245,197,24,0))' }}>
-        <WalletChip label="Paid to your wallet" address={p.wallet} display={short(p.wallet, 8, 6)} />
+      <div className="foot">
+        <button className="py-paidchip" aria-label={`Paid to your wallet: ${p.wallet}. Copy address`} onClick={() => navigator.clipboard?.writeText(p.wallet).catch(() => undefined)}>
+          <span className="face"><WalletFace seed={p.wallet} size="100%" /></span>
+          <span><small>Paid to your wallet</small><span className="mono">{short(p.wallet, 8, 6)}</span></span>
+        </button>
         <Button variant="ink" onClick={() => nav(`/receipt/${p.txHash}`)}>View receipt</Button>
       </div>
     </div>

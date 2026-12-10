@@ -1,8 +1,9 @@
+import '../styles/payee.css';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Art, Button, Chip, Group, KeyValue } from '../ui/primitives';
+import { Button } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
-import { WalletBlock, plain } from '../ui/wallet';
+import { WalletFace } from '../ui/WalletFace';
 import { ErrorState, Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { explorerTx } from '../config';
@@ -41,41 +42,37 @@ export function PublicReceipt() {
   const explorer = explorerTx(app.services.config, r.txHash);
   const here = `${location.origin}/receipt/${r.txHash}`;
 
+  const [whole, cents] = app.fmt.amount(r.amount).split('.');
+  const payerName = local ? app.snapshot.businessName : 'The business';
+  const payeeName = local?.payeeName ?? short(r.payee);
+  const copyLink = async () => toast.say((await copyText(here)) ? 'Receipt link copied' : 'Copy failed');
   return (
-    <div className="screen has-foot">
-      <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Link to="/" style={{ font: '700 16px var(--f-app)' }}>Lanner receipt</Link>
-        <Chip tone="yellow" icon="shield">Verified on {app.services.config.network.name}</Chip>
-      </div>
-      <div className="pad" style={{ marginTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <div>
-          <div className="t-lbl" style={{ fontSize: 14 }}>{local ? `${app.snapshot.businessName} paid ${local.payeeName}` : `${id} was paid`}</div>
-          <div className="fig num" style={{ fontSize: 56, marginTop: 6 }}>{app.fmt.amount(r.amount)}<small>{app.fmt.symbol}</small></div>
+    <div className="screen py">
+      <div className="py-top"><Link to="/" className="brand">Lanner</Link><div className="sp" /><span className="py-net">Public receipt</span></div>
+      <div className="pr-hero">
+        <div className="pr-ver"><Icon name="shield" size={16} />Verified on {app.services.config.network.name}</div>
+        <div className="py-fig num">{whole}{cents !== undefined && <small>.{cents}</small>}</div>
+        <div className="pr-when">{app.fmt.symbol} · {dayTime(r.at)}</div>
+        <div className="pr-flow">
+          <div><div className="ring"><span><WalletFace seed={r.owner ?? r.paidBy} size="100%" /></span></div><b>{payerName}</b></div>
+          <div className="pr-arrow" aria-hidden="true" />
+          <div><div className="ring"><span><WalletFace seed={r.wallet} size="100%" /></span></div><b>{payeeName}</b></div>
         </div>
-        <Art name="shield" width={58} />
       </div>
-      <div className="pad" style={{ marginTop: 18 }}>
-        <WalletBlock wide tone="signed" label="Paid to" tag="Registered wallet" who={`${local?.payeeName ?? short(r.payee)}${registeredAt ? ` · registered ${dayTime(registeredAt.at)}` : ''}`} chars={plain(r.wallet)} foot="The only wallet this payee registered" />
+      <div className="pr-facts">
+        <div><span>Paid to</span><b><Icon name="tick" size={16} />{registeredAt ? `the wallet ${payeeName} signed` : `the wallet ${payeeName} registered`}</b></div>
+        <div><span>Paid by</span><b>{byAgent ? 'Lanner AI, within limits' : 'The business owner'}</b></div>
+        <div><span>Invoice</span><b>{id}</b></div>
+        <div><span>Payer</span><b className="mono">{r.owner ? short(r.owner) : '—'}</b></div>
+        <div><span>Transaction</span><b className="mono">{short(r.txHash)}
+          <button aria-label="Copy transaction hash" onClick={async () => toast.say((await copyText(r.txHash)) ? 'Transaction hash copied' : 'Copy failed')}><Icon name="copy" size={16} /></button></b></div>
       </div>
-      <div className="pad" style={{ marginTop: 12 }}>
-        <Group flush style={{ padding: '2px 18px' }}>
-          <KeyValue k="Invoice">{id}</KeyValue>
-          <KeyValue k="Paid by">{byAgent ? 'The business’s agent' : 'The business owner'}</KeyValue>
-          <KeyValue k="Time">{dayTime(r.at)}</KeyValue>
-          <KeyValue k="Payer" mono>{r.owner ? short(r.owner) : '—'}</KeyValue>
-          <div className="kv">
-            <span>Transaction</span>
-            <b className="mono" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{short(r.txHash)}
-              <button aria-label="Copy transaction hash" onClick={async () => toast.say((await copyText(r.txHash)) ? 'Transaction hash copied' : 'Copy failed')}><Icon name="copy" size={16} /></button>
-            </b>
-          </div>
-        </Group>
+      <div className="pr-actions">
+        {explorer && <a className="open" href={explorer} target="_blank" rel="noreferrer">Open in explorer ↗</a>}
+        <button className="cp" aria-label="Copy receipt link" onClick={copyLink}><Icon name="copy" size={20} /></button>
       </div>
-      <div className="foot">
-        {explorer && <a className="btn yellow" href={explorer} target="_blank" rel="noreferrer">Open in explorer</a>}
-        <Button variant={explorer ? 'sand' : 'yellow'} icon="copy" onClick={async () => toast.say((await copyText(here)) ? 'Receipt link copied' : 'Copy failed')}>Copy receipt link</Button>
-        {app.onboarded && <Button variant="ghost" size="md" onClick={() => nav('/receipts')}>Back to receipts</Button>}
-      </div>
+      {app.onboarded && <div className="pr-more"><Button variant="ghost" size="md" onClick={() => nav('/receipts')}>Back to receipts</Button></div>}
+      <p className="pr-foot">This page reads the record straight from the chain. Lanner can’t edit it, and neither can anyone else.</p>
     </div>
   );
 }
