@@ -102,7 +102,7 @@ export function Review() {
         <ConfirmSheet title={`Pay ${fmt.amount(inv.amount)} ${fmt.symbol}?`} action="Pay now"
           body={`This goes to ${short(registeredWallet)}, the wallet ${who} registered. The contract can’t send it anywhere else.`}
           onClose={() => setSheet(null)}
-          onConfirm={async () => { const tx = await actions.payNow(inv.id); toast.rich({ title: `Paid ${inv.payeeName} ${fmt.amount(inv.amount)}`, sub: 'To their signed wallet', face: { seed: registeredWallet, mood: 'happy' }, action: { label: 'View', to: `/receipt/${tx.hash}` } }); nav(`/receipt/${tx.hash}`, { replace: true }); }} />
+          onConfirm={() => { setSheet(null); nav(`/sent/${inv.id}`, { replace: true }); }} />
       )}
       {sheet === 'reject' && <ConfirmSheet title={`Reject ${inv.id}?`} body={`Nothing is sent. ${inv.payeeName} isn’t notified automatically, so let them know.`} action="Reject invoice" onClose={() => setSheet(null)} onConfirm={async () => { await actions.reject(inv.id); toast.say('Invoice rejected'); nav('/invoices'); }} />}
       {sheet === 'custody' && <CustodySheet wallet={registeredWallet} onClose={() => setSheet(null)} />}

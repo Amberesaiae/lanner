@@ -8,6 +8,7 @@ import { Setup } from './screens/Setup';
 import { Home } from './screens/Home';
 import { Invoices } from './screens/Invoices';
 import { Review } from './screens/Review';
+import { Sent } from './screens/Sent';
 import { Agent } from './screens/Agent';
 import { Receipts } from './screens/Receipts';
 import { Invite, Paid, PayEntry, Tracker } from './screens/Payee';
@@ -40,6 +41,7 @@ export function Routing() {
         <Route path="/home" element={<Home />} />
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/invoices/:id" element={<Review />} />
+        <Route path="/sent/:id" element={<Sent />} />
         <Route path="/agent" element={<Agent />} />
         <Route path="/receipts" element={<Receipts />} />
       </Route>

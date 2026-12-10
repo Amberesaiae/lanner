@@ -68,7 +68,8 @@ describe('a look-alike wallet', () => {
     await u.click(screen.getByRole('button', { name: /pay the wallet on file instead/i }));
     const dialog = await screen.findByRole('dialog');
     await u.click(within(dialog).getByRole('button', { name: 'Pay now' }));
-    await waitFor(() => expect(screen.getByText(/paid to/i)).toBeInTheDocument(), { timeout: 4000 });
+    await screen.findByRole('button', { name: 'View receipt' }, { timeout: 4000 });
+    expect(screen.getByText('Sent')).toBeInTheDocument();
 
     const snap = await services.repo.load();
     const inv = snap.invoices.find((i) => i.payeeName.startsWith('Northline') && i.paid?.by === 'owner' && i.claimedWallet)!;
@@ -78,6 +79,20 @@ describe('a look-alike wallet', () => {
     const r = await services.chain.receipt(inv.paid!.txHash);
     expect(r?.wallet).toBe(reg);
     expect(await services.chain.balanceOf(inv.claimedWallet!)).toBe(0n);
+  });
+
+  it('confirming Pay now from a held invoice reaches Sent, and Done lands on home', async () => {
+    const u = userEvent.setup();
+    await mount('onboarded', '/invoices');
+    await u.click(await screen.findByRole('link', { name: /northline/i }));
+    await u.click(await screen.findByRole('button', { name: /pay the wallet on file instead/i }));
+    const dialog = await screen.findByRole('dialog');
+    await u.click(within(dialog).getByRole('button', { name: 'Pay now' }));
+    await screen.findByRole('button', { name: 'View receipt' }, { timeout: 4000 });
+    expect(screen.getByText('Sent')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Done' })).not.toBeInTheDocument(), { timeout: 4000 });
+    expect(screen.queryByText('Sent')).not.toBeInTheDocument();
   });
 });
 
