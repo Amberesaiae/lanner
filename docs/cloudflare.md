@@ -100,8 +100,14 @@ npm --prefix frontend run build        # -> frontend/dist
 # 3. Deploy the Worker (script + assets) via the Cloudflare API using the
 #    custom.cloudflare-jingo token — see worker/src/index.ts for the entrypoint
 #    and worker/wrangler.toml for bindings. No Wrangler in this repo's flow.
-#    Script-only deploy (no assets yet) leaves the Worker answering /api/*
-#    and a JSON note on / until assets are uploaded.
+#    Script: worker/scripts/deploy-assets.py — builds the manifest, uploads
+#    frontend/dist via the Direct Uploads flow, and redeploys the script with
+#    the assets JWT + SPA config. Run from the repo root:
+#      python3 worker/scripts/deploy-assets.py
+#    It needs frontend/dist built (step 1) and worker/dist/index.js +
+#    worker/dist/policy.js — the type-stripped modules of worker/src/*.ts.
+#    Deployment 7abbf67b (2026-12-11) serves the UI live; /api/* still works.
+#    The deploy script's DIST/WORKER_DIST paths are env-overridable.
 
 # 4. Apply D1 migrations
 #    POST /accounts/<acct>/d1/database/<db-id>/query
@@ -118,10 +124,11 @@ curl -X POST https://lanner.nora-gh.workers.dev/api/decide \
 
 ## What is NOT here (yet)
 
-- Static UI assets: the Worker serves them once `frontend/dist` is uploaded
-  as Worker assets; until then `/` returns an api-only JSON note. The UI in
-  this repo is the merged main (`frontend/`, Lanner yellow/black, onboarding
-  scenery, empty + success states).
+- Static UI assets: **served live since 2026-12-11** — `frontend/dist`
+  (merged main 6c6c05c, `npm run build`) uploaded as Worker assets,
+  deployment `7abbf67b`, 235 files. `/` serves the Lanner UI (Welcome /
+  onboarding), `/api/*` still answers, SPA fallback returns `index.html`.
+  Re-deploy after any frontend change with `worker/scripts/deploy-assets.py`.
 - WASM policy build (replaces `policy.ts`, same endpoint shapes).
 - Scheduled agent runs (see "Signing stays client-side" above).
 - Custom domain (needs a zone on this account first).
