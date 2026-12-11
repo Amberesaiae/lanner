@@ -11,6 +11,7 @@ members = [
     "crates/lanner-policy",
     "crates/lanner-policy-wasm",
     "crates/lanner-pq",
+    "crates/lanner-pq-wasm",
     "crates/lanner-server",
     "crates/lanner-store",
     "crates/lanner-types",
@@ -23,5 +24,10 @@ lto = true
 
 [profile.release.package.lanner-policy-wasm]
 opt-level = "z"
+codegen-units = 1
+strip = true
+
+[profile.release.package.lanner-pq-wasm]
+opt-level = "s"
 codegen-units = 1
 strip = true

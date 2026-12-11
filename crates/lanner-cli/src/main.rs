@@ -2,6 +2,7 @@
 //! Exit codes: 0 ok / verified, 1 check failed, 2 usage or input error.
 
 mod agent;
+mod mandate;
 
 use lanner_pq::{check_facts, check_signature, PayeeFacts, Proof, Seed, SigningKey, Statement};
 use lanner_types::{Address, Hex, Invoice};
@@ -20,6 +21,7 @@ const USAGE: &str = "usage:
   lanner verify-audit --file audit.json
   lanner agent run-once --snapshot snap.json --deployment deployments/44005.json [--key-file F | AGENT_PRIVATE_KEY]
                         [--rpc URL] [--recent-change-ms N] [--gas-min WEI] [--max-passes N] [--recent-history-only] [--dry-run] [--out snap.json]
+  lanner mandate --owner A [--rpc URL] [--deployment deployments/44005.json]   (AP2-shaped view of the on-chain intent)
   lanner pq keygen --out seed.hex
   lanner pq sign --seed seed.hex --chain-id N --payee A --wallet A --nonce N --issued-at MS [--out proof.json]
   lanner pq verify --proof proof.json [--rpc URL --registry A]
@@ -293,6 +295,7 @@ fn run(raw: &[String]) -> Out {
         Some("verify-contracts") => verify_contracts_cmd(&a),
         Some("verify-audit") => verify_audit_cmd(&a),
         Some("agent") => agent::agent(&a),
+        Some("mandate") => mandate::mandate(&a),
         Some("pq") => pq(&a),
         _ => Err(usage("")),
     }

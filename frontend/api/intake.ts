@@ -1,8 +1,8 @@
 // Vercel Function: POST /api/intake { text } → invoice draft. Needs ANTHROPIC_API_KEY on the project.
 // The app only calls it when VITE_INTAKE_API=/api/intake; without it, intake runs on rules in the browser.
-// Signed-in owners only: it is a paid model call.
+// Signed-in owners only. Rules run first; the model is called only for gaps, within INTAKE_PER_DAY.
 import Anthropic from '@anthropic-ai/sdk';
-import { IntakeError, extractDraft } from '../server/intake';
+import { IntakeError, readEmail } from '../server/intake';
 import { HttpError, handler, json, rateLimit, readJson, requireSameOrigin, requireSession } from '../server/http';
 
 /** Body cap: the text limit is 20 k characters, so anything much larger is refused before parsing. */
@@ -15,7 +15,7 @@ export const POST = handler(async (request) => {
   if (!process.env.ANTHROPIC_API_KEY) throw new HttpError(503, 'Email reading by model is not configured on this deployment.');
   const body = await readJson<{ text?: unknown }>(request, INTAKE_MAX_BYTES);
   try {
-    return json(await extractDraft(body.text));
+    return json(await readEmail(body.text, s.address));
   } catch (e) {
     if (e instanceof IntakeError) throw new HttpError(e.status, e.message);
     if (e instanceof Anthropic.RateLimitError) throw new HttpError(429, 'Busy, try again shortly.');

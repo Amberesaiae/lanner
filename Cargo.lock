@@ -3400,6 +3400,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lanner-pq-wasm"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "lanner-pq",
+ "serde_json",
+]
+
+[[package]]
 name = "lanner-server"
 version = "0.1.0"
 dependencies = [
