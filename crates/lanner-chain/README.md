@@ -6,7 +6,7 @@ The chain port and the in-memory ledger for Lanner (plan: `docs/plan/RUST-ENGINE
 - `ledger::Ledger` (`src/ledger/mod.rs`): sync, deterministic port of `adapters/chain/ledger.ts`, following `contracts/src`. The pay guards come from `lanner-policy::router_guard`, the code the Worker runs.
 - `ledger::LedgerChain` (`src/ledger/adapter.rs`): the port over a shared ledger (`DemoChain`).
 - `Ledger::check_invariants` (`src/ledger/invariants.rs`): replays the event log against state.
-- `evm::EvmChain` (feature `evm`): `ChainRead` + `ChainWrite` over the deployed contracts with alloy. See `EVM_WRITE_READY.md` at the repo root.
+- `evm::EvmChain` (feature `evm`): `ChainRead` + `ChainWrite` over the deployed contracts with alloy. See `docs/archive/EVM_WRITE_READY.md`.
 
 ## Checks
 

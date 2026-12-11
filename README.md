@@ -1,8 +1,10 @@
 # Lanner
 
-**Stablecoin payables an AI agent can run, and a scammer can't redirect.**
+<img src="frontend/public/icon-512.png" alt="Lanner falcon logo" width="96" />
 
-[![MIT](https://img.shields.io/badge/license-MIT-f5c518)](LICENSE) ![Solidity 0.8.24](https://img.shields.io/badge/solidity-0.8.24-111) ![Rust](https://img.shields.io/badge/rust-policy%20engine-111) ![Aevum 44005](https://img.shields.io/badge/aevum-testnet%2044005-f5c518) ![Contracts verified](https://img.shields.io/badge/contracts-verified-111)
+**Quantum-resistant guardrails for AI invoice payments: stablecoin payables an AI agent can run, and a scammer can't redirect.**
+
+[![MIT](https://img.shields.io/badge/license-MIT-f5c518)](LICENSE) ![Solidity 0.8.24](https://img.shields.io/badge/solidity-0.8.24-111) ![Rust](https://img.shields.io/badge/rust-policy%20engine-111) ![Aevum 44005](https://img.shields.io/badge/aevum-testnet%2044005-f5c518) ![Contracts verified](https://img.shields.io/badge/contracts-verified-111) ![ML-DSA-65](https://img.shields.io/badge/ML--DSA--65-FIPS%20204-f5c518)
 
 **[Live demo](https://lanner.nora-gh.workers.dev)** · **[Demo script](docs/demo-script.md)** · **[On-chain proof](docs/aevum-proof.tsv)** · **[Submission answers](docs/submission.md)**
 
@@ -11,6 +13,7 @@ Built for the Aevum Builder Challenge #1 (QDay × PQA Labs) on QDay Aevum Testne
 - Live demo: https://lanner.nora-gh.workers.dev (demo mode: simulated wallet and chain; add `?scenario=busy` for a populated dashboard)
 - Contracts: deployed and source-verified on the Aevum explorer (addresses below)
 - On-chain proof: 13 transactions on Aevum, listed below with explorer links; payments checked by the Rust CLI
+- Quantum-resistant Confirmation of Payee: payees sign their payout wallet with ML-DSA-65 (NIST FIPS 204), checked in the app and the CLI and anchored on-chain by `PayeeProofs`
 
 ## Problem
 
@@ -18,42 +21,62 @@ Invoice fraud works by changing where money goes: a "we changed our bank details
 
 Lanner takes the destination out of the payer's hands. A payee registers their payout wallet on-chain. The router's `pay` function has no destination parameter: it reads the payout wallet from the registry when the payment executes. Only the current payout wallet can sign a change, or a 72-hour public recovery that the current wallet can veto. An AI agent can pay invoices on the owner's behalf, inside caps the owner sets on-chain.
 
+## Quantum-resistant Confirmation of Payee
+
+ECDSA wallet signatures are what a future quantum attacker would forge first. Lanner backs each payout wallet with a second, post-quantum signature:
+
+- The payee signs a canonical 79-byte statement (`LANNER-PAYEE-V1`, chain id, payee, payout wallet, rotation nonce, time) with **ML-DSA-65 (NIST FIPS 204)** (`crates/lanner-pq`, and `crates/lanner-pq-wasm` in the browser).
+- The payee's wallet anchors `keccak256(publicKey)` and `keccak256(statement)` with `PayeeProofs.anchor`, binding the ECDSA and post-quantum halves.
+- The owner and receipt screens and `lanner pq verify` recompute the statement from on-chain facts and verify the signature; the app shows the payee as PQ-confirmed only when it checks out.
+
+`PayeeProofs` is in `contracts/src` with a deploy script (`docs/plan/V2-DEPLOY.md`) but is not deployed yet, so the live demo marks anchors as simulated. Details: [docs/architecture.md](docs/architecture.md#quantum-resistant-confirmation-of-payee).
+
 ## Architecture
 
 ```mermaid
 flowchart LR
     subgraph Browser
-        UI["Lanner app<br/>React + viem"]
+        UI["Lanner app<br/>React + viem, TypeScript hold rules"]
+        PQW["lanner-pq-wasm<br/>ML-DSA-65 sign / verify"]
     end
     subgraph Cloudflare["Cloudflare Worker (lanner)"]
-        API["/api/decide, /api/router-guard<br/>hold rules (TypeScript, parity-tested against the Rust engine)"]
-        Intake["/api/intake<br/>email → invoice draft"]
+        API["/api/decide, /api/router-guard, /api/audit<br/>hold rules, parity-tested against lanner-policy"]
         D1[("D1<br/>hash-chained audit log")]
+    end
+    subgraph Rust["Rust engine (crates/)"]
+        Agent["lanner-agent<br/>scoped signer: pay only"]
+        Chain["lanner-chain + lanner-abi<br/>alloy over JSON-RPC"]
+        Policy["lanner-policy / lanner-domain"]
+        PQ["lanner-pq<br/>ML-DSA-65 (FIPS 204)"]
+        Intake["lanner-intake<br/>Groq, then Gemini"]
     end
     subgraph Aevum["QDay Aevum Testnet (44005)"]
         Router["LannerRouter<br/>pay(owner, invoiceId, payee, amount)"]
         Registry["PayeeRegistry<br/>payout wallet custody"]
         Identity["IdentityRegistry<br/>agent identity"]
+        Proofs["PayeeProofs<br/>PQ anchor (not deployed yet)"]
         Token["tUSD8"]
     end
-    Engine["Rust engine (crates/)<br/>policy, chain, auth, store, intake, pq"]
-    Agent["Payables agent<br/>own key, capped by intent"]
-    UI --> API --> D1
-    UI --> Intake
     UI -->|owner txs| Router
-    Agent -->|pay under intent| Router
+    UI --> PQW -.->|anchor| Proofs
+    API --> D1
+    Agent --> Policy
+    Agent --> Chain -->|pay under intent| Router
+    Agent -.-> Identity
+    PQ -.->|verify against anchor| Proofs
+    Intake -.->|invoice draft only| Policy
     Router -->|payoutWalletOf| Registry
     Router -->|transferFrom owner → registered wallet| Token
-    Agent -.-> Identity
-    Engine -. same rules .-> API
 ```
+
+The full diagram, component table, payment sequence and what runs where are in [docs/architecture.md](docs/architecture.md).
 
 | Path | What |
 |---|---|
-| `contracts/` | `PayeeRegistry`, `LannerRouter`, `IdentityRegistry` (ERC-8004-style), Foundry tests (25, including attack tests). EVM target `paris` |
+| `contracts/` | `PayeeRegistry`, `LannerRouter`, `IdentityRegistry` (ERC-8004-style), plus `PayeeProofs` (ML-DSA-65 anchor) and `LannerRouterV2` (`payTo`), both not deployed yet; Foundry tests (25, including attack tests). EVM target `paris` |
 | `deployments/44005.json` | The one record of the network and the deployed addresses. Scripts read it |
 | `frontend/` | The app (React, TypeScript, viem, wagmi). Demo mode on a simulated ledger, or chain mode on the deployed contracts |
-| `worker/` | The Cloudflare Worker behind the live demo: policy API on the Rust rules compiled to WASM, email intake, D1 audit log |
+| `worker/` | The Cloudflare Worker behind the live demo: static app, policy API (`policy.ts`, parity-tested against `lanner-policy`; a `lanner-policy-wasm` drop-in is built), D1 audit log. An intake handler is ported but not routed yet |
 | `crates/` | The Rust engine: wire types, hold rules, chain adapter, sign-in, storage, intake, post-quantum payee confirmation, Axum server |
 | `scripts/aevum-proof.sh` | Reruns the on-chain flows below and records every transaction |
 | `docs/` | Architecture, threat model, privacy note, deploy guide, audit scope, demo script, [roadmap and business](docs/business.md) |
@@ -176,7 +199,7 @@ cd .. && ./scripts/aevum-proof.sh check && ./scripts/aevum-proof.sh all
 Checked on 11 Dec 2026 with headless Chrome:
 
 - Works: landing, account creation (simulated wallet) through to setup, and the dashboard, invoices, agent, receipts and payer pages with `?scenario=busy`. No console errors. `GET /api/healthz` and `GET /api/audit` respond, and `/api/decide` and `/api/router-guard` validate input.
-- Not wired: the deployed build runs in demo mode, so its payments are simulated, not on Aevum (the on-chain proof is above). The UI never calls `/api/intake`, and the Worker version live now (uploaded 01:33 UTC) doesn't serve it (404), although `worker/src` does. Real sign-in needs the Postgres-backed `/api/business`, which isn't ported to the Worker.
+- Not wired: the deployed build runs in demo mode, so its payments are simulated, not on Aevum (the on-chain proof is above). The UI never calls `/api/intake`, and the Worker answers it with 404: the handler is ported in `worker/src/intake.ts` but `worker/src/index.ts` doesn't route it yet. Real sign-in needs the Postgres-backed `/api/business`, which isn't ported to the Worker.
 
 ## Tech
 

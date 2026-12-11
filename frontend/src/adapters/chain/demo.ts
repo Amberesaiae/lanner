@@ -6,7 +6,7 @@ import type { ChainPort, ConnectOptions, PayCheck } from '../../ports/chain';
 import { SimulatedLedger } from './ledger';
 
 /** A stable, fake-but-valid address for a label. Demo accounts and seeds are derived, never typed in. */
-export const deriveAddress = (label: string): Address => privateKeyToAddress(keccak256(stringToHex(`spritepay-demo:${label}`)));
+export const deriveAddress = (label: string): Address => privateKeyToAddress(keccak256(stringToHex(`lanner-demo:${label}`)));
 
 const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 

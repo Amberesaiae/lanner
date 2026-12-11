@@ -1,5 +1,5 @@
 // Inputs outside the documented contract: how policy.ts and the WASM build each react.
-// Not a pass/fail suite; it lists the behavior gap for WASM-PLAN.md.
+// Not a pass/fail suite; it lists the behavior gap for docs/archive/WASM-PLAN.md.
 import { readFileSync } from "node:fs";
 import * as ts from "../worker/src/policy.ts";
 import { bind } from "../worker/src/policy-wasm-core.ts";

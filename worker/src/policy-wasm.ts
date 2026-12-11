@@ -1,4 +1,4 @@
-// Worker entry for the WASM policy. Drop-in for ./policy (see WASM-PLAN.md).
+// Worker entry for the WASM policy. Drop-in for ./policy (see docs/archive/WASM-PLAN.md).
 // The Workers runtime hands a `.wasm` module import over as a compiled WebAssembly.Module.
 // The bundler rewrites "../wasm/policy.wasm" to "./policy.wasm", the name of the uploaded module part.
 import mod from "../wasm/policy.wasm";

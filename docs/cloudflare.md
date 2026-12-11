@@ -1,7 +1,7 @@
-# Lanner on Cloudflare (menamber25 account)
+# Lanner on Cloudflare
 
 Live: **https://lanner.nora-gh.workers.dev**
-Account: Menamber25@gmail.com — `1b4bfa61b77648c5bb6ad2dfc6f29b69`
+Account: `<your-email>` — `<cloudflare-account-id>`
 No Vercel. No custom domain (this account has no zones; `workers.dev` is the route).
 
 ## Architecture
