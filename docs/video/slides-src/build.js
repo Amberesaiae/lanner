@@ -25,11 +25,11 @@ S['02-problem']=`<body><div class="pad">
 <div class="k">The problem</div>
 <h2>One changed wallet address, and the money is gone.</h2>
 <div style="display:flex;gap:80px;margin-top:90px">
- <div style="flex:1;border-top:6px solid #111;padding-top:28px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:110px;letter-spacing:-.04em">$83.8M</div><p style="font-size:28px;color:#444;margin-top:12px;line-height:1.35">lost to address poisoning on Ethereum and BSC, 2022 to 2024. Attackers favour stablecoins.<br><span class="mono" style="font-size:18px;color:#8a8a84">Tsuchiya et al., USENIX Security 2025</span></p></div>
- <div style="flex:1;border-top:6px solid #111;padding-top:28px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:110px;letter-spacing:-.04em">$55.5B</div><p style="font-size:28px;color:#444;margin-top:12px;line-height:1.35">exposed to business email compromise, 2013 to 2023. "Please pay our new account."<br><span class="mono" style="font-size:18px;color:#8a8a84">FBI IC3 PSA I-091124-PSA</span></p></div>
+ <div style="flex:1;border-top:6px solid #111;padding-top:28px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:110px;letter-spacing:-.04em">$83.8M</div><p style="font-size:28px;color:#444;margin-top:12px;line-height:1.35">lost, at minimum, to address poisoning, Jul 2022 to Jun 2024. Attackers favour stablecoins.<br><span class="mono" style="font-size:18px;color:#8a8a84">Tsuchiya et al., USENIX Security 2025</span></p></div>
+ <div style="flex:1;border-top:6px solid #111;padding-top:28px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:110px;letter-spacing:-.04em">$55.5B</div><p style="font-size:28px;color:#444;margin-top:12px;line-height:1.35">reported exposed to business email compromise, Oct 2013 to Dec 2023. "Please pay our new account."<br><span class="mono" style="font-size:18px;color:#8a8a84">FBI IC3 PSA I-091124-PSA</span></p></div>
  <div style="flex:1;border-top:6px solid #f5c518;padding-top:28px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:110px;letter-spacing:-.04em">0</div><p style="font-size:28px;color:#444;margin-top:12px;line-height:1.35">payee checks for stablecoin payments. Banks in the EU must verify the payee since Oct 2025.</p></div>
 </div>
-<p class="lead" style="margin-top:70px">Small businesses still pay bills by hand. Giving an AI agent the wallet sounds faster, and scarier.</p>
+<p class="lead" style="margin-top:70px">Giving an AI agent the wallet sounds faster, and scarier.</p>
 </div><img src="${ART}empty-held-payment.png" style="position:absolute;right:150px;bottom:100px;height:200px">${foot('02')}</body>`;
 const box=(t,s,dark)=>`<div style="flex:1;background:${dark?'#111':'#f3f3f0'};color:${dark?'#fff':'#111'};border-radius:28px;padding:40px 36px;height:330px;display:flex;flex-direction:column;justify-content:space-between"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:48px;letter-spacing:-.03em;line-height:1">${t}</div><div style="font-size:25px;line-height:1.35;opacity:.8">${s}</div></div>`;
 const arr=`<div style="width:70px;display:flex;align-items:center;justify-content:center"><svg width="56" height="24"><path d="M0 12h46M36 2l12 10-12 10" stroke="#111" stroke-width="4" fill="none"/></svg></div>`;
@@ -102,6 +102,43 @@ S['09-close']=`<body class="y"><div class="pad">
 <div class="mono" style="font-size:34px;margin-top:20px">github.com/Amberesaiae/lanner</div>
 </div><img src="${ART}lanner-falcon.png" style="position:absolute;right:140px;top:250px;height:400px;border-radius:48px">
 <div class="foot" style="color:#111;border-color:#111"><span>LANNER</span><span>09 / 09</span></div></body>`;
+
+/* v2: illustrations as a deliberate right-hand panel or inside each step, large and centred. */
+const panel=(img,bg,w,h)=>`<div style="position:absolute;right:0;top:0;bottom:0;width:${w}px;background:${bg};display:flex;align-items:center;justify-content:center"><img src="${ART}${img}" style="height:${h}px;max-width:${w-100}px;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.18))"></div>`;
+const statRow=(n,t,src,accent)=>`<div style="display:flex;align-items:baseline;gap:40px;border-top:${accent?'6px solid #f5c518':'4px solid #111'};padding:14px 0 12px"><div style="width:330px;flex:none;font-family:'Bricolage Grotesque';font-weight:800;font-size:80px;letter-spacing:-.045em;line-height:1">${n}</div><div style="font-size:27px;line-height:1.35;color:#333">${t}${src?`<br><span class="mono" style="font-size:17px;color:#8a8a84">${src}</span>`:''}</div></div>`;
+S['02-problem']=`<body><div class="pad" style="right:700px">
+<div class="k">The problem</div>
+<h2 style="font-size:72px">One changed wallet address, and the money is gone.</h2>
+<div style="margin-top:36px">
+${statRow('$83.8M','lost, at minimum, to address poisoning, Jul 2022 to Jun 2024. Attackers favour stablecoins.','Tsuchiya et al., USENIX Security 2025')}
+${statRow('$55.5B','reported exposed to business email compromise, Oct 2013 to Dec 2023. "Please pay our new account."','FBI IC3 PSA I-091124-PSA')}
+${statRow('2025','Euro-area banks have had to verify the payee since 9 Oct 2025. Stablecoin payments have no equivalent check.','ECB, Instant Payments Regulation',true)}
+</div>
+<p style="font-size:28px;line-height:1.35;color:#333;margin-top:22px;max-width:1000px">Giving an AI agent the wallet sounds faster, and scarier.</p>
+</div>${panel('empty-recovery.png','#f3f3f0',700,470)}
+<div class="foot" style="right:820px"><span>LANNER</span><span>02 / 09</span></div></body>`;
+const step=(img,t,s,dark)=>`<div style="flex:1;background:${dark?'#111':'#f3f3f0'};color:${dark?'#fff':'#111'};border-radius:28px;padding:30px 32px 36px;height:560px;display:flex;flex-direction:column"><div style="height:200px;display:flex;align-items:center;justify-content:center"><img src="${ART}${img}" style="max-height:200px;max-width:100%;object-fit:contain"></div><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:46px;letter-spacing:-.03em;line-height:1;margin-top:26px">${t}</div><div style="font-size:25px;line-height:1.35;opacity:.8;margin-top:auto">${s}</div></div>`;
+S['03-how']=`<body><div class="pad">
+<div class="k">How it works</div>
+<h2 style="font-size:92px">Four steps, checked on-chain.</h2>
+<div style="display:flex;margin-top:44px">
+${step('success-agent-approved.png','1&nbsp;Owner signs limits','Per-invoice cap, daily cap, expiry. Pause or revoke any time.')}${arr}
+${step('success-registered.png','2&nbsp;Payee signs wallet','The supplier registers their own payout wallet from an invoice link.')}${arr}
+${step('empty-no-invoices.png','3&nbsp;Agent pays','Routine invoices go through. Anything odd is held for a person.',true)}${arr}
+${step('success-paid.png','4&nbsp;Public receipt','Every payment links to the block explorer.')}
+</div>
+<div style="display:flex;margin-top:22px;font-family:'Geist Mono';font-size:21px;color:#6b6b66"><div style="flex:1">SpritePayRouter</div><div style="width:70px"></div><div style="flex:1">PayeeRegistry</div><div style="width:70px"></div><div style="flex:1">IdentityRegistry &middot; agent</div><div style="width:70px"></div><div style="flex:1">explorer-test.qday.info</div></div>
+</div>${foot('03')}</body>`;
+S['05-pq']=`<body style="background:#111;color:#fff"><div class="pad" style="right:700px">
+<div class="k" style="color:#9a9a94">Quantum-safe payee proof</div>
+<h2 style="font-size:86px">The supplier proves where to be paid, with a post-quantum signature.</h2>
+<div style="margin-top:60px">
+${[['ML-DSA-65','NIST FIPS 204 signature'],['Rust → WASM','Signed and verified in the browser'],['PayeeProofs','Contract written and tested. Not deployed; the demo simulates the anchor.']].map(([a,b],i)=>`<div style="display:flex;align-items:baseline;gap:30px;border-top:3px solid ${i==0?'#f5c518':'#444'};padding:20px 0"><div class="mono" style="width:340px;flex:none;font-size:36px">${a}</div><div style="font-size:26px;color:#bdbdb8;line-height:1.35">${b}</div></div>`).join('')}
+</div>
+<p style="font-size:30px;color:#cfcfca;margin-top:34px;max-width:1000px">Funds still move under ECDSA. Quantum-safe applies to the payee's proof.</p>
+</div>${panel('success-registered.png','#1b1b1b',700,560)}
+<div class="foot" style="border-color:#333;right:820px"><span>LANNER</span><span>05 / 09</span></div></body>`;
+S['08-business']=S['08-business'].replace(/<img src="[^"]*success-paid[^>]*>/,'').replace(/font-size:30px;line-height:1\.5/g,'font-size:34px;line-height:1.5').replace('font-size:27px;line-height:1.45','font-size:31px;line-height:1.5');
 (async()=>{const {chromium}=require(process.env.PW||'playwright');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
 for(const [k,v] of Object.entries(S)){const f=path.join(__dirname,k+'.html');fs.writeFileSync(f,`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head>${v}</html>`);
 await p.goto('file://'+f);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:path.join(__dirname,'../slides',k+'.png')});}
