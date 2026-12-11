@@ -1,0 +1,7 @@
+{
+  "name": "lanner-chain-parity",
+  "private": true,
+  "type": "module",
+  "scripts": { "parity": "./parity.sh" },
+  "devDependencies": { "tsx": "^4.19.0", "viem": "^2.58.8" }
+}

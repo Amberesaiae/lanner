@@ -36,7 +36,7 @@ try {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   const out = path.join(root, 'deployments', `${d.chainId}.json`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, JSON.stringify({ ...d, network: n.name, rpcUrl: n.rpcUrl, explorerUrl: n.explorerUrl, deployedAt: new Date().toISOString() }, null, 2) + '\n');
+  fs.writeFileSync(out, JSON.stringify({ ...d, network: { name: n.name, nativeSymbol: n.nativeSymbol, rpcUrl: n.rpcUrl, explorerUrl: n.explorerUrl, verifierUrl: n.verifierUrl }, deployedAt: new Date().toISOString() }, null, 2) + '\n');
   console.log(`\nWrote ${path.relative(root, out)}`);
   const env = envLines(d, n).join('\n');
   console.log(`\nFrontend env:\n${env}`);

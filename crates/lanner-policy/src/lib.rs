@@ -137,7 +137,7 @@ pub fn decide(c: &DecideInput) -> Decision {
         return Decision::hold(OverLimit);
     }
     // `spent + amount > cap`, overflow-safe: overflow certainly exceeds any u128 cap.
-    if c.spent_today.checked_add(c.amount).map_or(true, |t| t > intent.max_per_day) {
+    if c.spent_today.checked_add(c.amount).is_none_or(|t| t > intent.max_per_day) {
         return Decision::hold(DailyCap);
     }
     Decision::pay()
@@ -214,7 +214,7 @@ pub fn router_guard(r: &RouterInput) -> Result<(), RouterError> {
     if r.invoice_paid {
         return Err(InvoiceAlreadyPaid);
     }
-    if r.spent_today.checked_add(r.amount).map_or(true, |t| t > i.max_per_day) {
+    if r.spent_today.checked_add(r.amount).is_none_or(|t| t > i.max_per_day) {
         return Err(ExceedsDailyCap);
     }
     Ok(())
@@ -237,4 +237,24 @@ pub fn decide_sequence(base: &DecideInput, amounts: &[u128]) -> Vec<Decision> {
             d
         })
         .collect()
+}
+
+/// `lanner-policy evaluate`: one decide input (or router input with `router`), or an array of them,
+/// to the matching JSON verdict(s). The first input that doesn't parse fails the whole call.
+pub fn evaluate(input: serde_json::Value, router: bool) -> Result<serde_json::Value, serde_json::Error> {
+    let one = |it: serde_json::Value| -> Result<serde_json::Value, serde_json::Error> {
+        if router {
+            let i: RouterInput = serde_json::from_value(it)?;
+            Ok(match router_guard(&i) {
+                Ok(()) => serde_json::json!({"ok": true}),
+                Err(e) => serde_json::json!({"ok": false, "error": e}),
+            })
+        } else {
+            serde_json::to_value(decide(&serde_json::from_value::<DecideInput>(it)?))
+        }
+    };
+    match input {
+        serde_json::Value::Array(items) => items.into_iter().map(one).collect::<Result<Vec<_>, _>>().map(serde_json::Value::Array),
+        single => one(single),
+    }
 }

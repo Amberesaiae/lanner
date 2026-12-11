@@ -1,0 +1,3 @@
+target/
+parity/gen/
+parity/node_modules

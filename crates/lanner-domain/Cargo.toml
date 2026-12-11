@@ -1,0 +1,18 @@
+[package]
+name = "lanner-domain"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Lanner pure domain: reconcile, invoice refs, intake rules, address diff, notice codes"
+license = "MIT"
+
+[dependencies]
+lanner-types = { path = "../lanner-types" }
+lanner-policy = { path = "../lanner-policy" }
+serde = { version = "1", features = ["derive"] }
+# ECMAScript regex semantics (UCS-2 mode = JS without the `u` flag), so intake matches TS exactly.
+regress = { version = "0.12", features = ["utf16"] }
+
+[dev-dependencies]
+serde_json = "1"
+proptest = "1"

@@ -1,0 +1,32 @@
+[package]
+name = "lanner-auth"
+version = "0.1.0"
+edition = "2021"
+description = "Lanner sign-in: EIP-4361 (SIWE) parse and EOA verify, single-use nonces, HMAC session tokens (sp_session)"
+license = "MIT"
+rust-version = "1.88"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+k256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+sha3 = "0.10"
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+getrandom = "0.3"
+lanner-chain = { path = "../lanner-chain", optional = true }
+
+[features]
+# `ContractWallets` for lanner-chain's EvmChain (ERC-1271 over RPC).
+evm = ["dep:lanner-chain", "lanner-chain/evm"]
+
+[dev-dependencies]
+lanner-auth = { path = ".", features = ["evm"] }
+lanner-chain = { path = "../lanner-chain", features = ["evm"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+alloy = { version = "1", default-features = false, features = ["node-bindings", "provider-http", "reqwest", "signer-local", "rpc-types", "network"] }

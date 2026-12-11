@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/lanner-abi",
+    "crates/lanner-agent",
+    "crates/lanner-auth",
+    "crates/lanner-chain",
+    "crates/lanner-cli",
+    "crates/lanner-domain",
+    "crates/lanner-intake",
+    "crates/lanner-policy",
+    "crates/lanner-policy-wasm",
+    "crates/lanner-pq",
+    "crates/lanner-server",
+    "crates/lanner-store",
+    "crates/lanner-types",
+    "crates/lanner-verify",
+]
+
+# lanner-policy-wasm ships as a size-optimised .wasm. wasm32-unknown-unknown already panics with abort.
+[profile.release]
+lto = true
+
+[profile.release.package.lanner-policy-wasm]
+opt-level = "z"
+codegen-units = 1
+strip = true

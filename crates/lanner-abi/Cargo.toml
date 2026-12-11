@@ -1,0 +1,15 @@
+[package]
+name = "lanner-abi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "alloy sol! bindings for the Lanner contracts from pinned ABIs, plus revert decoding to RevertCode"
+license = "MIT"
+
+[dependencies]
+lanner-types = { path = "../lanner-types" }
+alloy-sol-types = { version = "1", features = ["json"] }
+alloy-primitives = "1"
+
+[dev-dependencies]
+serde_json = "1"

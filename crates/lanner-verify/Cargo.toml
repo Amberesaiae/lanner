@@ -1,0 +1,20 @@
+[package]
+name = "lanner-verify"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Checks anyone can rerun: payment receipts from raw logs, deployed bytecode against our build, and the audit hash chain."
+license = "MIT"
+
+[dependencies]
+lanner-types = { path = "../lanner-types" }
+lanner-domain = { path = "../lanner-domain" }
+lanner-store = { path = "../lanner-store" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny-keccak = { version = "2", features = ["keccak"] }
+hex = "0.4"
+ureq = { version = "3", features = ["json"] }
+
+[dev-dependencies]
+proptest = "1"

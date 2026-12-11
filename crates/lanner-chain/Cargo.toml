@@ -1,0 +1,30 @@
+[package]
+name = "lanner-chain"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "ChainRead/ChainWrite ports and the in-memory ledger that follows the Lanner contracts"
+license = "MIT"
+
+[dependencies]
+lanner-policy = { path = "../lanner-policy" }
+lanner-types = { path = "../lanner-types" }
+tiny-keccak = { version = "2", features = ["keccak"] }
+alloy = { version = "1", default-features = false, features = ["std", "provider-http", "reqwest", "reqwest-rustls-tls", "contract", "sol-types", "signer-local", "consensus", "eips", "eip712", "network", "rpc-types"], optional = true }
+tokio = { version = "1", features = ["sync", "time"], optional = true }
+serde_json = { version = "1", optional = true }
+lanner-abi = { path = "../lanner-abi", optional = true }
+
+[dev-dependencies]
+# Tests always build the alloy adapter, so `cargo test --workspace` runs the Anvil suite.
+lanner-chain = { path = ".", features = ["evm"] }
+alloy = { version = "1", default-features = false, features = ["node-bindings", "provider-http", "reqwest", "signer-local", "rpc-types", "network"] }
+pollster = "0.4"
+proptest = "1"
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "time"] }
+
+[features]
+# alloy adapter for Aevum: every ChainRead and ChainWrite call over the deployed contracts. Off by default,
+# so the ledger stays I/O-free for wasm builds; tests turn it on.
+evm = ["dep:alloy", "dep:tokio", "dep:serde_json", "dep:lanner-abi"]

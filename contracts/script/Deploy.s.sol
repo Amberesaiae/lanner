@@ -8,16 +8,15 @@ import {IdentityRegistry} from "../src/IdentityRegistry.sol";
 
 /// @notice Deploys SpritePay to Aevum Testnet (or any chain) and verifies on Blockscout in one go.
 ///
+///   TOKEN=$(jq -r .token.address ../deployments/44005.json) \
 ///   forge script script/Deploy.s.sol:Deploy \
-///     --rpc-url https://rpc-test.qday.info --private-key $DEPLOYER_PRIVATE_KEY --broadcast \
-///     --verify --verifier blockscout --verifier-url https://explorer-test.qday.info/api
+///     --rpc-url "$RPC_URL" --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast \
+///     --verify --verifier blockscout --verifier-url "$VERIFIER_URL"
 ///
-/// TOKEN defaults to the challenge's tUSD8; set TOKEN to override.
+/// TOKEN (the payment token's address on the target chain) is required.
 contract Deploy is Script {
-    address internal constant TUSD8_AEVUM = 0x456569838f1d43009A91ebA4263147Afd7233483;
-
     function run() external returns (PayeeRegistry registry, SpritePayRouter router, IdentityRegistry identities) {
-        address token = vm.envOr("TOKEN", TUSD8_AEVUM);
+        address token = vm.envAddress("TOKEN");
         require(token.code.length > 0, "TOKEN has no code on this chain");
 
         vm.startBroadcast();

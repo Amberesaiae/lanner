@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 /// @title MockERC20 — test stand-in for tUSD8 (6 decimals, freely mintable).
 /// @notice Local tests only. Production uses the real tUSD8 at
-///         0x456569838f1d43009A91ebA4263147Afd7233483 on Aevum testnet.
+///         deployments/44005.json on Aevum testnet.
 contract MockERC20 {
     string public name = "Mock tUSD8";
     string public symbol = "tUSD8";

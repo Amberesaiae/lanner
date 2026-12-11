@@ -1,0 +1,1 @@
+{"name":"lanner-domain-parity","private":true,"type":"module","scripts":{"gen":"node sync-ts.mjs && TZ=UTC tsx gen.ts"},"devDependencies":{"tsx":"^4.23.15","viem":"^2.58.8"}}

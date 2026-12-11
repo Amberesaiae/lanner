@@ -1,0 +1,34 @@
+[package]
+name = "lanner-server"
+version = "0.1.0"
+edition = "2021"
+description = "Local / Docker Axum server: the same four routes as the Cloudflare Worker, backed by lanner-policy"
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "lanner-server"
+path = "src/main.rs"
+
+[dependencies]
+lanner-policy = { path = "../lanner-policy" }
+lanner-auth = { path = "../lanner-auth" }
+lanner-intake = { path = "../lanner-intake" }
+lanner-store = { path = "../lanner-store" }
+
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync"] }
+tower-http = { version = "0.6", features = ["catch-panic"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+form_urlencoded = "1"
+time = { version = "0.3", features = ["formatting"] }
+http-body-util = "0.1"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+futures-util = "0.3"
+lanner-store = { path = "../lanner-store" }
+
