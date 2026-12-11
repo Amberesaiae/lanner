@@ -1,0 +1,347 @@
+[
+ {
+  "name": "baseline ok (now == expiry)",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": true
+  }
+ },
+ {
+  "name": "no intent",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": null,
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "IntentNotFound"
+  }
+ },
+ {
+  "name": "stranger",
+  "input": {
+   "now": 1700000000000,
+   "caller": "other",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "NotAuthorized"
+  }
+ },
+ {
+  "name": "paused",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": true,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "OwnerPaused"
+  }
+ },
+ {
+  "name": "expired by 1ms",
+  "input": {
+   "now": 1700000000001,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "IntentExpired"
+  }
+ },
+ {
+  "name": "zero amount",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "0",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "ZeroAmount"
+  }
+ },
+ {
+  "name": "over per-invoice cap",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "1001",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "ExceedsPerInvoiceCap"
+  }
+ },
+ {
+  "name": "unregistered payee",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": false,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "PayeeNotRegistered"
+  }
+ },
+ {
+  "name": "agent, payee not approved",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": false,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "PayeeNotApproved"
+  }
+ },
+ {
+  "name": "owner may pay unapproved payee",
+  "input": {
+   "now": 1700000000000,
+   "caller": "owner",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": false,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": true
+  }
+ },
+ {
+  "name": "already paid",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": true,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "InvoiceAlreadyPaid"
+  }
+ },
+ {
+  "name": "daily cap exactly reached",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "4500"
+  },
+  "expected": {
+   "ok": true
+  }
+ },
+ {
+  "name": "daily cap exceeded by 1",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "4501"
+  },
+  "expected": {
+   "ok": false,
+   "error": "ExceedsDailyCap"
+  }
+ },
+ {
+  "name": "order: unauthorized beats paused",
+  "input": {
+   "now": 1700000000000,
+   "caller": "other",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": true,
+   "amount": "500",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "NotAuthorized"
+  }
+ },
+ {
+  "name": "order: expired beats zero amount",
+  "input": {
+   "now": 1700000000001,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "0",
+   "payeeRegistered": true,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "IntentExpired"
+  }
+ },
+ {
+  "name": "order: per-invoice beats unregistered",
+  "input": {
+   "now": 1700000000000,
+   "caller": "agent",
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "paused": false,
+   "amount": "2000",
+   "payeeRegistered": false,
+   "payeeApproved": true,
+   "invoicePaid": false,
+   "spentToday": "0"
+  },
+  "expected": {
+   "ok": false,
+   "error": "ExceedsPerInvoiceCap"
+  }
+ }
+]

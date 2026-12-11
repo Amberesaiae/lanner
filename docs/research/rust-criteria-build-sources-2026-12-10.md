@@ -1,0 +1,6 @@
+# Sources read 2026-12-10 ~20:42 UTC
+- verified live https://qday.io/builder-challenge — weights 15/10/10/20/15/15/15=100, deadline Dec11 08:00 UTC, countdown ~11h17, deliverables, tUSD8 addr, top5 live demo, no pre-recorded substitute.
+- index https://dorahacks.io/hackathon/qday/detail (crawl 2026-11-13) — 8 criteria incl ecosystem, sub-criteria agentic/smart accounts/session/caps/expiry/revoke/audit; GitHub+live demo/Docker+docs; video = top5 call. No weights on page.
+- index https://aevum-starter-kit.vercel.app/docs — chain 44005, RPC https://rpc-test.qday.info HTTPS only no WS, Shanghai, tUSD8 0x4565...3483 6dec EIP2612/3009, getLogs 1000, legacy tx, explorer verification broken, ERC8004 internal/not open, no supported bundler/paymaster, no public tUSD8 paymaster, AA not required, own contract for budgets/expiry/revoke, submission checklist. Says DoraHacks rules win.
+- index https://wiki.qday.info/guide/faq — claims x402/paymaster/session live testnet but docs/addresses/endpoints to be published, SDK Q1 2027 not npm; lists wss (conflicts starter). ERC8004 docs to follow.
+- Rust: docs.rs alloy contract/signer-local, ts-rs, clap; derar.dev Axum 2026; rust-fuzz book nightly; v10r/webassembly-wasm SvelteKit WASM; OWASP audit/secrets summaries.

@@ -1,0 +1,7956 @@
+[
+ {
+  "name": "baseline pays",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "no intent",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "paused",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": true,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "expiry boundary: now == expiry still active",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "expiry: now == expiry+1 inactive",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1699999999999
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "unregistered",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "unregistered"
+  }
+ },
+ {
+  "name": "registered but no payout wallet",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "unregistered"
+  }
+ },
+ {
+  "name": "amount == allowance ok",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "500"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "amount > allowance",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "499"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "funds"
+  }
+ },
+ {
+  "name": "amount > balance",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "499",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "funds"
+  }
+ },
+ {
+  "name": "recovery pending",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "recovery-pending"
+  }
+ },
+ {
+  "name": "claimed wallet mismatch",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": "0x00000000000000000000000000000000000000b2",
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "wallet-mismatch"
+  }
+ },
+ {
+  "name": "claimed wallet same, different case",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": "0x00000000000000000000000000000000000000A1",
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "rotated exactly cooldown ago passes",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    },
+    {
+     "kind": "rotated",
+     "at": 1699740800000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "rotated 1ms inside cooldown holds",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    },
+    {
+     "kind": "rotated",
+     "at": 1699740800001
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "recent-change"
+  }
+ },
+ {
+  "name": "recovered recently holds",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    },
+    {
+     "kind": "recovered",
+     "at": 1699996400000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "recent-change"
+  }
+ },
+ {
+  "name": "registered only is ignored",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699999999999
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "empty history",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "last non-registered wins over earlier rotation",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "rotated",
+     "at": 1699996400000
+    },
+    {
+     "kind": "rotated",
+     "at": 1699640000000
+    },
+    {
+     "kind": "registered",
+     "at": 1699999999999
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "zero cooldown never holds",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    },
+    {
+     "kind": "rotated",
+     "at": 1700000000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "new payee",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": false,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "new-payee"
+  }
+ },
+ {
+  "name": "amount == per-invoice max ok",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "1000",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "amount > per-invoice max",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "1001",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "over-limit"
+  }
+ },
+ {
+  "name": "daily cap exactly reached ok",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "4500",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "daily cap exceeded by 1",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "4501",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "daily-cap"
+  }
+ },
+ {
+  "name": "order: inactive beats unregistered",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": true,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "order: funds beats recovery",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "funds"
+  }
+ },
+ {
+  "name": "order: mismatch beats recent-change",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": "0x00000000000000000000000000000000000000b2",
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    },
+    {
+     "kind": "rotated",
+     "at": 1700000000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "wallet-mismatch"
+  }
+ },
+ {
+  "name": "order: recent-change beats new-payee",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    },
+    {
+     "kind": "rotated",
+     "at": 1700000000000
+    }
+   ],
+   "paidBefore": false,
+   "amount": "500",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "recent-change"
+  }
+ },
+ {
+  "name": "order: new-payee beats over-limit",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": false,
+   "amount": "2000",
+   "spentToday": "0",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "new-payee"
+  }
+ },
+ {
+  "name": "order: over-limit beats daily-cap",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "1000",
+    "maxPerDay": "5000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "2000",
+   "spentToday": "4999",
+   "balance": "10000",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "over-limit"
+  }
+ },
+ {
+  "name": "huge amounts beyond 2^64",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 259200000,
+   "paused": false,
+   "intent": {
+    "maxPerInvoice": "200000000000000000000000",
+    "maxPerDay": "300000000000000000000000",
+    "expiry": 1700000001000
+   },
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699640000000
+    }
+   ],
+   "paidBefore": true,
+   "amount": "100000000000000000000000",
+   "spentToday": "0",
+   "balance": "100000000000000000000001",
+   "allowance": "100000000000000000000001"
+  },
+  "expected": {
+   "pay": true
+  }
+ },
+ {
+  "name": "random 0",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "1000",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 1",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 2",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 3",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 4",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 5",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 6",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 7",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 8",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 9",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 10",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 11",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 12",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 13",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 14",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 15",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 16",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 17",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 18",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 19",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 20",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 21",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 22",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 23",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 24",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 25",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 26",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 27",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 28",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 29",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 30",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 31",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 32",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 33",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 34",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 35",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 36",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 37",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 38",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 39",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 40",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 41",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 42",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 43",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 44",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 45",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 46",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 47",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 48",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 49",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 50",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 51",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 52",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 53",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "registered",
+     "at": 1699740800001
+    }
+   ],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 54",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 55",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 56",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 57",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 58",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 59",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 60",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "99",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 61",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 62",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 63",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 64",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 65",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 66",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 67",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 68",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 69",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 70",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 71",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 72",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 73",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 74",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 75",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 76",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 77",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 78",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": {
+    "maxPerInvoice": "100",
+    "maxPerDay": "5000",
+    "expiry": 1700000000000
+   },
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 79",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 80",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 81",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 82",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 83",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 84",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 85",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 86",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 87",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 88",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 89",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 90",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 91",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 92",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 93",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 94",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 95",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 96",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 97",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 98",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 99",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 100",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 101",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 102",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 103",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 104",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 105",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 106",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 107",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 108",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 109",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 110",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 111",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 112",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 113",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 114",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 115",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 116",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "rotated",
+     "at": 1699740799999
+    }
+   ],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 117",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 118",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 119",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 120",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 121",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 122",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 123",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 124",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 125",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 126",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 127",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 128",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 129",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 130",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 131",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 132",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 133",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 134",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 135",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 136",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 137",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 138",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 139",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 140",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 141",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 142",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 143",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 144",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 145",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 146",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 147",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 148",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 149",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 150",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 151",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 152",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 153",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 154",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 155",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 156",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 157",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 158",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 159",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 160",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 161",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 162",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 163",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 164",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 165",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "99",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 166",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 167",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 168",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 169",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 170",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 171",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 172",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 173",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 174",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 175",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 176",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 177",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 178",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 179",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 180",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 181",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 182",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 183",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 184",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 185",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 186",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 187",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 188",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 189",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 190",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 191",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 192",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 193",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 194",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 195",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 196",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 197",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 198",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 199",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 200",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 201",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 202",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 203",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 204",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 205",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 206",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 207",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 208",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 209",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 210",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 211",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 212",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 213",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 214",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 215",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 216",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 217",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 218",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 219",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 220",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "99",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 221",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 222",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 223",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 224",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 225",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 226",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 227",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 228",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 229",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 230",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 231",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 232",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 233",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 234",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 235",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 236",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 237",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 238",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 239",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 240",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 241",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 242",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 243",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 244",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 245",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 246",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 247",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 248",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 249",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 250",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 251",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 252",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 253",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 254",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 255",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 256",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 257",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 258",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 259",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 260",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 261",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 262",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 263",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [
+    {
+     "kind": "recovered",
+     "at": 1699740800001
+    }
+   ],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 264",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 265",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 266",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 267",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 268",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 269",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 270",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 271",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 272",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 273",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 274",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 275",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4900",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 276",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 277",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 278",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 279",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 280",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 281",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 282",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 283",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 284",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 285",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 286",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 287",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 288",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 289",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 290",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 291",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "0"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 292",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": false,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 293",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 294",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 295",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "0",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 296",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": false,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "4901",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 297",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 298",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": false,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": null,
+   "recovery": true,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "1",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "10000"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ },
+ {
+  "name": "random 299",
+  "input": {
+   "now": 1700000000000,
+   "recentChangeMs": 0,
+   "paused": true,
+   "intent": null,
+   "registered": true,
+   "payoutWallet": "0x00000000000000000000000000000000000000a1",
+   "recovery": false,
+   "claimedWallet": null,
+   "history": [],
+   "paidBefore": true,
+   "amount": "0",
+   "spentToday": "5000",
+   "balance": "0",
+   "allowance": "100"
+  },
+  "expected": {
+   "pay": false,
+   "reason": "agent-inactive"
+  }
+ }
+]

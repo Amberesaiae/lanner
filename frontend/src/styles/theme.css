@@ -1,0 +1,99 @@
+/* Lanner role tokens. Light is the default; dark applies via data-theme or, for System, prefers-color-scheme. */
+:root {
+  color-scheme: light;
+  --page: #fff6d6;
+  --paper: #fffdf4;
+  --paper-2: #f7e7ae;
+  --ink: #111111;
+  --quiet: #5c5546;
+  --quiet-2: #6f6757;
+  --line: #ead9a0;
+  --line-strong: #a8964a;
+  --yellow: #f5c518;
+  --on-yellow: #111111;
+  --amber: #e07b00;
+  --amber-bg: #fff1c2;
+  --amber-line: #d9a400;
+  --amber-ink: #7a5200;
+  --deep: #3d3300;
+  --solid: #111111;
+  --on-solid: #ffffff;
+  --band: #111111;
+  --band-2: #262626;
+  --on-band: #ffffff;
+  --on-band-quiet: #f5d76e;
+  --focus: #111111;
+  --scrim: rgba(17, 17, 17, 0.45);
+  --shadow: rgba(17, 17, 17, 0.25);
+  --glass: rgba(255, 253, 244, 0.92);
+  --board-bg: #f7d154;
+  --dot: rgba(17, 17, 17, 0.2);
+  --device-ring: #e3c766;
+  --used: #d9d0b8;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #15130d;
+  --paper: #1f1c13;
+  --paper-2: #2a2619;
+  --ink: #f6efd9;
+  --quiet: #b9ae8f;
+  --quiet-2: #8f8668;
+  --line: #34301f;
+  --line-strong: #6d6445;
+  --on-yellow: #15130d;
+  --amber: #f0a030;
+  --amber-bg: #3a2f0c;
+  --amber-line: #d9a400;
+  --amber-ink: #f0c14a;
+  --deep: #e9dfb8;
+  --solid: #f6efd9;
+  --on-solid: #15130d;
+  --band: #2c2819;
+  --band-2: #3d3825;
+  --on-band: #f6efd9;
+  --on-band-quiet: #cdbf8c;
+  --focus: #f6efd9;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --glass: rgba(31, 28, 19, 0.92);
+  --board-bg: #0d0c08;
+  --dot: rgba(246, 239, 217, 0.25);
+  --device-ring: #34301f;
+  --used: #4a4430;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) {
+    color-scheme: dark;
+    --page: #15130d; --paper: #1f1c13; --paper-2: #2a2619; --ink: #f6efd9; --quiet: #b9ae8f; --quiet-2: #8f8668;
+    --line: #34301f; --line-strong: #6d6445; --on-yellow: #15130d; --amber: #f0a030; --amber-bg: #3a2f0c;
+    --amber-line: #d9a400; --amber-ink: #f0c14a; --deep: #e9dfb8; --solid: #f6efd9;
+    --on-solid: #15130d; --band: #2c2819; --band-2: #3d3825; --on-band: #f6efd9; --on-band-quiet: #cdbf8c; --focus: #f6efd9;
+    --scrim: rgba(0, 0, 0, 0.6); --shadow: rgba(0, 0, 0, 0.5); --glass: rgba(31, 28, 19, 0.92);
+    --board-bg: #0d0c08; --dot: rgba(246, 239, 217, 0.25); --device-ring: #34301f; --used: #4a4430;
+  }
+}
+/* Surfaces that are always yellow or photographic keep the light palette. */
+.sent, .welcome {
+  --ink: #111111; --solid: #111111; --on-solid: #ffffff; --band: #111111; --on-band: #ffffff; --on-band-quiet: #f5d76e; --quiet: #5c5546; --shadow: rgba(17, 17, 17, 0.25);
+  --paper: #fffdf4; --line: #ead9a0; --focus: #111111; --amber-ink: #7a5200; --deep: #3d3300;
+}
+/* Legacy names kept as aliases so older markup follows the roles. */
+:root {
+  --canvas: var(--page);
+  --white: var(--paper);
+  --sand: var(--on-band-quiet);
+  --sand2: var(--paper-2);
+  --black: var(--band);
+  --black2: var(--band-2);
+  --warn: var(--amber);
+  --fg2: var(--quiet);
+  --fg3: var(--quiet-2);
+  --board: var(--board-bg);
+}
+.sent, .welcome { --sand: #f5d76e; --black: #111111; --white: #fffdf4; }
+/* Yellow surfaces keep dark text in both schemes. */
+.btn.yellow, .chip.yellow, .seg em, .qa.main b, .vb, .tab.on .pillico, .signed .wc-tag, .unsigned .wc-tag,
+.wchip .ico, .sd.done, .ls-sum, .ls-rsum, .py-sign, .py-chip, .py-paid, .pr-hero, .ib.yellow, .sent {
+  --ink: #111111; --deep: #3d3300; --amber-ink: #7a5200; --quiet: #5c5546; --quiet-2: #6f6757; --focus: #111111;
+}

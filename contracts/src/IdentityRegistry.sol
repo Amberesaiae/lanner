@@ -17,12 +17,12 @@ contract IdentityRegistry {
     mapping(address => uint256) private _agentIdOfWallet;
 
     /// @notice Register msg.sender as an agent; returns the new agentId.
-    function register(string calldata metadataURI) external returns (uint256 agentId) {
+    function register(string calldata uri) external returns (uint256 agentId) {
         agentId = _nextAgentId++;
         _owners[agentId] = msg.sender;
-        _metadataURIs[agentId] = metadataURI;
+        _metadataURIs[agentId] = uri;
         _agentIdOfWallet[msg.sender] = agentId;
-        emit AgentRegistered(agentId, msg.sender, metadataURI);
+        emit AgentRegistered(agentId, msg.sender, uri);
     }
 
     function ownerOf(uint256 agentId) external view returns (address) {

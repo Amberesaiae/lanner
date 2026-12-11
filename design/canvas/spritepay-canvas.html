@@ -1,0 +1,653 @@
+<title>SpritePay Design Canvas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Instrument+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a pannable canvas of 390×844 phone artboards in labelled rows (System → Onboarding → App → Payee & public → Illustrations). Light SpritePay scheme. */
+:root{
+  color-scheme:light;
+  --canvas:#F7FFF0;  /* app ground: lime tinted 93% to white */
+  --paper:#FBFDF6;   /* cards, sheets, receipts */
+  --white:#FFFFFF;
+  --mist:#C9DBCD;    /* tints, secondary pills, tracks */
+  --mist2:#E6EFE6;   /* lighter mist for rows/chips */
+  --deep:#124D42;    /* dark surfaces: hero cards, splash, balance card */
+  --ink:#0A2A24;     /* text */
+  --lime:#91FF2C;    /* PRIMARY: buttons, selected, key actions */
+  --marigold:#F5A300;/* guest: seals, keys, held/warnings only */
+  --fg2:#4E6A61; --fg3:#8AA197; --line:#E1EADF;
+  --board:#E9F1E4; --label:#5C746B;
+  --f-app:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
+  --f-disp:"Bricolage Grotesque","Instrument Sans",ui-sans-serif,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--board);color:var(--ink);font-family:var(--f-app);margin:0;overflow:hidden}
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:12px;align-items:center;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  background:rgba(233,241,228,.88);backdrop-filter:blur(12px);border-bottom:1px solid #D6E2D2}
+.bar b{font-weight:800;letter-spacing:-.02em}.bar span{color:var(--label);font-size:12px}
+.zoom{display:flex;gap:6px}.zoom button{background:var(--white);color:var(--ink);border:1px solid var(--mist);border-radius:999px;padding:6px 12px;font:600 12px var(--f-app);cursor:pointer}
+.zoom button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+#vp{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;padding:120px 80px;width:max-content}
+.row{margin-bottom:110px}
+.rowhead{display:flex;align-items:baseline;gap:18px;margin-bottom:28px;max-width:1400px}
+.rowhead h2{font:800 44px/1 var(--f-disp);letter-spacing:-.035em;margin:0}
+.rowhead p{color:var(--label);font-size:16px;line-height:1.5;margin:0;max-width:720px}
+.boards{display:flex;gap:56px;align-items:flex-start}
+.ab{display:flex;flex-direction:column;gap:14px}
+.ab>.cap{font-size:13px;color:var(--label);display:flex;gap:10px}.ab>.cap b{color:var(--ink);font-weight:700}
+/* phone */
+.ph{width:390px;height:844px;border-radius:48px;overflow:hidden;position:relative;background:var(--canvas);
+  box-shadow:0 0 0 1px #D2DECE,0 40px 80px -36px rgba(10,42,36,.35);color:var(--ink)}
+.sb{height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font:600 15px var(--f-app);position:relative;z-index:3}
+.sb i{display:inline-block;width:26px;height:12px;border-radius:4px;border:1.5px solid currentColor;position:relative}
+.sb i:after{content:"";position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:2px}
+.home-ind{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);z-index:7}
+.pad{padding:0 20px}
+.pill{display:flex;align-items:center;justify-content:center;height:56px;border-radius:999px;font:700 16px var(--f-app);letter-spacing:-.01em}
+.p-lime{background:var(--lime);color:var(--ink)}
+.p-ink{background:var(--ink);color:#fff}
+.p-mist{background:var(--mist2);color:var(--ink)}
+.p-line{border:1.5px solid var(--mist);color:var(--ink);background:var(--white)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font:600 12px var(--f-app);background:var(--mist2);color:var(--deep)}
+.chip.l{background:var(--lime);color:var(--ink)}
+.chip.m{background:#FFF0CC;color:#8A5A00}.chip.r{background:var(--marigold);color:var(--ink)}.chip.d{background:var(--deep);color:var(--lime)}
+.card{background:var(--white);border-radius:24px;padding:18px;box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(10,42,36,.25)}
+.t-h1{font:800 30px/1.08 var(--f-disp);letter-spacing:-.035em;text-wrap:balance}
+.t-h2{font:700 20px/1.2 var(--f-disp);letter-spacing:-.02em}
+.t-body{font:400 14px/1.5 var(--f-app);color:var(--fg2)}
+.t-lbl{font:500 12px/1.3 var(--f-app);color:var(--fg2)}
+.mono{font-family:var(--f-mono);font-size:12.5px;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.disp{font-family:var(--f-disp);font-weight:800;font-stretch:75%;text-transform:uppercase;line-height:.92;letter-spacing:-.01em}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:6px;height:6px;border-radius:3px;background:var(--mist)}.dots i.on{width:18px;background:var(--deep)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:92px;background:rgba(251,253,246,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px 0;z-index:4}
+.tab{display:flex;flex-direction:column;align-items:center;gap:5px;font:500 11px var(--f-app);color:var(--fg3)}.tab.on{color:var(--ink);font-weight:700}
+.tab svg{width:56px;height:32px;padding:4px 16px;border-radius:999px;fill:none}
+.tab.on svg{background:var(--lime);color:var(--ink)}
+.fab{color:var(--lime);position:absolute;right:18px;bottom:108px;width:58px;height:58px;border-radius:50%;z-index:4;background:var(--deep);display:grid;place-items:center;box-shadow:0 0 0 3px var(--lime),0 12px 24px -10px rgba(10,42,36,.5)}
+.qa{display:flex;flex-direction:column;align-items:center;gap:8px;font:600 12px var(--f-app);color:var(--deep)}
+.qa b{width:56px;height:56px;border-radius:50%;background:var(--white);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}
+.row-i{display:flex;align-items:center;gap:12px;padding:12px 0}
+.row-i+.row-i{border-top:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-app);flex:none;background:var(--mist2);color:var(--deep)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:32px 32px 0 0;padding:22px 20px 40px;z-index:6}
+.x{color:var(--ink);width:32px;height:32px;border-radius:50%;background:var(--mist2);display:grid;place-items:center}
+.dim{position:absolute;inset:0;background:rgba(10,42,36,.45);z-index:5}
+.art{display:block;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(10,42,36,.18))}
+/* system */
+.sw{width:180px;border-radius:24px;overflow:hidden;background:var(--white);box-shadow:0 0 0 1px #D6E2D2}
+.sw .c{height:120px}.sw .m{padding:12px 14px;font-size:12px;color:var(--fg2);line-height:1.45}.sw .m b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.spec{background:var(--white);border-radius:28px;padding:32px;box-shadow:0 0 0 1px #D6E2D2}
+table.il{border-collapse:collapse;width:1320px;font-size:13.5px;line-height:1.45;background:var(--white);border-radius:24px;overflow:hidden}
+table.il th{text-align:left;color:var(--label);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;border-bottom:1px solid var(--line)}
+table.il td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--fg2)}
+table.il td b{color:var(--ink)}
+table.il img{width:56px;height:56px;object-fit:contain}
+.st{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.st.ok{background:var(--lime);color:var(--ink)}.st.new{background:#FFF0CC;color:#8A5A00}
+
+/* ── Components · scale: space 4·8·12·16·20·24·32 · radius 12/16/24/28/pill · type 11/12/13/15/17/22/28/34/52 · icons Hugeicons stroke 1.5, 24 / 20 / 16 / 12 ── */
+.i{width:24px;height:24px;fill:none;stroke:currentColor;flex:none}.i.s{width:20px;height:20px}.i.xs{width:16px;height:16px}.i.xxs{width:13px;height:13px}
+.t-title{font:800 34px/1.05 var(--f-disp);letter-spacing:-.028em;text-wrap:balance}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--white);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);color:var(--ink)}
+.ib.lime{background:var(--lime);box-shadow:none}
+.pill.md{height:44px;font-size:14px}.pill.sm{height:36px;font-size:13px}
+.pill.dis{background:var(--mist2);color:var(--fg3)}
+.pill .i{margin-right:8px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;padding:0 22px;margin:22px 0 8px;font:700 11.5px var(--f-app);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+.sh em{font:600 12.5px var(--f-app);letter-spacing:0;text-transform:none;font-style:normal;color:var(--ink)}
+.grp{margin:0 20px;background:var(--white);border-radius:24px;padding:0 18px;box-shadow:0 1px 0 var(--line),0 10px 24px -20px rgba(10,42,36,.3)}
+.li{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:14px 0;min-height:72px}
+.li+.li{border-top:1px solid var(--line)}
+.li .n{font:700 15px/1.25 var(--f-app);letter-spacing:-.01em}
+.li .s{font:500 12.5px/1.35 var(--f-app);color:var(--fg2);margin-top:2px}
+.li .s.r{color:var(--ink);font-weight:600}.li .s.a2{color:#9A6200;font-weight:600}
+.li .a{font:700 17px var(--f-disp);text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.li .a small{display:block;font:500 11.5px var(--f-app);color:var(--fg2);margin-top:2px;letter-spacing:0}
+.av{position:relative}.av.l{width:44px;height:44px}
+.av.bad{background:#FBE1E1;color:var(--ink)}.av.amb{background:#FFF0CC;color:#8A5A00}
+.vb{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--ink);box-shadow:0 0 0 2px var(--white)}
+.bad .vb{background:var(--ink);color:#fff}.amb .vb{background:var(--marigold);color:var(--ink)}
+.band{background:var(--deep);color:#fff;border-radius:28px;padding:20px}
+.band-k{font:500 13px var(--f-app);color:var(--mist)}
+.band-v{font:800 40px/1.1 var(--f-disp);letter-spacing:-.035em;margin-top:2px}.band-v span{font:600 15px var(--f-app);letter-spacing:0;color:var(--mist);margin-left:4px}
+.bar3{display:flex;gap:3px;height:10px;margin-top:16px}.bar3 i{border-radius:5px}
+.legend{display:flex;justify-content:space-between;margin-top:10px;font:500 12px var(--f-app);color:var(--mist)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:50%}.legend b{color:#fff}
+.seg{display:flex;background:var(--mist2);border-radius:999px;padding:4px}
+.seg b{flex:1;display:flex;align-items:center;justify-content:center;height:36px;border-radius:999px;font:600 13px var(--f-app);color:var(--fg2)}
+.seg b.on{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(10,42,36,.15)}
+.seg em{font-style:normal;margin-left:6px;background:var(--lime);color:var(--ink);border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
+.cmp{background:var(--white);border-radius:24px;box-shadow:0 1px 0 var(--line),0 14px 28px -22px rgba(10,42,36,.35);overflow:hidden}
+.cmp-h{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cmp-h .n{font:700 15px var(--f-app)}.cmp-h .s{font:500 12.5px var(--f-app);color:var(--fg2);margin-top:2px}.cmp-h .a{font:800 18px var(--f-disp);text-align:right;letter-spacing:-.02em}.cmp-h .a small{display:block;font:500 11.5px var(--f-app);color:var(--fg2);letter-spacing:0}
+.cmp-r{position:relative;display:grid;grid-template-columns:28px 1fr;gap:14px;padding:16px 18px}
+.cmp-r.bad{background:#FFF4F4}
+.cmp-r.ok::after{content:"";position:absolute;left:31px;top:46px;bottom:0;border-left:2px dashed #E9A9A9}
+.cmp-r.bad::before{content:"";position:absolute;left:31px;top:0;height:16px;border-left:2px dashed #E9A9A9}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}.dot.ok{background:var(--lime);color:var(--ink)}.dot.bad{background:var(--ink);color:#fff}
+.k{font:600 12.5px var(--f-app);color:var(--fg2)}.k em{font-style:normal;font-weight:500;color:var(--fg3);margin-left:6px}
+.addr{font:500 20px/1.2 var(--f-mono);letter-spacing:-.03em;margin-top:5px}
+.addr mark{background:#FFD9D9;color:var(--ink);border-radius:6px;padding:0 6px}
+.chk{display:flex;align-items:center;gap:12px;height:46px;font:500 14px var(--f-app)}.chk+.chk{border-top:1px solid var(--line)}.chk b{margin-left:auto;font-weight:700}
+.chk.no{color:var(--ink)}.chk.no b{color:var(--ink)}.chk .i{color:var(--deep)}.chk.no .i{color:var(--ink)}
+.wrapb{flex-wrap:wrap;max-width:1500px;gap:32px}
+.cs{background:var(--white);border-radius:28px;padding:26px;box-shadow:0 0 0 1px #D6E2D2}
+.cs h3{font:700 12px var(--f-app);letter-spacing:.08em;text-transform:uppercase;color:var(--label);margin:0 0 18px}
+.cs .spec-n{font:500 12px var(--f-mono);color:var(--fg2)}
+.tsc div{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:9px 0}
+.ig{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 10px;text-align:center;font:500 11px var(--f-mono);color:var(--fg2)}.ig span{display:grid;gap:8px;justify-items:center}
+.ig .ic{width:52px;height:52px;border-radius:16px;background:var(--canvas);display:grid;place-items:center;color:var(--ink)}
+
+.stp{display:grid}
+.st-i{display:grid;grid-template-columns:28px 1fr;gap:14px;position:relative;padding-bottom:22px}
+.st-i:last-child{padding-bottom:0}
+.st-i::before{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:2px;background:var(--mist)}
+.st-i:last-child::before{display:none}.st-i.done::before{background:var(--lime)}
+.sd{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--f-app)}
+.sd.done{background:var(--lime);color:var(--ink)}.sd.now{background:var(--ink);color:#fff}.sd.todo{border:2px solid var(--mist);color:var(--fg3)}
+.sd.wait{border:2px solid var(--marigold);background:#FFF0CC}.sd.wait i{width:8px;height:8px;border-radius:50%;background:var(--marigold)}
+.st-t{font:700 16px/1.3 var(--f-app);letter-spacing:-.01em;padding-top:3px}.st-s{font:500 13px/1.45 var(--f-app);color:var(--fg2);margin-top:2px}
+.st-i.todo .st-t{color:var(--fg3)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:46px;font:500 13.5px var(--f-app)}
+.kv+.kv{border-top:1px solid var(--line)}.kv>span:first-child{color:var(--fg2)}.kv b{font-weight:700;text-align:right}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--mist);margin:-10px auto 16px}
+.lr{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;min-height:58px}
+.lr+.lr{border-top:1px solid var(--line)}
+.lr .ic2{width:36px;height:36px;border-radius:12px;background:var(--canvas);display:grid;place-items:center;color:var(--deep)}
+.lr b{font:700 15px var(--f-app);font-variant-numeric:tabular-nums}.lr>span:nth-child(2){font:500 14.5px var(--f-app)}
+.lr .v{display:flex;align-items:center;gap:6px;color:var(--fg2)}.lr .v b{color:var(--ink)}
+
+/* needs-a-human language: marigold + shape, never red */
+.av.bad{background:var(--marigold);color:var(--ink)}.bad .vb{background:var(--ink);color:var(--marigold)}
+.av.amb{background:#FFF3D6;color:#8A5A00;outline:1.5px dashed #E3B24F;outline-offset:2px}.amb .vb{background:#fff;color:#8A5A00;box-shadow:0 0 0 1.5px #E3B24F}
+.li .s.r{color:var(--ink);font-weight:700}.li .s.a2{color:#8A5A00;font-weight:600}
+.chk.no{color:var(--ink)}.chk.no b{color:#9A6200}.chk.no .i{color:#C98400}
+.wcs{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.wc{border-radius:24px;padding:14px 14px 16px}
+.wc.a{background:var(--deep);color:#fff}
+.wc.b{background:#FFF6DE;border:1.5px dashed #E3B24F;padding:12.5px 12.5px 14.5px}
+.wc-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.wc-lbl{font:700 11px var(--f-app);letter-spacing:.08em;text-transform:uppercase}.wc.a .wc-lbl{color:var(--mist)}.wc.b .wc-lbl{color:#8A5A00}
+.wc-tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font:700 11px var(--f-app)}
+.wc.a .wc-tag{background:var(--lime);color:var(--ink)}.wc.b .wc-tag{background:var(--marigold);color:var(--ink)}
+.wc-who{font:500 12px var(--f-app);margin-top:10px}.wc.a .wc-who{color:var(--mist)}.wc.b .wc-who{color:#8A5A00}
+.wc-addr{font:500 12.5px/1.65 var(--f-mono);letter-spacing:-.02em;margin-top:8px}
+.wc.a mark{background:none;color:var(--lime);font-weight:600}.wc.b mark{background:var(--marigold);color:var(--ink);border-radius:3px;padding:1px 0}
+.wc-ne{position:absolute;left:50%;top:44px;margin-left:-17px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:800 17px var(--f-disp);box-shadow:0 0 0 4px var(--canvas)}
+.fab{overflow:hidden;background:var(--deep);width:64px;height:64px;bottom:106px}
+.fab img{width:100%;height:100%;object-fit:cover;transform:scale(1.12) translateY(4%);transform-origin:50% 30%}
+
+.wc-addr.wide{font-size:13.5px;line-height:1.7;margin-top:10px}
+.wc-foot{margin-top:12px;padding-top:11px;display:flex;align-items:center;gap:7px;font:600 12px var(--f-app)}
+.wc.a .wc-foot{border-top:1px solid rgba(255,255,255,.16);color:var(--lime)}
+.wc.b .wc-foot{border-top:1.5px dashed #E3B24F;color:#8A5A00}
+
+.wchip{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:20px;background:var(--deep);color:#fff}
+.wchip .ico{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--ink);display:grid;place-items:center;flex:none}
+.wchip .tx{flex:1;min-width:0}.wchip .k2{font:700 10.5px var(--f-app);letter-spacing:.08em;text-transform:uppercase;color:var(--mist)}
+.wchip .ad{font:500 14.5px var(--f-mono);letter-spacing:-.02em;margin-top:2px}.wchip .cp{color:var(--mist)}
+.wchip.u{background:#FFF6DE;color:var(--ink);border:1.5px dashed #E3B24F;padding:8.5px 12.5px 8.5px 8.5px}.wchip.u .ico{background:var(--marigold)}.wchip.u .k2,.wchip.u .cp{color:#8A5A00}
+@media (prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none"><path d="M3 11.9896V14.5C3 17.7998 3 19.4497 4.02513 20.4749C5.05025 21.5 6.70017 21.5 10 21.5H14C17.2998 21.5 18.9497 21.5 19.9749 20.4749C21 19.4497 21 17.7998 21 14.5V11.9896C21 10.3083 21 9.46773 20.6441 8.74005C20.2882 8.01237 19.6247 7.49628 18.2976 6.46411L16.2976 4.90855C14.2331 3.30285 13.2009 2.5 12 2.5C10.7991 2.5 9.76689 3.30285 7.70242 4.90855L5.70241 6.46411C4.37533 7.49628 3.71179 8.01237 3.3559 8.74005C3 9.46773 3 10.3083 3 11.9896Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-inv" viewBox="0 0 24 24" fill="none"><path d="M20.016 2C18.9026 2 18 4.68629 18 8H20.016C20.9876 8 21.4734 8 21.7741 7.66455C22.0749 7.32909 22.0225 6.88733 21.9178 6.00381C21.6414 3.67143 20.8943 2 20.016 2Z" stroke="currentColor" stroke-width="1.5"/><path d="M18 8.05426V18.6458C18 20.1575 18 20.9133 17.538 21.2108C16.7831 21.6971 15.6161 20.6774 15.0291 20.3073C14.5441 20.0014 14.3017 19.8485 14.0325 19.8397C13.7417 19.8301 13.4949 19.9768 12.9709 20.3073L11.06 21.5124C10.5445 21.8374 10.2868 22 10 22C9.71321 22 9.45546 21.8374 8.94 21.5124L7.02913 20.3073C6.54415 20.0014 6.30166 19.8485 6.03253 19.8397C5.74172 19.8301 5.49493 19.9768 4.97087 20.3073C4.38395 20.6774 3.21687 21.6971 2.46195 21.2108C2 20.9133 2 20.1575 2 18.6458V8.05426C2 5.20025 2 3.77325 2.87868 2.88663C3.75736 2 5.17157 2 8 2H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6 6H14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 10H6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.5 10.875C11.6716 10.875 11 11.4626 11 12.1875C11 12.9124 11.6716 13.5 12.5 13.5C13.3284 13.5 14 14.0876 14 14.8125C14 15.5374 13.3284 16.125 12.5 16.125M12.5 10.875C13.1531 10.875 13.7087 11.2402 13.9146 11.75M12.5 10.875V10M12.5 16.125C11.8469 16.125 11.2913 15.7598 11.0854 15.25M12.5 16.125V17" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></symbol>
+<symbol id="i-agent" viewBox="0 0 24 24" fill="none"><path d="M12 4V2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 22C15.5978 22 17.9821 21.191 19.5167 19.573C19.8517 19.2198 20 18.7368 20 18.25C20 17.0074 18.9926 16 17.75 16H6.25C5.00736 16 4 17.0074 4 18.25C4 18.7368 4.14831 19.2198 4.48333 19.573C6.01794 21.191 8.40222 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.25 8.5H15M15.5 8.5C15.5 8.77614 15.2761 9 15 9C14.7239 9 14.5 8.77614 14.5 8.5C14.5 8.22386 14.7239 8 15 8C15.2761 8 15.5 8.22386 15.5 8.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.25 8.5H9M9.5 8.5C9.5 8.77614 9.27614 9 9 9C8.72386 9 8.5 8.77614 8.5 8.5C8.5 8.22386 8.72386 8 9 8C9.27614 8 9.5 8.22386 9.5 8.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.46154 4H15.5385C16.4331 4 16.8805 4 17.2438 4.1132C18.0281 4.35762 18.6424 4.97185 18.8868 5.75624C19 6.11951 19 6.56685 19 7.46154C19 8.89304 19 9.60879 18.8189 10.19C18.4278 11.445 17.445 12.4278 16.19 12.8189C15.6088 13 14.893 13 13.4615 13H10.5385C9.10696 13 8.39121 13 7.80999 12.8189C6.55496 12.4278 5.5722 11.445 5.18112 10.19C5 9.60879 5 8.89304 5 7.46154C5 6.56685 5 6.11951 5.1132 5.75624C5.35762 4.97185 5.97185 4.35762 6.75624 4.1132C7.11951 4 7.56685 4 8.46154 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-rcpt" viewBox="0 0 24 24" fill="none"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12.5L10.5 15L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24" fill="none"><path d="M9.85267 4.8654L8.7579 8.69741C8.47317 9.69406 7.69412 10.4731 6.69747 10.7579L2.86538 11.8528C2.35315 11.9991 2 12.4673 2 13C2 13.5327 2.35315 14.0009 2.86538 14.1472L6.69747 15.2421C7.69412 15.5269 8.47317 16.3059 8.7579 17.3026L9.85267 21.1346C9.99902 21.6468 10.4672 22 10.9999 22C11.5327 22 12.0008 21.6469 12.1472 21.1347L13.2422 17.3025C13.527 16.3059 14.306 15.5269 15.3026 15.2421L19.1346 14.1473C19.6468 14.0009 20 13.5327 20 13C20 12.4673 19.6468 11.9991 19.1346 11.8527L15.3026 10.7579C14.306 10.4731 13.527 9.69411 13.2422 8.69753L12.1472 4.86535C12.0008 4.35313 11.5327 4 10.9999 4C10.4672 4 9.99902 4.35316 9.85267 4.8654Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19.5 2.9375V4.5M19.5 4.5V6.0625M19.5 4.5H18.25M19.5 4.5H20.75M22 4.5L20.9156 4.13852C20.4179 3.97263 20.0274 3.58211 19.8615 3.08443L19.5 2L19.1385 3.08443C18.9726 3.58211 18.5821 3.97263 18.0844 4.13852L17 4.5L18.0844 4.86148C18.5821 5.02737 18.9726 5.41789 19.1385 5.91557L19.5 7L19.8615 5.91557C20.0274 5.41789 20.4179 5.02737 20.9156 4.86148L22 4.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24" fill="none"><path d="M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24" fill="none"><path d="M9 6.65032C9 6.65032 15.9383 6.10759 16.9154 7.08463C17.8924 8.06167 17.3496 15 17.3496 15M16.5 7.5L6.5 17.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24" fill="none"><path d="M18.5 7C18.5 9.20914 16.7091 11 14.5 11C12.2909 11 10.5 9.20914 10.5 7C10.5 4.79086 12.2909 3 14.5 3C16.7091 3 18.5 4.79086 18.5 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 11C6.34315 11 5 9.65685 5 8C5 6.34315 6.34315 5 8 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M14.5 14C9.8125 14 7 16.5 7 19C7 20.1046 7.83947 21 8.875 21H20.125C21.1605 21 22 20.1046 22 19C22 16.5 19.1875 14 14.5 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M4 19.9992H3.5C2.67157 19.9992 2 19.2317 2 18.2849C2 16.673 3.27307 15.0612 5.5 14.3613" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24" fill="none"><path d="M4 7C4 5.58579 4 4.87868 4.43934 4.43934C4.87868 4 5.58579 4 7 4C8.41421 4 9.12132 4 9.56066 4.43934C10 4.87868 10 5.58579 10 7V17C10 18.4142 10 19.1213 9.56066 19.5607C9.12132 20 8.41421 20 7 20C5.58579 20 4.87868 20 4.43934 19.5607C4 19.1213 4 18.4142 4 17V7Z" stroke="currentColor" stroke-width="1.5"/><path d="M14 7C14 5.58579 14 4.87868 14.4393 4.43934C14.8787 4 15.5858 4 17 4C18.4142 4 19.1213 4 19.5607 4.43934C20 4.87868 20 5.58579 20 7V17C20 18.4142 20 19.1213 19.5607 19.5607C19.1213 20 18.4142 20 17 20C15.5858 20 14.8787 20 14.4393 19.5607C14 19.1213 14 18.4142 14 17V7Z" stroke="currentColor" stroke-width="1.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none"><path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none"><path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-unlink" viewBox="0 0 24 24" fill="none"><path d="M10 13.229C10.1416 13.4609 10.3097 13.6804 10.5042 13.8828C11.7117 15.1395 13.5522 15.336 14.9576 14.4722C15.218 14.3121 15.4634 14.1157 15.6872 13.8828L18.9266 10.5114C20.3578 9.02184 20.3578 6.60676 18.9266 5.11718C17.4953 3.6276 15.1748 3.62761 13.7435 5.11718L13.03 5.85978" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M10.9703 18.14L10.2565 18.8828C8.82526 20.3724 6.50471 20.3724 5.07345 18.8828C3.64218 17.3932 3.64218 14.9782 5.07345 13.4886L8.31287 10.1172C9.74413 8.62761 12.0647 8.6276 13.4959 10.1172C13.6904 10.3195 13.8584 10.539 14 10.7708" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M21.0001 16H18.9212M16.0001 21L16.0001 18.9211" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M3.00009 8H5.07898M8.00009 3L8.00009 5.07889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-tick" viewBox="0 0 24 24" fill="none"><path d="M5 14L8.5 17.5L19 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24" fill="none"><path d="M13.9248 21H10.0752C5.44476 21 3.12955 21 2.27636 19.4939C1.42317 17.9879 2.60736 15.9914 4.97574 11.9985L6.90057 8.75333C9.17559 4.91778 10.3131 3 12 3C13.6869 3 14.8244 4.91777 17.0994 8.75332L19.0243 11.9985C21.3926 15.9914 22.5768 17.9879 21.7236 19.4939C20.8704 21 18.5552 21 13.9248 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 9V13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M12 8V12L14 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none"><path d="M15.5 14.5C18.8137 14.5 21.5 11.8137 21.5 8.5C21.5 5.18629 18.8137 2.5 15.5 2.5C12.1863 2.5 9.5 5.18629 9.5 8.5C9.5 9.38041 9.68962 10.2165 10.0303 10.9697L2.5 18.5V21.5H5.5V19.5H7.5V17.5H9.5L13.0303 13.9697C13.7835 14.3104 14.6196 14.5 15.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17.5 6.5L16.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24" fill="none"><path d="M5 3H14C14.93 3 15.395 3 15.7765 3.10222C16.8117 3.37962 17.6204 4.18827 17.8978 5.22354C18 5.60504 18 6.07003 18 7H5C3.89543 7 3 6.10457 3 5C3 3.89543 3.89543 3 5 3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M3 5V15C3 17.8284 3 19.2426 3.87868 20.1213C4.75736 21 6.17157 21 9 21H15C17.8284 21 19.2426 21 20.1213 20.1213C21 19.2426 21 17.8284 21 15V13C21 10.1716 21 8.75736 20.1213 7.87868C19.2426 7 17.8284 7 15 7H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 12H19C18.535 12 18.3025 12 18.1118 12.0511C17.5941 12.1898 17.1898 12.5941 17.0511 13.1118C17 13.3025 17 13.535 17 14C17 14.465 17 14.6975 17.0511 14.8882C17.1898 15.4059 17.5941 15.8102 18.1118 15.9489C18.3025 16 18.535 16 19 16H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none"><path d="M18.7088 3.49534C16.8165 2.55382 14.5009 2 12 2C9.4991 2 7.1835 2.55382 5.29116 3.49534C4.36318 3.95706 3.89919 4.18792 3.4496 4.91378C3 5.63965 3 6.34248 3 7.74814V11.2371C3 16.9205 7.54236 20.0804 10.173 21.4338C10.9067 21.8113 11.2735 22 12 22C12.7265 22 13.0933 21.8113 13.8269 21.4338C16.4576 20.0804 21 16.9205 21 11.2371L21 7.74814C21 6.34249 21 5.63966 20.5504 4.91378C20.1008 4.18791 19.6368 3.95706 18.7088 3.49534Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9 11.5C9 11.5 10.4079 11.7519 11 13.5C11 13.5 12.5 10.5 15 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none"><path d="M20 18.5011L18.349 7.93407C17.8603 4.80601 15.166 2.5 12 2.5C8.83398 2.5 6.13971 4.80601 5.65098 7.93407L4 18.5011" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20 18.5C20 16.8431 16.4183 15.5 12 15.5C7.58172 15.5 4 16.8431 4 18.5C4 20.1569 7.58172 21.5 12 21.5C16.4183 21.5 20 20.1569 20 18.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 18.5H11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none"><path d="M10 13.229C10.1416 13.4609 10.3097 13.6804 10.5042 13.8828C11.7117 15.1395 13.5522 15.336 14.9576 14.4722C15.218 14.3121 15.4634 14.1157 15.6872 13.8828L18.9266 10.5114C20.3578 9.02184 20.3578 6.60676 18.9266 5.11718C17.4953 3.6276 15.1748 3.62761 13.7435 5.11718L13.03 5.85978" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M10.9703 18.14L10.2565 18.8828C8.82526 20.3724 6.50471 20.3724 5.07345 18.8828C3.64218 17.3932 3.64218 14.9782 5.07345 13.4886L8.31287 10.1172C9.74413 8.62761 12.0647 8.6276 13.4959 10.1172C13.6904 10.3195 13.8584 10.539 14 10.7708" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none"><path d="M2 6L8.91302 9.91697C11.4616 11.361 12.5384 11.361 15.087 9.91697L22 6" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M2.01577 13.4756C2.08114 16.5412 2.11383 18.0739 3.24496 19.2094C4.37608 20.3448 5.95033 20.3843 9.09883 20.4634C11.0393 20.5122 12.9607 20.5122 14.9012 20.4634C18.0497 20.3843 19.6239 20.3448 20.7551 19.2094C21.8862 18.0739 21.9189 16.5412 21.9842 13.4756C22.0053 12.4899 22.0053 11.5101 21.9842 10.5244C21.9189 7.45886 21.8862 5.92609 20.7551 4.79066C19.6239 3.65523 18.0497 3.61568 14.9012 3.53657C12.9607 3.48781 11.0393 3.48781 9.09882 3.53656C5.95033 3.61566 4.37608 3.65521 3.24495 4.79065C2.11382 5.92608 2.08114 7.45885 2.01576 10.5244C1.99474 11.5101 1.99475 12.4899 2.01577 13.4756Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24" fill="none"><path d="M16 2V6M8 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 4H11C7.22876 4 5.34315 4 4.17157 5.17157C3 6.34315 3 8.22876 3 12V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V12C21 8.22876 21 6.34315 19.8284 5.17157C18.6569 4 16.7712 4 13 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M3 10H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.1258 14H12.0008M12.1258 18H12.0008M7.625 14H7.5M7.625 18H7.5M16.625 14H16.5M12.2508 14C12.2508 14.1381 12.1389 14.25 12.0008 14.25C11.8628 14.25 11.7508 14.1381 11.7508 14C11.7508 13.8619 11.8628 13.75 12.0008 13.75C12.1389 13.75 12.2508 13.8619 12.2508 14ZM12.2508 18C12.2508 18.1381 12.1389 18.25 12.0008 18.25C11.8628 18.25 11.7508 18.1381 11.7508 18C11.7508 17.8619 11.8628 17.75 12.0008 17.75C12.1389 17.75 12.2508 17.8619 12.2508 18ZM7.75 14C7.75 14.1381 7.63807 14.25 7.5 14.25C7.36193 14.25 7.25 14.1381 7.25 14C7.25 13.8619 7.36193 13.75 7.5 13.75C7.63807 13.75 7.75 13.8619 7.75 14ZM7.75 18C7.75 18.1381 7.63807 18.25 7.5 18.25C7.36193 18.25 7.25 18.1381 7.25 18C7.25 17.8619 7.36193 17.75 7.5 17.75C7.63807 17.75 7.75 17.8619 7.75 18ZM16.75 14C16.75 14.1381 16.6381 14.25 16.5 14.25C16.3619 14.25 16.25 14.1381 16.25 14C16.25 13.8619 16.3619 13.75 16.5 13.75C16.6381 13.75 16.75 13.8619 16.75 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <div><b>SpritePay</b> <span>Design canvas v8 · light scheme · Hugeicons · drag to pan, scroll or pinch to zoom</span></div>
+  <div class="zoom"><button id="zo" type="button">−</button><button id="zfit" type="button">Fit</button><button id="z1" type="button">100%</button><button id="zi" type="button">+</button></div>
+</header>
+
+<div id="vp"><div id="world">
+
+<!-- ═════════ SYSTEM ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Colour</h2><p>SpritePay's own scheme, run light. The ground is Canvas. Lime is the primary and lives on buttons, the selected state and key actions, always with ink text. Deep green carries the dark moments (balance card, splash, agent). Marigold now means "a person needs to look": held, new, unsigned. Nothing in the app is red.</p></div>
+  <div class="boards">
+    <div class="sw"><div class="c" style="background:#91FF2C"></div><div class="m"><b>Lime #91FF2C</b>Primary. Buttons, selected, key actions.</div></div>
+    <div class="sw"><div class="c" style="background:#124D42"></div><div class="m"><b>Deep #124D42</b>Dark cards, splash, agent FAB.</div></div>
+    <div class="sw"><div class="c" style="background:#0A2A24"></div><div class="m"><b>Ink #0A2A24</b>Text, secondary buttons.</div></div>
+    <div class="sw"><div class="c" style="background:#C9DBCD"></div><div class="m"><b>Mist #C9DBCD</b>Tints, tracks, chips.</div></div>
+    <div class="sw"><div class="c" style="background:#F7FFF0;box-shadow:inset 0 0 0 1px #E1EADF"></div><div class="m"><b>Canvas #F7FFF0</b>Every screen's ground.</div></div>
+    <div class="sw"><div class="c" style="background:#FBFDF6;box-shadow:inset 0 0 0 1px #E1EADF"></div><div class="m"><b>Paper #FBFDF6</b>Sheets, receipts, documents.</div></div>
+    <div class="sw"><div class="c" style="background:#F5A300"></div><div class="m"><b>Marigold #F5A300</b>Needs a human. Held, new, unsigned.</div></div>
+  </div>
+  <div class="boards" style="margin-top:48px">
+    <div class="spec" style="width:900px">
+      <div style="display:flex;gap:40px;align-items:flex-end;flex-wrap:wrap">
+        <div><div class="t-lbl" style="margin-bottom:8px">Display · marketing only</div><div class="disp" style="font-size:72px;color:var(--deep)">They sign it.<br>It's locked.</div></div>
+        <div><div class="t-lbl" style="margin-bottom:8px">App · Onest 800</div><div style="font:800 60px/1 var(--f-disp);letter-spacing:-.035em" class="num">12,480.00</div><div class="t-h2" style="margin-top:10px">Review held payment</div><div class="t-body" style="margin-top:6px;max-width:300px">Body is Onest 400 in green-grey. Short lines, plain words.</div></div>
+        <div><div class="t-lbl" style="margin-bottom:8px">Mono · wallets & hashes</div><div class="mono" style="font-size:16px;color:var(--deep)">0x7A3f…91c2</div><div class="mono" style="color:var(--fg2);margin-top:6px">chain 44005 · tUSD8</div></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;align-items:center">
+        <div class="pill p-lime" style="width:180px">Approve & sign</div>
+        <div class="pill p-ink" style="width:160px">Log in</div>
+        <div class="pill p-mist" style="width:120px">Reject</div>
+        <span class="chip l">Selected</span><span class="chip d">Agent active</span><span class="chip m">Held · new payee</span><span class="chip r">Wallet changed</span>
+      </div>
+    </div>
+    <div class="spec" style="width:440px">
+      <div class="t-lbl" style="margin-bottom:12px">Button rule</div>
+      <div class="t-body" style="color:var(--ink)"><b>Lime pill, ink text</b> is the main action on every screen, one per screen.<br><b>Ink pill</b> is the second action (Log in, Open in explorer).<br><b>Mist pill</b> is the quiet action (Reject, Cancel).<br>Lime never carries white text.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ COMPONENTS ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Components</h2><p>Every screen below is built from these parts and nothing else. One 4-point spacing scale, one type scale, 20px gutters, a 44px minimum touch target, and Hugeicons (stroke 1.5) at four fixed sizes. Verification is a component, not decoration: any payee avatar can wear a lime tick, an amber warning or a red broken link.</p></div>
+  <div class="boards wrapb">
+
+    <div class="cs" style="width:520px"><h3>Buttons · 56 / 44 / 36, always pills</h3>
+      <div style="display:grid;gap:12px">
+        <div class="pill p-lime">Primary · one per screen</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="pill p-ink">Secondary</div><div class="pill p-mist">Quiet</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px"><div class="pill md p-lime">Medium 44</div><div class="pill md p-ink">Medium</div><div class="pill md dis">Disabled</div></div>
+        <div style="display:flex;gap:12px;align-items:center"><div class="pill sm p-ink" style="padding:0 18px">Small 36</div><div class="pill sm p-mist" style="padding:0 18px">Small</div><span class="ib"><svg class="i s"><use href="#i-search"/></svg></span><span class="ib lime"><svg class="i s"><use href="#i-plus"/></svg></span><span class="spec-n">Icon button 44</span></div>
+        <div class="pill md" style="color:var(--ink);font-weight:700">Destructive text · Reject invoice</div>
+      </div></div>
+
+    <div class="cs" style="width:420px"><h3>Status chips · 28 tall, icon optional</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <span class="chip r"><svg class="i xxs"><use href="#i-unlink"/></svg>Wallet changed</span>
+        <span class="chip m"><svg class="i xxs"><use href="#i-warn"/></svg>New payee</span>
+        <span class="chip"><svg class="i xxs"><use href="#i-clock"/></svg>Scheduled</span>
+        <span class="chip l"><svg class="i xxs"><use href="#i-tick"/></svg>Paid by agent</span>
+        <span class="chip d"><svg class="i xxs"><use href="#i-shield"/></svg>Verified</span>
+      </div>
+      <h3 style="margin-top:28px">Segmented control · 44 tall</h3>
+      <div class="seg"><b>All</b><b class="on">Needs you<em>2</em></b><b>Paid</b></div>
+      <h3 style="margin-top:28px">Section header</h3>
+      <div style="margin:0 -22px"><div class="sh" style="margin-top:0"><span>Needs you</span><em>2 invoices</em></div></div>
+    </div>
+
+    <div class="cs" style="width:440px"><h3>List row · 72 min, 44 avatar, 14 gap</h3>
+      <div class="grp" style="margin:0 -8px"><div class="li"><div class="av bad">NL<span class="vb"><svg class="i xxs"><use href="#i-unlink"/></svg></span></div><div><div class="n">Northline Logistics</div><div class="s r">Wallet differs from last time</div></div><div class="a">1,860.00<small>Due Fri</small></div></div><div class="li"><div class="av amb">EF<span class="vb"><svg class="i xxs"><use href="#i-warn"/></svg></span></div><div><div class="n">Efua Design Lab</div><div class="s a2">First payment to this payee</div></div><div class="a">780.00<small>Due 4 Dec</small></div></div><div class="li"><div class="av ">AM<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Ama Mensah Studio</div><div class="s "><span class="mono" style="font-size:11.5px">0x7A3f…91c2</span> · signed</div></div><div class="a">450.00<small>2m ago</small></div></div></div>
+      <div class="spec-n" style="margin-top:14px">avatar badge: tick = signed · warn = new · broken link = changed</div></div>
+
+    <div class="cs" style="width:420px"><h3>Type · Bricolage Grotesque, Instrument Sans, Geist Mono</h3>
+      <div class="tsc">
+        <div><span style="font:800 52px/1 var(--f-disp);letter-spacing:-.035em">12,480</span><span class="spec-n">52 · 800 balance</span></div>
+        <div><span style="font:800 34px/1 var(--f-disp);letter-spacing:-.028em">Page title</span><span class="spec-n">34 · 800</span></div>
+        <div><span style="font:700 22px/1 var(--f-disp);letter-spacing:-.02em">Sheet title</span><span class="spec-n">22 · 700</span></div>
+        <div><span style="font:700 15px var(--f-app)">Row title</span><span class="spec-n">15 · 700</span></div>
+        <div><span style="font:400 14px var(--f-app);color:var(--fg2)">Body, plain words</span><span class="spec-n">14 · 400</span></div>
+        <div><span style="font:700 11.5px var(--f-app);letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)">Section label</span><span class="spec-n">11.5 · 700 · +8%</span></div>
+        <div><span class="mono" style="font-size:17px">0x4C1d…a83E</span><span class="spec-n">mono 17 · addresses</span></div>
+        <div><span class="disp" style="font-size:34px;color:var(--deep)">They sign it</span><span class="spec-n">Bricolage 75% · marketing</span></div>
+      </div></div>
+
+    <div class="cs" style="width:420px"><h3>Spacing · 4-point scale</h3>
+      <div style="display:grid;gap:10px">
+        <div style="display:flex;align-items:center;gap:14px"><span class="spec-n" style="width:34px">4</span><i style="display:block;height:12px;width:16px;background:var(--lime);border-radius:3px"></i></div><div style="display:flex;align-items:center;gap:14px"><span class="spec-n" style="width:34px">8</span><i style="display:block;height:12px;width:32px;background:var(--lime);border-radius:3px"></i></div><div style="display:flex;align-items:center;gap:14px"><span class="spec-n" style="width:34px">12</span><i style="display:block;height:12px;width:48px;background:var(--lime);border-radius:3px"></i></div><div style="display:flex;align-items:center;gap:14px"><span class="spec-n" style="width:34px">16</span><i style="display:block;height:12px;width:64px;background:var(--lime);border-radius:3px"></i></div><div style="display:flex;align-items:center;gap:14px"><span class="spec-n" style="width:34px">20</span><i style="display:block;height:12px;width:80px;background:var(--lime);border-radius:3px"></i></div><div style="display:flex;align-items:center;gap:14px"><span class="spec-n" style="width:34px">24</span><i style="display:block;height:12px;width:96px;background:var(--lime);border-radius:3px"></i></div><div style="display:flex;align-items:center;gap:14px"><span class="spec-n" style="width:34px">32</span><i style="display:block;height:12px;width:128px;background:var(--lime);border-radius:3px"></i></div>
+      </div>
+      <div class="spec-n" style="margin-top:18px;line-height:1.7">gutter 20 · card padding 18–20<br>radius: chip pill · inner 16 · card 24 · hero 28<br>touch target ≥ 44 · tab bar 92 incl. home bar</div></div>
+
+    <div class="cs" style="width:420px"><h3>Wallet block · full address, differences marked</h3><div class="wcs">
+          <div class="wc a"><div class="wc-top"><span class="wc-lbl">On file</span><span class="wc-tag"><svg class="i xxs"><use href="#i-tick"/></svg>Signed</span></div><div class="wc-who">Northline · 12 Aug</div><div class="wc-addr"><div>0xeBee<mark>A</mark>C<mark>6</mark>5Af<mark>E</mark><mark>D</mark></div><div>5<mark>3</mark>e942<mark>B</mark><mark>E</mark><mark>1</mark>D<mark>c</mark>e<mark>E</mark><mark>D</mark></div><div>E5D0<mark>A</mark>2<mark>1</mark>167D0ea</div></div></div>
+          <div class="wc b"><div class="wc-top"><span class="wc-lbl">Invoice</span><span class="wc-tag">Unsigned</span></div><div class="wc-who">Asked for on INV-1042</div><div class="wc-addr"><div>0xeBee<mark>9</mark>C<mark>2</mark>5Af<mark>B</mark><mark>8</mark></div><div>5<mark>8</mark>e942<mark>D</mark><mark>A</mark><mark>3</mark>D<mark>8</mark>e<mark>a</mark><mark>0</mark></div><div>E5D0<mark>d</mark>2<mark>F</mark>167D0ea</div></div></div>
+          <div class="wc-ne">≠</div></div><div class="spec-n" style="margin-top:14px;line-height:1.6">signed = deep + lime · unsigned = dashed marigold<br>the ≠ token sits on the seam</div></div>
+
+    <div class="cs" style="width:420px"><h3>Wallet chip · compact, 56 tall</h3><div style="display:grid;gap:10px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Signed wallet</div><div class="ad">0x4C1d…a83E</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div><div class="wchip u"><span class="ico"><svg class="i xs"><use href="#i-unlink"/></svg></span><div class="tx"><div class="k2">Unsigned</div><div class="ad">0x9e07…5B11</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-agent"/></svg></span><div class="tx"><div class="k2">Agent wallet · ERC-8004 #0017</div><div class="ad">0x7A3f…91c2</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div><div class="spec-n" style="margin-top:14px;line-height:1.6">used wherever one wallet is shown:<br>Agent, Setup, Tracker, Paid, custody sheet</div></div>
+
+    <div class="cs" style="width:420px"><h3>Tab bar · active = lime pill</h3>
+      <div style="margin:0 -26px -26px;border-radius:0 0 28px 28px;overflow:hidden;position:relative;height:92px"><div class="tabbar" style="position:relative;height:92px;background:var(--paper)"><div class="tab on"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></div></div>
+    </div>
+
+    <div class="cs" style="width:520px"><h3>Hugeicons in use · 24 / 20 / 16 / 13</h3><div class="ig"><span><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>home</span><span><span class="ic"><svg class="i"><use href="#i-inv"/></svg></span>inv</span><span><span class="ic"><svg class="i"><use href="#i-agent"/></svg></span>agent</span><span><span class="ic"><svg class="i"><use href="#i-rcpt"/></svg></span>rcpt</span><span><span class="ic"><svg class="i"><use href="#i-spark"/></svg></span>spark</span><span><span class="ic"><svg class="i"><use href="#i-chev"/></svg></span>chev</span><span><span class="ic"><svg class="i"><use href="#i-back"/></svg></span>back</span><span><span class="ic"><svg class="i"><use href="#i-plus"/></svg></span>plus</span><span><span class="ic"><svg class="i"><use href="#i-send"/></svg></span>send</span><span><span class="ic"><svg class="i"><use href="#i-people"/></svg></span>people</span><span><span class="ic"><svg class="i"><use href="#i-pause"/></svg></span>pause</span><span><span class="ic"><svg class="i"><use href="#i-copy"/></svg></span>copy</span><span><span class="ic"><svg class="i"><use href="#i-x"/></svg></span>x</span><span><span class="ic"><svg class="i"><use href="#i-unlink"/></svg></span>unlink</span><span><span class="ic"><svg class="i"><use href="#i-tick"/></svg></span>tick</span><span><span class="ic"><svg class="i"><use href="#i-warn"/></svg></span>warn</span><span><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span>clock</span><span><span class="ic"><svg class="i"><use href="#i-key"/></svg></span>key</span><span><span class="ic"><svg class="i"><use href="#i-wallet"/></svg></span>wallet</span><span><span class="ic"><svg class="i"><use href="#i-search"/></svg></span>search</span><span><span class="ic"><svg class="i"><use href="#i-shield"/></svg></span>shield</span><span><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>bell</span><span><span class="ic"><svg class="i"><use href="#i-link"/></svg></span>link</span></div></div>
+  </div>
+</section>
+
+<!-- ═════════ ONBOARDING ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Onboarding</h2><p>Accrue's carousel structure: brand pill, dots, one object, one claim, Log in / Create account at the foot. Grounds are flat light fields from our palette; the old sky scenes are not used.</p></div>
+  <div class="boards">
+
+    <div class="ab"><div class="cap"><b>01 Splash</b></div>
+      <div class="ph" style="background:var(--deep);color:#fff">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div style="position:absolute;inset:0;display:grid;place-items:center"><img src="art/logo-mark.png" alt="" style="width:110px"></div>
+        <div style="position:absolute;bottom:64px;left:0;right:0;text-align:center"><div style="font:800 20px var(--f-disp)">SpritePay</div><div style="font-size:12px;color:var(--mist);margin-top:4px">Invoices that can't be redirected</div></div>
+        <div class="home-ind" style="background:#fff"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>02 Welcome · 1/4</b>canvas · coin</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:8px"><span class="chip">SpritePay Business</span></div>
+        <div class="dots" style="margin-top:18px"><i class="on"></i><i></i><i></i><i></i></div>
+        <div style="height:410px;display:grid;place-items:center"><img class="art float" src="art/coin-hero.png" alt="" style="width:330px"></div>
+        <div class="pad" style="text-align:center"><div class="t-h1" style="font-size:32px;letter-spacing:-.028em">Get paid by the wallet you signed. No one else.</div><div class="t-body" style="margin-top:12px;font-size:15px;color:var(--deep)">Payees lock their wallet with one signature.</div></div>
+        <div style="position:absolute;bottom:72px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ink">Log in</div><div class="pill p-lime">Create account</div></div>
+        <div style="position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px var(--f-app);text-decoration:underline">I'm getting paid</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>03 Welcome · 2/4</b>mist · agent</div>
+      <div class="ph" style="background:#E4EEE5">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:8px"><span class="chip" style="background:#fff">SpritePay Business</span></div>
+        <div class="dots" style="margin-top:18px"><i></i><i class="on"></i><i></i><i></i></div>
+        <div style="height:410px;display:grid;place-items:center"><img class="art float" src="art/agent.png" alt="" style="width:240px"></div>
+        <div class="pad" style="text-align:center"><div class="t-h1" style="font-size:32px;letter-spacing:-.028em">Your agent pays the routine bills. You approve the rest.</div><div class="t-body" style="margin-top:12px;font-size:15px;color:var(--deep)">Inside limits you sign, enforced on-chain.</div></div>
+        <div style="position:absolute;bottom:72px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ink">Log in</div><div class="pill p-lime">Create account</div></div>
+        <div style="position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px var(--f-app);text-decoration:underline">I'm getting paid</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>04 Welcome · 3/4</b>pale lime · shield</div>
+      <div class="ph" style="background:#E8FFD2">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:8px"><span class="chip" style="background:#fff">SpritePay Business</span></div>
+        <div class="dots" style="margin-top:18px"><i></i><i></i><i class="on"></i><i></i></div>
+        <div style="height:410px;position:relative;display:grid;place-items:center">
+          <img class="art float" src="art/shield.png" alt="" style="width:260px">
+          <div style="position:absolute;left:22px;bottom:22px;transform:rotate(-6deg);background:var(--paper);border-radius:14px;padding:10px 12px;font:600 11px/1.35 var(--f-app);width:172px;box-shadow:0 14px 30px -14px rgba(10,42,36,.4)"><span style="color:var(--ink);font-weight:800">✕ Blocked</span><br>"We changed our bank details, please pay 0x9e…"</div>
+        </div>
+        <div class="pad" style="text-align:center"><div class="t-h1" style="font-size:32px;letter-spacing:-.028em">A fake "new bank details" email can't move a cent.</div><div class="t-body" style="margin-top:12px;font-size:15px;color:var(--deep)">Changed wallets always go to a human.</div></div>
+        <div style="position:absolute;bottom:72px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ink">Log in</div><div class="pill p-lime">Create account</div></div>
+        <div style="position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px var(--f-app);text-decoration:underline">I'm getting paid</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>05 Welcome · 4/4</b>paper · product as specimen</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="dots" style="margin-top:8px"><i></i><i></i><i></i><i class="on"></i></div>
+        <div class="pad" style="margin-top:18px"><div style="font:700 34px/1.05 var(--f-disp);letter-spacing:-.028em">Every payment leaves a receipt anyone can check.</div></div>
+        <div style="margin:22px 20px 0;background:var(--white);border-radius:28px;padding:18px;box-shadow:0 24px 44px -28px rgba(10,42,36,.45);position:relative">
+          <img class="art" src="art/receipt.png" alt="" style="position:absolute;right:-6px;top:-36px;width:92px;transform:rotate(8deg)">
+          <div style="font:700 15px var(--f-app)">Receipt #SP-0412</div>
+          <div class="num" style="font:800 34px var(--f-disp);letter-spacing:-.028em;margin:12px 0 4px">450.00 <span style="font-size:16px;color:var(--fg2)">tUSD8</span></div>
+          <div class="t-lbl">Paid by Agent #0017 · 6 s</div>
+          <div style="margin-top:14px;display:grid;gap:10px;font-size:12px">
+            <div style="display:flex;justify-content:space-between"><span class="t-lbl">To</span><b>Ama Mensah Studio</b></div>
+            <div style="display:flex;justify-content:space-between"><span class="t-lbl">Signed wallet</span><span class="mono">0x7A3f…91c2</span></div>
+          </div>
+          <div class="pill p-ink" style="height:46px;margin-top:16px;font-size:14px">Verify on Aevum</div>
+        </div>
+        <div style="position:absolute;bottom:72px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="pill p-ink">Log in</div><div class="pill p-lime">Create account</div></div>
+        <div style="position:absolute;bottom:30px;left:0;right:0;text-align:center;font:600 13px var(--f-app);text-decoration:underline">I'm getting paid</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>06 Create account</b>sheet</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div style="height:330px;display:grid;place-items:center;margin-top:60px"><img class="art" src="art/coin-hero.png" alt="" style="width:240px"></div>
+        <div class="dim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><div class="t-h2" style="font-size:22px">Create your account</div><div class="x"><svg class="i xs"><use href="#i-x"/></svg></div></div>
+          <div class="t-body" style="margin-top:6px">Sign in with the wallet you get paid from.</div>
+          <div style="display:grid;gap:10px;margin-top:20px">
+            <div class="pill p-lime"><svg class="i s"><use href="#i-wallet"/></svg>Connect wallet</div>
+            <div class="pill p-line"><svg class="i s"><use href="#i-link"/></svg>WalletConnect</div>
+            <div class="pill p-line"><svg class="i s"><use href="#i-mail"/></svg>Continue with email</div>
+          </div>
+          <div class="t-lbl" style="margin-top:18px;line-height:1.5;color:var(--fg3);text-align:center">Runs on Aevum Testnet · chain 44005<br>By continuing you agree to the <u>Terms</u> and <u>Privacy policy</u>.</div>
+        </div><div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>07 Setup</b>stepper</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="ib"><svg class="i s"><use href="#i-back"/></svg></span><span class="chip">Step 2 of 3</span></div>
+        <div class="pad" style="margin-top:18px"><img class="art" src="art/wallet.png" alt="" style="width:104px"></div>
+        <div class="pad" style="margin-top:14px"><div class="t-title">Set up safe payouts</div><div class="t-body" style="font-size:15px;margin-top:8px">Three short steps. You can pause everything later.</div></div>
+        <div class="pad" style="margin-top:28px"><div class="stp">
+          <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Name your business</div><div class="st-s">Kofi & Co.</div></div></div>
+          <div class="st-i"><span class="sd now">2</span><div><div class="st-t">Give your agent an ID</div><div class="st-s">One transaction. Unlocks auto-pay for routine invoices.</div><div style="margin-top:12px"><div class="wchip u"><span class="ico"><svg class="i xs"><use href="#i-wallet"/></svg></span><div class="tx"><div class="k2">Agent wallet</div><div class="ad">Created when you confirm</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div></div></div>
+          <div class="st-i todo"><span class="sd todo">3</span><div><div class="st-t">Sign its spending limits</div></div></div>
+        </div></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Create agent ID</div><div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>08 Spending limits</b>the one signature</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="dim" style="background:rgba(10,42,36,.3)"></div>
+        <div class="sheet" style="top:70px"><div class="grab"></div>
+          <div style="display:flex;justify-content:flex-end"><div class="x"><svg class="i xs"><use href="#i-x"/></svg></div></div>
+          <div style="display:grid;place-items:center;margin-top:-8px"><img class="art" src="art/key.png" alt="" style="width:104px"></div>
+          <div class="t-h2" style="text-align:center;font-size:22px;margin-top:8px">Set what your agent can spend</div>
+          <div class="grp" style="margin:20px 0 0;padding:2px 16px"><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-inv"/></svg></span><span>Per invoice</span><span class="v"><b>500</b> tUSD8<svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-clock"/></svg></span><span>Per day</span><span class="v"><b>2,000</b> tUSD8<svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-shield"/></svg></span><span>Only signed payees</span><span class="v"><span class="chip l" style="height:24px">Always on</span></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-calendar"/></svg></span><span>Expires</span><span class="v"><b>31 Dec 2026</b><svg class="i xs"><use href="#i-chev"/></svg></span></div></div>
+          <div style="margin-top:14px;background:var(--deep);color:#fff;border-radius:22px;padding:16px 18px;font:500 14px/1.5 var(--f-app)">Your agent can pay up to <b style="color:var(--lime)">500 per invoice</b> and <b style="color:var(--lime)">2,000 a day</b>, only to payees who signed their own wallet.</div>
+          <div class="pill p-lime" style="position:absolute;left:20px;right:20px;bottom:40px">Sign limits</div>
+        </div><div class="home-ind"></div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ═════════ APP ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>App</h2><p>Light ground, white cards. The balance sits on one deep-green card so the most important number gets the darkest surface. One lime button per screen. Tabs: Home · Invoices · Agent · Receipts.</p></div>
+  <div class="boards">
+
+    <div class="ab"><div class="cap"><b>09 Home</b></div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+          <div style="display:flex;gap:12px;align-items:center"><div class="av l">KA</div><div><div style="font:700 16px var(--f-app)">Kofi & Co.</div><div class="t-lbl" style="margin-top:2px;display:flex;align-items:center;gap:6px"><i style="width:7px;height:7px;border-radius:50%;background:#2DBE60;display:inline-block"></i>Agent active</div></div></div>
+          <span class="ib"><svg class="i s"><use href="#i-bell"/></svg></span></div>
+        <div class="pad" style="margin-top:16px"><div class="band" style="padding:22px">
+          <div class="band-k" style="display:flex;justify-content:space-between;align-items:center">tUSD8 balance<span class="chip" style="height:26px;background:#1C5F52;color:#fff;font-family:var(--f-mono);font-weight:500;letter-spacing:-.02em"><svg class="i xxs"><use href="#i-wallet"/></svg>0x4C1d…a83E</span></div><div class="band-v num" style="font-size:52px;letter-spacing:-.035em;margin-top:2px">12,480.00</div>
+          <div style="display:flex;justify-content:space-between;margin-top:18px">
+            <div class="qa" style="color:#fff"><b style="background:var(--lime);box-shadow:none"><svg class="i s" style="color:var(--ink)"><use href="#i-plus"/></svg></b>Request</div>
+            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg class="i s" style="color:var(--lime)"><use href="#i-send"/></svg></b>Pay</div>
+            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg class="i s" style="color:var(--lime)"><use href="#i-people"/></svg></b>Payees</div>
+            <div class="qa" style="color:#fff"><b style="background:#1C5F52;box-shadow:none"><svg class="i s" style="color:var(--lime)"><use href="#i-pause"/></svg></b>Pause</div></div></div></div>
+        <div class="sh"><span>Needs you</span><em>2 invoices</em></div>
+        <div class="grp"><div class="li"><div class="av bad">NL<span class="vb"><svg class="i xxs"><use href="#i-unlink"/></svg></span></div><div><div class="n">Northline Logistics</div><div class="s r">Wallet differs from last time</div></div><div class="a">1,860.00<small>Due Fri</small></div></div><div class="li"><div class="av amb">EF<span class="vb"><svg class="i xxs"><use href="#i-warn"/></svg></span></div><div><div class="n">Efua Design Lab</div><div class="s a2">First payment to this payee</div></div><div class="a">780.00<small>Due 4 Dec</small></div></div></div>
+        <div class="sh"><span>Agent today</span><em>Resets at midnight</em></div>
+        <div class="grp" style="padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 15px var(--f-app)">Spent</span><span class="num" style="font:500 13px var(--f-app);color:var(--fg2)"><b style="color:var(--ink);font-size:15px">1,240</b> of 2,000</span></div><div style="height:10px;border-radius:5px;background:var(--mist2);overflow:hidden;margin-top:12px"><div style="width:62%;height:100%;background:var(--lime);border-radius:5px"></div></div></div>
+        <div class="fab"><img src="art/agent.png" alt="Ask your agent"></div>
+        <nav class="tabbar"><div class="tab on"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav><div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>10 Invoices</b>status band · rows carry their own verification</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="t-title">Invoices</div><div style="display:flex;gap:8px"><span class="ib"><svg class="i s"><use href="#i-search"/></svg></span><span class="ib lime"><svg class="i s"><use href="#i-plus"/></svg></span></div></div>
+        <div class="pad" style="margin-top:16px"><div class="band"><div class="band-k">Waiting on you</div><div class="band-v num">2,640.00<span>tUSD8</span></div>
+          <div class="bar3"><i style="flex:2;background:var(--marigold)"></i><i style="flex:3;background:#4E8A7A"></i><i style="flex:14;background:var(--lime)"></i></div>
+          <div class="legend"><span><i style="background:var(--marigold)"></i>Held <b>2</b></span><span><i style="background:#4E8A7A"></i>Scheduled <b>3</b></span><span><i style="background:var(--lime)"></i>Paid this week <b>14</b></span></div></div></div>
+        <div class="pad" style="margin-top:16px"><div class="seg"><b>All</b><b class="on">Needs you<em>2</em></b><b>Paid</b></div></div>
+        <div class="sh"><span>Needs you</span><em class="num">2 invoices</em></div>
+        <div class="grp"><div class="li"><div class="av bad">NL<span class="vb"><svg class="i xxs"><use href="#i-unlink"/></svg></span></div><div><div class="n">Northline Logistics</div><div class="s r">Wallet differs from last time</div></div><div class="a">1,860.00<small>Due Fri</small></div></div><div class="li"><div class="av amb">EF<span class="vb"><svg class="i xxs"><use href="#i-warn"/></svg></span></div><div><div class="n">Efua Design Lab</div><div class="s a2">First payment to this payee</div></div><div class="a">780.00<small>Due 4 Dec</small></div></div></div>
+        <div class="sh"><span>Paid by agent</span><em>Today</em></div>
+        <div class="grp"><div class="li"><div class="av ">AM<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Ama Mensah Studio</div><div class="s "><span class="mono" style="font-size:11.5px">0x7A3f…91c2</span> · signed</div></div><div class="a">450.00<small>2m ago</small></div></div><div class="li"><div class="av ">KP<span class="vb"><svg class="i xxs"><use href="#i-tick"/></svg></span></div><div><div class="n">Kwame Prints</div><div class="s "><span class="mono" style="font-size:11.5px">0x1Be4…c07d</span> · signed</div></div><div class="a">320.00<small>1h ago</small></div></div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab on"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>11 Review held payment</b>verdict → evidence → action</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:4px"><span class="ib"><svg class="i s"><use href="#i-back"/></svg></span><div style="text-align:center;font:600 15px var(--f-app)">Review payment</div><span></span></div>
+        <div class="pad" style="margin-top:20px"><div class="t-title" style="font-size:40px;line-height:1">Looks the same.<br>It isn't.</div>
+          <div class="t-body" style="font-size:15px;margin-top:10px">This invoice asks for a different wallet than the one Northline signed. Nothing has been sent.</div></div>
+        <div class="pad" style="margin-top:18px"><div class="grp" style="margin:0;padding:0 16px"><div class="li" style="min-height:62px;padding:9px 0"><div class="av l">NL</div><div><div class="n">Northline Logistics</div><div class="s">INV-1042 · Freight, Nov</div></div><div class="a num">1,860.00<small>tUSD8</small></div></div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="wcs">
+          <div class="wc a"><div class="wc-top"><span class="wc-lbl">On file</span><span class="wc-tag"><svg class="i xxs"><use href="#i-tick"/></svg>Signed</span></div><div class="wc-who">Northline · 12 Aug</div><div class="wc-addr"><div>0xeBee<mark>A</mark>C<mark>6</mark>5Af<mark>E</mark><mark>D</mark></div><div>5<mark>3</mark>e942<mark>B</mark><mark>E</mark><mark>1</mark>D<mark>c</mark>e<mark>E</mark><mark>D</mark></div><div>E5D0<mark>A</mark>2<mark>1</mark>167D0ea</div></div></div>
+          <div class="wc b"><div class="wc-top"><span class="wc-lbl">Invoice</span><span class="wc-tag">Unsigned</span></div><div class="wc-who">Asked for on INV-1042</div><div class="wc-addr"><div>0xeBee<mark>9</mark>C<mark>2</mark>5Af<mark>B</mark><mark>8</mark></div><div>5<mark>8</mark>e942<mark>D</mark><mark>A</mark><mark>3</mark>D<mark>8</mark>e<mark>a</mark><mark>0</mark></div><div>E5D0<mark>d</mark>2<mark>F</mark>167D0ea</div></div></div>
+          <div class="wc-ne">≠</div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="grp" style="margin:0;padding:2px 18px">
+          <div class="chk no"><svg class="i s"><use href="#i-unlink"/></svg>Payee signed this wallet<b>No</b></div>
+          <div class="chk"><svg class="i s"><use href="#i-shield"/></svg>Agent identity (ERC-8004)<b>Matches</b></div></div></div>
+        <div style="position:absolute;bottom:32px;left:20px;right:20px;display:grid;gap:10px">
+          <div class="pill p-lime">Ask Northline to re-sign</div>
+          <div class="pill md" style="font-weight:700">Reject invoice</div></div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>12 Agent</b>identity, limits, brake</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="t-title">Agent</div><span class="ib"><svg class="i s"><use href="#i-bell"/></svg></span></div>
+        <div class="pad" style="margin-top:16px"><div class="band" style="display:flex;gap:16px;align-items:center;padding:18px 20px">
+          <img src="art/agent.png" alt="" style="width:88px"><div><div style="font:800 20px var(--f-disp);letter-spacing:-.02em">Payables agent</div><div class="mono" style="color:var(--mist);margin-top:4px">ERC-8004 · #0017</div><span class="chip l" style="margin-top:10px">Active</span></div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Agent wallet · ERC-8004 #0017</div><div class="ad">0x7A3f…91c2</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
+        <div class="pad" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+          <div class="card" style="padding:16px 18px"><div class="t-lbl">Paid this week</div><div class="num" style="font:800 34px/1 var(--f-disp);letter-spacing:-.03em;margin-top:8px">14</div></div>
+          <div class="card" style="padding:16px 18px"><div class="t-lbl">Held for you</div><div class="num" style="font:800 34px/1 var(--f-disp);letter-spacing:-.03em;margin-top:8px;color:#B57900">2</div></div></div>
+        <div class="sh"><span>Spending limits</span><em>Signed 12 Aug</em></div>
+        <div class="grp" style="padding:2px 16px"><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-inv"/></svg></span><span>Per invoice</span><span class="v"><b>500</b><svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-clock"/></svg></span><span>Per day</span><span class="v"><b>2,000</b><svg class="i xs"><use href="#i-chev"/></svg></span></div><div class="lr"><span class="ic2"><svg class="i s"><use href="#i-calendar"/></svg></span><span>Expires</span><span class="v"><b>31 Dec</b><svg class="i xs"><use href="#i-chev"/></svg></span></div></div>
+        <div style="position:absolute;bottom:108px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="pill p-ink"><svg class="i s"><use href="#i-pause"/></svg>Pause</div><div class="pill p-mist" style="color:var(--ink)">Revoke</div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab on"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav><div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>13 Empty state</b>one object, one sentence</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="t-title">Receipts</div><span class="ib"><svg class="i s"><use href="#i-search"/></svg></span></div>
+        <div class="pad" style="margin-top:16px"><div class="seg"><b class="on">All</b><b>By agent</b><b>By people</b></div></div>
+        <div class="pad" style="display:grid;place-items:center;margin-top:84px;text-align:center">
+          <img class="art float" src="art/receipt.png" alt="" style="width:150px">
+          <div class="t-h2" style="margin-top:18px">No receipts yet</div>
+          <div class="t-body" style="margin-top:6px;max-width:250px;font-size:15px">Each payment you make shows up here with proof anyone can check.</div></div>
+        <div class="pad" style="position:absolute;bottom:112px;left:0;right:0"><div class="pill p-lime">Request your first invoice</div></div>
+        <nav class="tabbar"><div class="tab"><svg><use href="#i-home"/></svg>Home</div><div class="tab"><svg><use href="#i-inv"/></svg>Invoices</div><div class="tab"><svg><use href="#i-agent"/></svg>Agent</div><div class="tab on"><svg><use href="#i-rcpt"/></svg>Receipts</div></nav><div class="home-ind"></div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ═════════ PAYEE & PUBLIC ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Payee & public</h2><p>The payee signs once, follows the payment, and gets a receipt anyone can open without logging in.</p></div>
+  <div class="boards">
+    <div class="ab"><div class="cap"><b>14 Invite</b>sign the wallet that gets paid</div>
+      <div class="ph" style="background:#E8FFD2"><div class="sb"><span>9:41</span><i></i></div>
+        <div style="text-align:center;margin-top:16px"><div class="av" style="margin:0 auto;width:60px;height:60px;font-size:19px;background:var(--deep);color:var(--lime)">KA</div><div style="font:500 15px var(--f-app);margin-top:10px;color:var(--fg2)">Kofi & Co. wants to pay you</div></div>
+        <div class="pad" style="text-align:center;margin-top:4px"><div class="num" style="font:800 60px/1.05 var(--f-disp);letter-spacing:-.035em">780.00</div><div style="font:600 14px var(--f-app);color:var(--fg2);margin-top:2px">tUSD8</div></div>
+        <div class="pad" style="margin-top:16px"><div class="grp" style="margin:0;padding:0 16px"><div class="li" style="min-height:62px;padding:9px 0;grid-template-columns:1fr auto"><div><div class="n">INV-1043 · Brand refresh</div><div class="s">Due 4 Dec 2026</div></div><div class="a num">780.00<small>tUSD8</small></div></div></div></div>
+        <div class="pad" style="margin-top:76px;position:relative"><img class="art" src="art/signature-pen.png" alt="" style="position:absolute;right:34px;top:-92px;width:68px;z-index:2">
+          <div class="wc b"><div class="wc-top"><span class="wc-lbl">Your wallet</span><span class="wc-tag">Not signed yet</span></div><div class="wc-who">The only wallet this invoice can pay</div><div class="wc-addr wide"><div>0x920C9dcAb468e07De03</div><div>2fd0AEdb161CbF5D6bCbC</div></div>
+            <div class="wc-foot"><svg class="i xs"><use href="#i-link"/></svg>Signing locks it to this invoice</div></div></div>
+        <div class="pad" style="display:flex;gap:10px;align-items:flex-start;margin-top:16px"><svg class="i s" style="color:var(--deep);margin-top:1px"><use href="#i-shield"/></svg><div class="t-body" style="font-size:13px;color:var(--deep)">After you sign, nobody can send your money anywhere else. Not Kofi's agent, and not an email.</div></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Sign my wallet</div><div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>15 Payment tracker</b></div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="ib"><svg class="i s"><use href="#i-back"/></svg></span><span class="chip m"><svg class="i xxs"><use href="#i-clock"/></svg>Waiting for approval</span></div>
+        <div class="pad" style="margin-top:20px;display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t-lbl" style="font-size:14px">From Kofi & Co.</div><div class="num" style="font:800 52px/1.05 var(--f-disp);letter-spacing:-.035em;margin-top:4px">780.00</div></div><img class="art" src="art/hourglass.png" alt="" style="width:64px;margin-bottom:6px"></div>
+        <div class="pad" style="margin-top:22px"><div class="card" style="padding:22px"><div class="stp">
+          <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Signed</div><div class="st-s">You · 10:02</div></div></div>
+          <div class="st-i done"><span class="sd done"><svg class="i xxs"><use href="#i-tick"/></svg></span><div><div class="st-t">Checked by agent</div><div class="st-s">New payee, so a person decides</div></div></div>
+          <div class="st-i"><span class="sd wait"><i></i></span><div><div class="st-t">Waiting for approval</div><div class="st-s">Usually under an hour</div></div></div>
+          <div class="st-i todo"><span class="sd todo"></span><div><div class="st-t">Paid</div></div></div></div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Will be paid to your signed wallet</div><div class="ad">0x2B8c…E47a</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
+        <div class="pad t-body" style="margin-top:14px;text-align:center;font-size:13px">We'll notify you the moment it lands.</div><div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>16 Paid</b>the reward moment</div>
+      <div class="ph" style="background:var(--lime)">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div style="height:320px;display:grid;place-items:center"><img class="art float" src="art/coin-stack.png" alt="" style="width:230px"></div>
+        <div class="pad" style="text-align:center"><div class="t-lbl" style="color:var(--deep);font-size:15px;font-weight:600">You received</div><div class="num" style="font:800 56px/1.05 var(--f-disp);letter-spacing:-.035em;margin-top:6px">780.00</div><div class="t-body" style="margin-top:8px;color:var(--deep)">from Kofi & Co. in 6 seconds</div></div>
+        <div class="pad" style="margin-top:18px;display:flex;justify-content:center"><span class="chip" style="background:rgba(10,42,36,.1);color:var(--ink)">A bank wire: $25–50 and 2–3 days</span></div>
+        <div style="position:absolute;bottom:104px;left:20px;right:20px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Paid to your signed wallet</div><div class="ad">0x2B8c…E47a</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-ink">View receipt</div>
+        <div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>17 Public receipt</b>no login · shareable</div>
+      <div class="ph"><div class="sb"><span>9:41</span><i></i></div>
+        <div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><b style="font:700 16px var(--f-app)">SpritePay receipt</b><span class="chip l"><svg class="i xxs"><use href="#i-shield"/></svg>Verified on Aevum</span></div>
+        <div class="pad" style="margin-top:20px;display:flex;justify-content:space-between;align-items:flex-end"><div><div class="t-lbl" style="font-size:14px">Kofi & Co. paid Efua Design Lab</div><div class="num" style="font:800 56px/1.05 var(--f-disp);letter-spacing:-.035em;margin-top:6px">780.00 <span style="font:600 16px var(--f-app);letter-spacing:0;color:var(--fg2)">tUSD8</span></div></div><img src="art/shield.png" alt="" style="width:58px;margin-bottom:4px"></div>
+        <div class="pad" style="margin-top:18px"><div class="wc a"><div class="wc-top"><span class="wc-lbl">Paid to</span><span class="wc-tag"><svg class="i xxs"><use href="#i-tick"/></svg>Signed wallet</span></div><div class="wc-who">Efua Design Lab · signed 12 Aug</div><div class="wc-addr wide"><div>0x0f3c4F143B7441F147B</div><div>eAd6C230ca66acbD766dC</div></div>
+          <div class="wc-foot"><svg class="i xs"><use href="#i-tick"/></svg>Matches the wallet on the invoice</div></div></div>
+        <div class="pad" style="margin-top:12px"><div class="grp" style="margin:0;padding:2px 18px"><div class="kv"><span>Approved by</span><b>Kofi Asante</b></div><div class="kv"><span>Time</span><b>4 Dec 2026, 14:06</b></div><div class="kv"><span>Invoice hash</span><b class="mono">0x5f2a…0b7d</b></div><div class="kv"><span>Transaction</span><b class="mono">0xc91e…44af<svg class="i xs" style="color:var(--fg2);margin-left:6px;vertical-align:-3px"><use href="#i-copy"/></svg></b></div></div></div>
+        <div class="pad" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--mist2);font:500 13px var(--f-app);color:var(--deep)"><svg class="i s"><use href="#i-key"/></svg>Post-quantum sealed · ML-DSA-65</div></div>
+        <div style="position:absolute;bottom:34px;left:20px;right:20px" class="pill p-lime">Open in explorer</div><div class="home-ind"></div>
+      </div></div>
+
+    <div class="ab"><div class="cap"><b>18 Chain of custody</b>explainer sheet</div>
+      <div class="ph">
+        <div class="sb"><span>9:41</span><i></i></div>
+        <div class="dim" style="background:rgba(10,42,36,.3)"></div>
+        <div class="sheet" style="padding:0 0 40px;overflow:hidden;top:auto">
+          <div style="height:200px;background:var(--deep);display:grid;place-items:center;position:relative"><img class="art" src="art/linked-rings.png" alt="" style="width:200px"><div class="x" style="position:absolute;right:16px;top:16px"><svg width="18" height="18"><use href="#i-x"/></svg></div></div>
+          <div style="padding:22px 20px 0"><div class="t-h2">Only the payee can change where they're paid</div><div class="t-body" style="margin-top:8px">Every wallet change needs the payee's own signature. Your agent can't do it, and neither can an email.</div></div>
+          <div style="padding:18px 20px 0;display:grid;gap:8px"><div class="wchip"><span class="ico"><svg class="i xs"><use href="#i-tick"/></svg></span><div class="tx"><div class="k2">Signed by the payee · paid</div><div class="ad">0x4C1d…a83E</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div><div class="wchip u"><span class="ico"><svg class="i xs"><use href="#i-unlink"/></svg></span><div class="tx"><div class="k2">Pasted from an email · blocked</div><div class="ad">0x9e07…5B11</div></div><svg class="i s cp"><use href="#i-copy"/></svg></div></div>
+          <div class="pill p-lime" style="margin:20px 20px 0">Got it</div>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+  </div>
+</section>
+
+<!-- ═════════ ILLUSTRATIONS ═════════ -->
+<section class="row">
+  <div class="rowhead"><h2>Illustration list</h2><p>The 13 existing pieces are used as they are. The four sky onboarding scenes are dropped. Rows marked "To make" are new pieces drawn in the same flat-token style.</p></div>
+  <table class="il">
+    <thead><tr><th></th><th>Piece</th><th>Status</th><th>Used on</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><img src="art/coin-hero.png" alt=""></td><td><b>Coin hero</b></td><td><span class="st ok">Have</span></td><td>Welcome 1, Create account</td><td>The brand's main object.</td></tr>
+      <tr><td><img src="art/coin-stack.png" alt=""></td><td><b>Coin stack</b></td><td><span class="st ok">Have</span></td><td>Paid</td><td>Reward moment on a lime ground.</td></tr>
+      <tr><td><img src="art/coin-flight.png" alt=""></td><td><b>Coin flight</b></td><td><span class="st ok">Have</span></td><td>Pay / sending state</td><td>Can animate along its dashed path.</td></tr>
+      <tr><td><img src="art/wallet.png" alt=""></td><td><b>Wallet</b></td><td><span class="st ok">Have</span></td><td>Setup, Connect wallet</td><td></td></tr>
+      <tr><td><img src="art/linked-rings.png" alt=""></td><td><b>Linked rings</b></td><td><span class="st ok">Have</span></td><td>Chain-of-custody sheet</td><td></td></tr>
+      <tr><td><img src="art/key.png" alt=""></td><td><b>Key</b></td><td><span class="st ok">Have</span></td><td>Spending limits, key rotation</td><td>Marigold, as the scheme allows.</td></tr>
+      <tr><td><img src="art/hourglass.png" alt=""></td><td><b>Hourglass</b></td><td><span class="st ok">Have</span></td><td>Payment tracker, pending tx</td><td></td></tr>
+      <tr><td><img src="art/raised-hand.png" alt=""></td><td><b>Raised hand</b></td><td><span class="st ok">Have</span></td><td>Home "needs you", Pause</td><td></td></tr>
+      <tr><td><img src="art/request.png" alt=""></td><td><b>Request</b></td><td><span class="st ok">Have</span></td><td>Invoices empty state, Request</td><td></td></tr>
+      <tr><td><img src="art/signature-pen.png" alt=""></td><td><b>Signature pen</b></td><td><span class="st ok">Have</span></td><td>Payee invite / Sign wallet</td><td></td></tr>
+      <tr><td><img src="art/receipt.png" alt=""></td><td><b>Receipt</b></td><td><span class="st ok">Have</span></td><td>Welcome 4, Receipts empty</td><td></td></tr>
+      <tr><td><img src="art/agent.png" alt=""></td><td><b>Agent</b></td><td><span class="st ok">Have</span></td><td>Welcome 2, Agent tab, held reason</td><td></td></tr>
+      <tr><td><img src="art/shield.png" alt=""></td><td><b>Shield</b></td><td><span class="st ok">Have</span></td><td>Welcome 3, public receipt</td><td></td></tr>
+      <tr><td></td><td><b>Broken link / changed wallet</b></td><td><span class="st new">To make</span></td><td>Review held payment header</td><td>A ring snapping open in ruby, for the hero risk state.</td></tr>
+      <tr><td></td><td><b>Envelope</b></td><td><span class="st new">To make</span></td><td>Invite payee</td><td>Paper envelope with a lime coin seal.</td></tr>
+      <tr><td></td><td><b>Plug / network</b></td><td><span class="st new">To make</span></td><td>Wrong network state</td><td>"Switch to Aevum Testnet".</td></tr>
+      <tr><td></td><td><b>Magnifier</b></td><td><span class="st new">To make</span></td><td>"Suspicious invoice text" flag</td><td>Agent spotted a possible prompt injection.</td></tr>
+      <tr><td></td><td><b>Gas pump / $0 tag</b></td><td><span class="st new">To make</span></td><td>Free relayer promo</td><td></td></tr>
+      <tr><td><img src="art/logo-mark.png" alt=""></td><td><b>Logo mark</b></td><td><span class="st ok">Have</span></td><td>Splash, app icon</td><td>Lime S on Deep.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div></div>
+
+<script>
+(function(){
+  const vp=document.getElementById('vp'),w=document.getElementById('world');
+  let s=.55,x=0,y=50;
+  const apply=()=>{w.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+  const fit=()=>{s=Math.min(1,Math.max(.18,innerWidth/(w.scrollWidth||4200)));x=0;y=50;apply()};
+  const zoomAt=(f,cx,cy)=>{const n=Math.min(2.5,Math.max(.12,s*f));x=cx-(cx-x)*n/s;y=cy-(cy-y)*n/s;s=n;apply()};
+  vp.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY);else{x-=e.deltaX;y-=e.deltaY;apply()}},{passive:false});
+  const pts=new Map();let last=null,pinch=null;
+  vp.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);vp.setPointerCapture(e.pointerId);vp.classList.add('drag');last={x:e.clientX,y:e.clientY}});
+  vp.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
+    if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);const cx=(a.clientX+b.clientX)/2,cy=(a.clientY+b.clientY)/2;if(pinch)zoomAt(d/pinch,cx,cy);pinch=d;return}
+    if(last){x+=e.clientX-last.x;y+=e.clientY-last.y;last={x:e.clientX,y:e.clientY};apply()}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){last=null;vp.classList.remove('drag')}else{const p=[...pts.values()][0];last={x:p.clientX,y:p.clientY}}};
+  vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+  const c=()=>[innerWidth/2,innerHeight/2];
+  zi.onclick=()=>zoomAt(1.25,...c());zo.onclick=()=>zoomAt(.8,...c());z1.onclick=()=>{s=1;apply()};zfit.onclick=fit;
+  fit();
+})();
+</script>

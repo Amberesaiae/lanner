@@ -6,6 +6,9 @@ import {PayeeRegistry} from "../src/PayeeRegistry.sol";
 import {SpritePayRouter} from "../src/SpritePayRouter.sol";
 import {IdentityRegistry} from "../src/IdentityRegistry.sol";
 import {MockERC20} from "../src/MockERC20.sol";
+import {OddERC20} from "./mocks/OddERC20.sol";
+import {MockSmartWallet} from "./mocks/MockSmartWallet.sol";
+import {MockSmartWalletFactory} from "./mocks/MockSmartWalletFactory.sol";
 
 contract SpritePayTest is Test {
     // Redeclared for expectEmit matching.
@@ -65,6 +68,7 @@ contract SpritePayTest is Test {
         // Owner sets the agent's spending intent and approves the router.
         vm.startPrank(owner);
         router.setIntent(agent, PER_INVOICE, PER_DAY, block.timestamp + 7 days);
+        router.approvePayee(designer); // the agent may only pay approved payees (F-2)
         token.approve(address(router), type(uint256).max);
         vm.stopPrank();
     }
@@ -140,7 +144,7 @@ contract SpritePayTest is Test {
     // ── Recovery ────────────────────────────────────────────────────────────
 
     function testRecovery_finalizedAfter72h_walletUpdated() public {
-        vm.prank(attacker); // anyone may open a recovery — even a stranger
+        vm.prank(designer); // only the payee identity may open a recovery (F-1)
         registry.requestRecovery(designer, recoveredWallet);
 
         vm.warp(block.timestamp + 72 hours);
@@ -154,6 +158,7 @@ contract SpritePayTest is Test {
     }
 
     function testRecovery_finalizeBefore72hReverts() public {
+        vm.prank(designer);
         registry.requestRecovery(designer, recoveredWallet);
         vm.warp(block.timestamp + 71 hours);
         vm.expectRevert(
@@ -244,7 +249,12 @@ contract SpritePayTest is Test {
     /// payee vetoes from the current wallet; after 72h the finalize reverts
     /// and the wallet is unchanged.
     function testAttack_recoveryVetoedByRealPayee() public {
+        // A stranger can no longer open a recovery for someone else (F-1)…
         vm.prank(attacker);
+        vm.expectRevert(PayeeRegistry.NotPayee.selector);
+        registry.requestRecovery(designer, attackerWallet);
+        // …so the case left is a stolen payee identity key requesting a wallet the attacker controls.
+        vm.prank(designer);
         registry.requestRecovery(designer, attackerWallet);
 
         // Attacker cannot veto their own attack away from scrutiny — only
@@ -263,6 +273,155 @@ contract SpritePayTest is Test {
 
         assertEq(registry.payoutWalletOf(designer), wallet1);
         assertEq(token.balanceOf(attackerWallet), 0);
+    }
+
+    /// A5 (F-1) — Nobody can keep restarting a pending recovery to block it or reset its timer.
+    function testAttack_pendingRecoveryCannotBeReplacedOrRestarted() public {
+        vm.prank(designer);
+        registry.requestRecovery(designer, recoveredWallet);
+        (, uint256 executableAt,) = registry.pendingRecovery(designer);
+
+        vm.warp(block.timestamp + 71 hours);
+        vm.prank(designer);
+        vm.expectRevert(PayeeRegistry.RecoveryPending.selector);
+        registry.requestRecovery(designer, attackerWallet);
+        vm.prank(attacker);
+        vm.expectRevert(PayeeRegistry.NotPayee.selector);
+        registry.requestRecovery(designer, attackerWallet);
+
+        (address pendingWallet, uint256 stillAt,) = registry.pendingRecovery(designer);
+        assertEq(pendingWallet, recoveredWallet);
+        assertEq(stillAt, executableAt);
+        vm.warp(executableAt);
+        registry.finalizeRecovery(designer);
+        assertEq(registry.payoutWalletOf(designer), recoveredWallet);
+    }
+
+    /// A6 (F-2) — A stolen agent key can't pay a payee the owner never approved, even a registered one.
+    function testAttack_agentCannotPayUnapprovedPayee() public {
+        vm.prank(attacker);
+        registry.register(attackerWallet);
+
+        vm.prank(agent);
+        vm.expectRevert(SpritePayRouter.PayeeNotApproved.selector);
+        router.pay(owner, INV_1, attacker, 100e6);
+        assertEq(token.balanceOf(attackerWallet), 0);
+
+        // The owner paying a payee themself is the approval; after that the agent may pay them.
+        vm.prank(owner);
+        router.pay(owner, INV_1, attacker, 1e6);
+        assertTrue(router.isApprovedPayee(owner, attacker));
+        vm.prank(agent);
+        router.pay(owner, INV_2, attacker, 1e6);
+
+        // And the owner can take the approval back.
+        vm.prank(owner);
+        router.revokePayee(attacker);
+        vm.prank(agent);
+        vm.expectRevert(SpritePayRouter.PayeeNotApproved.selector);
+        router.pay(owner, bytes32("INV-3"), attacker, 1e6);
+    }
+
+    /// F-3 — A USDT-style token (transferFrom returns nothing) pays; one that returns false fails and moves nothing.
+    function testToken_noReturnValuePays_falseReturnReverts() public {
+        OddERC20 noRet = new OddERC20(OddERC20.Mode.NoReturn);
+        SpritePayRouter r1 = new SpritePayRouter(address(noRet), address(registry));
+        noRet.mint(owner, 1_000e6);
+        vm.startPrank(owner);
+        noRet.approve(address(r1), type(uint256).max);
+        r1.setIntent(agent, PER_INVOICE, PER_DAY, block.timestamp + 1 days);
+        r1.pay(owner, INV_1, designer, 100e6);
+        vm.stopPrank();
+        assertEq(noRet.balanceOf(wallet1), 100e6);
+
+        OddERC20 falsy = new OddERC20(OddERC20.Mode.ReturnsFalse);
+        SpritePayRouter r2 = new SpritePayRouter(address(falsy), address(registry));
+        falsy.mint(owner, 1_000e6);
+        vm.startPrank(owner);
+        falsy.approve(address(r2), type(uint256).max);
+        r2.setIntent(agent, PER_INVOICE, PER_DAY, block.timestamp + 1 days);
+        vm.expectRevert(SpritePayRouter.TransferFailed.selector);
+        r2.pay(owner, INV_1, designer, 100e6);
+        vm.stopPrank();
+        assertFalse(r2.isPaid(owner, INV_1));
+    }
+
+    /// F-4 — The malleable twin of a valid rotation signature (high s) and a bad v are rejected.
+    function testRotate_rejectsHighSAndBadV() public {
+        bytes memory sig = _signRotation(designer, wallet2, WALLET1_PK);
+        (bytes32 r, bytes32 s, uint8 v) = _split(sig);
+        uint256 n = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
+        bytes memory highS = abi.encodePacked(r, bytes32(n - uint256(s)), v == 27 ? uint8(28) : uint8(27));
+        bytes memory badV = abi.encodePacked(r, s, uint8(v + 2));
+
+        vm.prank(designer);
+        vm.expectRevert(PayeeRegistry.InvalidSignature.selector);
+        registry.rotate(wallet2, highS);
+        vm.prank(designer);
+        vm.expectRevert(PayeeRegistry.InvalidSignature.selector);
+        registry.rotate(wallet2, badV);
+
+        vm.prank(designer);
+        registry.rotate(wallet2, sig);
+        assertEq(registry.payoutWalletOf(designer), wallet2);
+    }
+
+    /// ERC-1271 — A smart-contract payout wallet approves its own rotation; others can't, and a refusal holds.
+    function testRotate_smartWalletPayout_erc1271() public {
+        address keyHolder = vm.addr(WALLET1_PK);
+        MockSmartWallet smart = new MockSmartWallet(keyHolder);
+        address payee2 = address(0xBEEF);
+        vm.prank(payee2);
+        registry.register(address(smart));
+
+        bytes32 digest = registry.rotationDigest(payee2, wallet2);
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(ATTACKER_PK, digest);
+        vm.prank(payee2);
+        vm.expectRevert(PayeeRegistry.InvalidSignature.selector);
+        registry.rotate(wallet2, abi.encodePacked(r, s, v));
+
+        vm.prank(keyHolder);
+        smart.setRefuse(true);
+        (v, r, s) = vm.sign(WALLET1_PK, digest);
+        vm.prank(payee2);
+        vm.expectRevert(PayeeRegistry.InvalidSignature.selector);
+        registry.rotate(wallet2, abi.encodePacked(r, s, v));
+
+        vm.prank(keyHolder);
+        smart.setRefuse(false);
+        vm.prank(payee2);
+        registry.rotate(wallet2, abi.encodePacked(r, s, v));
+        assertEq(registry.payoutWalletOf(payee2), wallet2);
+    }
+
+    /// ERC-6492 — An undeployed smart wallet approves a rotation: the signature deploys it, then ERC-1271 decides.
+    function testRotate_undeployedSmartWallet_erc6492() public {
+        MockSmartWalletFactory factory = new MockSmartWalletFactory();
+        address keyHolder = vm.addr(WALLET1_PK);
+        bytes32 salt = bytes32(uint256(7));
+        address predicted = factory.predict(keyHolder, salt);
+        address payee2 = address(0xCAFE);
+        vm.prank(payee2);
+        registry.register(predicted);
+        assertEq(predicted.code.length, 0);
+
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(WALLET1_PK, registry.rotationDigest(payee2, wallet2));
+        bytes memory wrapped = abi.encodePacked(
+            abi.encode(address(factory), abi.encodeCall(MockSmartWalletFactory.deploy, (keyHolder, salt)), abi.encodePacked(r, s, v)),
+            bytes32(0x6492649264926492649264926492649264926492649264926492649264926492)
+        );
+        vm.prank(payee2);
+        registry.rotate(wallet2, wrapped);
+        assertGt(predicted.code.length, 0);
+        assertEq(registry.payoutWalletOf(payee2), wallet2);
+    }
+
+    function _split(bytes memory sig) internal pure returns (bytes32 r, bytes32 s, uint8 v) {
+        assembly {
+            r := mload(add(sig, 32))
+            s := mload(add(sig, 64))
+            v := byte(0, mload(add(sig, 96)))
+        }
     }
 
     // ── Caps, expiry, double-pay, pause ─────────────────────────────────────
