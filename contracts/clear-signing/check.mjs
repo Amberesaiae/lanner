@@ -1,5 +1,5 @@
 // Validates the ERC-7730 descriptors against the real compiled ABIs and the contract's EIP-712 typehash.
-// Run: NODE_PATH=frontend/node_modules node contracts/clear-signing/check.mjs   (exit 1 on any problem)
+// Run: NODE_PATH=$PWD/frontend/node_modules node contracts/clear-signing/check.mjs   (exit 1 on any problem)
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, "/") : import.meta.url);

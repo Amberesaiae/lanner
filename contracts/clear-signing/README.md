@@ -14,7 +14,7 @@ Ledger supports v1, and the Ethereum Foundation runs a neutral registry for them
 
 ```
 node contracts/clear-signing/build.mjs
-NODE_PATH=frontend/node_modules node contracts/clear-signing/check.mjs   # exit 1 on any problem
+NODE_PATH=$PWD/frontend/node_modules node contracts/clear-signing/check.mjs   # exit 1 on any problem
 ```
 
 ## How a wallet uses them
