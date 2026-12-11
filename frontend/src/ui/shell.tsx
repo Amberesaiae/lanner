@@ -151,7 +151,7 @@ export function Rail() {
   return (
     <aside className="rail">
       <h1>Lanner</h1>
-      <p>{demo ? 'Demo build on a simulated chain. Jump between screens, switch the scenario, or move time forward.' : `Connected to ${app.services.config.network.name}.`}</p>
+      <p>{demo ? 'Presenter controls. This demo runs on a simulated chain: jump to any screen, pick a scenario, or fast-forward time.' : `Connected to ${app.services.config.network.name}.`}</p>
       {groups.map((g) => (
         <div key={g.group}>
           <h4>{g.group}</h4>

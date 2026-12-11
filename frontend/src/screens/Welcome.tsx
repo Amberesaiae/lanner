@@ -7,9 +7,9 @@ import { useTask } from '../lib/hooks';
 interface Slide { scenery: string; title: string; body: string }
 
 const SLIDES: Slide[] = [
-  { scenery: '/art/lanner-scenery-1.webp', title: 'Get paid in stablecoins.', body: 'Invoice payments to your wallet. Only your wallet can change where you get paid.' },
-  { scenery: '/art/lanner-scenery-2.webp', title: 'Your agent pays inside your limits.', body: 'Inside limits you sign, enforced on-chain.' },
-  { scenery: '/art/lanner-scenery-3.webp', title: 'Paid to the right wallet. Every time.', body: 'Every payment leaves a receipt anyone can check.' },
+  { scenery: '/art/lanner-scenery-1.webp', title: 'Get paid in stablecoins.', body: 'Share an invoice link. The money lands in your wallet, and only you can change where it goes.' },
+  { scenery: '/art/lanner-scenery-2.webp', title: 'An AI agent pays your bills.', body: 'Only within limits you set, and the blockchain enforces them.' },
+  { scenery: '/art/lanner-scenery-3.webp', title: 'The right wallet. Every time.', body: 'Every payment leaves a receipt anyone can verify.' },
 ];
 
 export function Welcome() {
