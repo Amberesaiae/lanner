@@ -81,7 +81,7 @@ export function Home() {
               <>
                 <div className="allow-row">
                   <div><span>Lanner AI can still spend today</span><b className="num">{fmt.whole(left)}</b></div>
-                  <em>{fmt.amount(view.spentToday)} of {fmt.whole(cap)}<br />used</em>
+                  <em>{fmt.amount(view.spentToday)} of {fmt.whole(cap)} used</em>
                 </div>
                 <div className="cells" role="progressbar" aria-valuenow={usedCells} aria-valuemin={0} aria-valuemax={CELLS} aria-label="Agent spend today">
                   {Array.from({ length: CELLS }, (_, i) => <i key={i} className={i < usedCells ? 'used' : ''} />)}
