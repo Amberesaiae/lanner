@@ -7,13 +7,20 @@ interface IERC20 {
     function transferFrom(address from, address to, uint256 amount) external returns (bool);
 }
 
-/// @title SpritePayRouter — payments with NO destination parameter.
+/// @title LannerRouterV2 — LannerRouter (v1, unchanged copy) plus destination pinning.
+/// @notice v2 adds `payTo(..., expectedWallet)`: the payer pins the payout wallet they were quoted;
+///         if the registry's wallet changed in between (rotation or finalised recovery) the payment
+///         reverts with WalletChanged instead of going to a wallet the payer never saw. The
+///         destination is still read from the registry; expectedWallet is only a check.
+///         v1 source (LannerRouter.sol) is left byte-identical to the verified deployment.
+///
+/// v1 notes:
 /// @notice The destination of every payment is read from PayeeRegistry at
 ///         execution time. There is deliberately no `to` parameter anywhere:
 ///         redirecting a payment is not blocked, it is unexpressible.
 ///         The router never holds funds — it pulls from the owner straight
 ///         to the payee's registered wallet in one transferFrom.
-contract SpritePayRouter {
+contract LannerRouterV2 {
     // ── Errors ──────────────────────────────────────────────────────────────
     error IntentNotFound();
     error IntentExpired();
@@ -27,12 +34,14 @@ contract SpritePayRouter {
     error TransferFailed();
     error ZeroAddress();
     error PayeeNotApproved();
+    error WalletChanged(address expected, address actual);
 
     // ── Events ──────────────────────────────────────────────────────────────
     event IntentSet(address indexed owner, address agent, uint256 maxPerInvoice, uint256 maxPerDay, uint256 expiry);
     event IntentCleared(address indexed owner);
-    event Paid(
-        bytes32 indexed invoiceId, address indexed payee, address wallet, uint256 amount, address paidBy
+    event Paid(bytes32 indexed invoiceId, address indexed payee, address wallet, uint256 amount, address paidBy);
+    event PaidTo(
+        bytes32 indexed invoiceId, address indexed payee, address indexed wallet, uint256 amount, address paidBy
     );
     event OwnerPauseSet(address indexed owner, bool paused);
     event PayeeApprovalSet(address indexed owner, address indexed payee, bool approved);
@@ -66,13 +75,8 @@ contract SpritePayRouter {
     /// @notice Set or replace msg.sender's agent spending intent.
     function setIntent(address agent, uint256 maxPerInvoice, uint256 maxPerDay, uint256 expiry) external {
         if (agent == address(0)) revert ZeroAddress();
-        _intents[msg.sender] = Intent({
-            agent: agent,
-            maxPerInvoice: maxPerInvoice,
-            maxPerDay: maxPerDay,
-            expiry: expiry,
-            exists: true
-        });
+        _intents[msg.sender] =
+            Intent({agent: agent, maxPerInvoice: maxPerInvoice, maxPerDay: maxPerDay, expiry: expiry, exists: true});
         emit IntentSet(msg.sender, agent, maxPerInvoice, maxPerDay, expiry);
     }
 
@@ -133,6 +137,18 @@ contract SpritePayRouter {
     ///         agent-initiated payment is impossible to attribute without it.
     ///         There is intentionally no destination parameter.
     function pay(address owner, bytes32 invoiceId, address payee, uint256 amount) external {
+        _pay(owner, invoiceId, payee, amount, address(0));
+    }
+
+    /// @notice Same as `pay`, but reverts WalletChanged unless the payee's registered payout
+    ///         wallet is still `expectedWallet` (the one shown at quote time). Emits Paid and PaidTo.
+    ///         expectedWallet == 0 reverts ZeroAddress (0 is the internal "no pin" marker).
+    function payTo(address owner, bytes32 invoiceId, address payee, uint256 amount, address expectedWallet) external {
+        if (expectedWallet == address(0)) revert ZeroAddress();
+        _pay(owner, invoiceId, payee, amount, expectedWallet);
+    }
+
+    function _pay(address owner, bytes32 invoiceId, address payee, uint256 amount, address expectedWallet) private {
         Intent storage intent = _intents[owner];
         if (!intent.exists) revert IntentNotFound();
         if (msg.sender != owner && msg.sender != intent.agent) revert NotAuthorized();
@@ -152,6 +168,9 @@ contract SpritePayRouter {
         }
 
         address destination = registry.payoutWalletOf(payee);
+        if (expectedWallet != address(0) && destination != expectedWallet) {
+            revert WalletChanged(expectedWallet, destination);
+        }
 
         // Effects before interaction.
         _paidInvoices[owner][invoiceId] = true;
@@ -162,6 +181,7 @@ contract SpritePayRouter {
             emit PayeeApprovalSet(owner, payee, true);
         }
         emit Paid(invoiceId, payee, destination, amount, msg.sender);
+        if (expectedWallet != address(0)) emit PaidTo(invoiceId, payee, destination, amount, msg.sender);
 
         // The router never holds funds: owner -> registered wallet, directly.
         _safeTransferFrom(owner, destination, amount);

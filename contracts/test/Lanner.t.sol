@@ -3,14 +3,14 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {PayeeRegistry} from "../src/PayeeRegistry.sol";
-import {SpritePayRouter} from "../src/SpritePayRouter.sol";
+import {LannerRouter} from "../src/LannerRouter.sol";
 import {IdentityRegistry} from "../src/IdentityRegistry.sol";
 import {MockERC20} from "../src/MockERC20.sol";
 import {OddERC20} from "./mocks/OddERC20.sol";
 import {MockSmartWallet} from "./mocks/MockSmartWallet.sol";
 import {MockSmartWalletFactory} from "./mocks/MockSmartWalletFactory.sol";
 
-contract SpritePayTest is Test {
+contract LannerTest is Test {
     // Redeclared for expectEmit matching.
     event Paid(bytes32 indexed invoiceId, address indexed payee, address wallet, uint256 amount, address paidBy);
     event Rotated(address indexed payee, address oldWallet, address newWallet);
@@ -28,7 +28,7 @@ contract SpritePayTest is Test {
 
     MockERC20 internal token;
     PayeeRegistry internal registry;
-    SpritePayRouter internal router;
+    LannerRouter internal router;
     IdentityRegistry internal identities;
 
     address internal owner;
@@ -56,7 +56,7 @@ contract SpritePayTest is Test {
 
         token = new MockERC20();
         registry = new PayeeRegistry();
-        router = new SpritePayRouter(address(token), address(registry));
+        router = new LannerRouter(address(token), address(registry));
         identities = new IdentityRegistry();
 
         token.mint(owner, 100_000e6);
@@ -118,7 +118,7 @@ contract SpritePayTest is Test {
 
     function testPay_strangerReverts() public {
         vm.prank(attacker);
-        vm.expectRevert(SpritePayRouter.NotAuthorized.selector);
+        vm.expectRevert(LannerRouter.NotAuthorized.selector);
         router.pay(owner, INV_1, designer, 100e6);
     }
 
@@ -183,12 +183,12 @@ contract SpritePayTest is Test {
 
         // Agent tries to pay the attacker directly as "payee" — unregistered.
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouter.PayeeNotRegistered.selector);
+        vm.expectRevert(LannerRouter.PayeeNotRegistered.selector);
         router.pay(owner, INV_2, attacker, 400e6);
 
         // Attacker tries to pay themself out of the owner's allowance.
         vm.prank(attacker);
-        vm.expectRevert(SpritePayRouter.NotAuthorized.selector);
+        vm.expectRevert(LannerRouter.NotAuthorized.selector);
         router.pay(owner, INV_2, designer, 400e6);
 
         // Attacker tries to rotate the designer's wallet — rotate is scoped
@@ -206,7 +206,7 @@ contract SpritePayTest is Test {
     /// payee, and an unregistered payee reverts.
     function testAttack_ownerCannotPayAttackerDirectly() public {
         vm.prank(owner);
-        vm.expectRevert(SpritePayRouter.PayeeNotRegistered.selector);
+        vm.expectRevert(LannerRouter.PayeeNotRegistered.selector);
         router.pay(owner, INV_1, attacker, 400e6);
         assertEq(token.balanceOf(attackerWallet), 0);
         assertEq(token.balanceOf(owner), 100_000e6);
@@ -303,7 +303,7 @@ contract SpritePayTest is Test {
         registry.register(attackerWallet);
 
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouter.PayeeNotApproved.selector);
+        vm.expectRevert(LannerRouter.PayeeNotApproved.selector);
         router.pay(owner, INV_1, attacker, 100e6);
         assertEq(token.balanceOf(attackerWallet), 0);
 
@@ -318,14 +318,14 @@ contract SpritePayTest is Test {
         vm.prank(owner);
         router.revokePayee(attacker);
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouter.PayeeNotApproved.selector);
+        vm.expectRevert(LannerRouter.PayeeNotApproved.selector);
         router.pay(owner, bytes32("INV-3"), attacker, 1e6);
     }
 
     /// F-3 — A USDT-style token (transferFrom returns nothing) pays; one that returns false fails and moves nothing.
     function testToken_noReturnValuePays_falseReturnReverts() public {
         OddERC20 noRet = new OddERC20(OddERC20.Mode.NoReturn);
-        SpritePayRouter r1 = new SpritePayRouter(address(noRet), address(registry));
+        LannerRouter r1 = new LannerRouter(address(noRet), address(registry));
         noRet.mint(owner, 1_000e6);
         vm.startPrank(owner);
         noRet.approve(address(r1), type(uint256).max);
@@ -335,12 +335,12 @@ contract SpritePayTest is Test {
         assertEq(noRet.balanceOf(wallet1), 100e6);
 
         OddERC20 falsy = new OddERC20(OddERC20.Mode.ReturnsFalse);
-        SpritePayRouter r2 = new SpritePayRouter(address(falsy), address(registry));
+        LannerRouter r2 = new LannerRouter(address(falsy), address(registry));
         falsy.mint(owner, 1_000e6);
         vm.startPrank(owner);
         falsy.approve(address(r2), type(uint256).max);
         r2.setIntent(agent, PER_INVOICE, PER_DAY, block.timestamp + 1 days);
-        vm.expectRevert(SpritePayRouter.TransferFailed.selector);
+        vm.expectRevert(LannerRouter.TransferFailed.selector);
         r2.pay(owner, INV_1, designer, 100e6);
         vm.stopPrank();
         assertFalse(r2.isPaid(owner, INV_1));
@@ -429,7 +429,7 @@ contract SpritePayTest is Test {
     function testCap_perInvoiceReverts() public {
         vm.prank(agent);
         vm.expectRevert(
-            abi.encodeWithSelector(SpritePayRouter.ExceedsPerInvoiceCap.selector, PER_INVOICE + 1, PER_INVOICE)
+            abi.encodeWithSelector(LannerRouter.ExceedsPerInvoiceCap.selector, PER_INVOICE + 1, PER_INVOICE)
         );
         router.pay(owner, INV_1, designer, PER_INVOICE + 1);
     }
@@ -438,7 +438,7 @@ contract SpritePayTest is Test {
         vm.startPrank(agent);
         router.pay(owner, INV_1, designer, 400e6);
         router.pay(owner, INV_2, designer, 400e6);
-        vm.expectRevert(abi.encodeWithSelector(SpritePayRouter.ExceedsDailyCap.selector, 400e6, 200e6));
+        vm.expectRevert(abi.encodeWithSelector(LannerRouter.ExceedsDailyCap.selector, 400e6, 200e6));
         router.pay(owner, INV_3, designer, 400e6);
         vm.stopPrank();
 
@@ -452,14 +452,14 @@ contract SpritePayTest is Test {
     function testExpiry_reverts() public {
         vm.warp(block.timestamp + 7 days + 1);
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouter.IntentExpired.selector);
+        vm.expectRevert(LannerRouter.IntentExpired.selector);
         router.pay(owner, INV_1, designer, 100e6);
     }
 
     function testDoublePay_sameInvoiceReverts() public {
         vm.startPrank(agent);
         router.pay(owner, INV_1, designer, 400e6);
-        vm.expectRevert(SpritePayRouter.InvoiceAlreadyPaid.selector);
+        vm.expectRevert(LannerRouter.InvoiceAlreadyPaid.selector);
         router.pay(owner, INV_1, designer, 400e6);
         vm.stopPrank();
     }
@@ -469,7 +469,7 @@ contract SpritePayTest is Test {
         router.pause();
 
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouter.OwnerPaused.selector);
+        vm.expectRevert(LannerRouter.OwnerPaused.selector);
         router.pay(owner, INV_1, designer, 100e6);
 
         vm.prank(owner);
@@ -483,7 +483,7 @@ contract SpritePayTest is Test {
     function testNoIntent_reverts() public {
         address stranger = vm.addr(999);
         vm.prank(stranger);
-        vm.expectRevert(SpritePayRouter.IntentNotFound.selector);
+        vm.expectRevert(LannerRouter.IntentNotFound.selector);
         router.pay(stranger, INV_1, designer, 100e6);
     }
 
@@ -493,17 +493,17 @@ contract SpritePayTest is Test {
         assertFalse(identities.isRegisteredAgent(agent));
 
         vm.prank(agent);
-        uint256 id = identities.register("ipfs://spritepay-agent-1");
+        uint256 id = identities.register("ipfs://lanner-agent-1");
 
         assertEq(id, 1);
         assertEq(identities.ownerOf(id), agent);
         assertEq(identities.agentWallet(id), agent);
-        assertEq(identities.metadataURI(id), "ipfs://spritepay-agent-1");
+        assertEq(identities.metadataURI(id), "ipfs://lanner-agent-1");
         assertTrue(identities.isRegisteredAgent(agent));
         assertFalse(identities.isRegisteredAgent(attacker));
 
         vm.prank(owner);
-        uint256 id2 = identities.register("ipfs://spritepay-agent-2");
+        uint256 id2 = identities.register("ipfs://lanner-agent-2");
         assertEq(id2, 2);
     }
 }

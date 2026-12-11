@@ -9,7 +9,7 @@ pub use lanner_types::{
 pub const DAY_MS: Millis = lanner_policy::DAY_MS;
 pub const RECOVERY_DELAY_MS: Millis = 72 * 3_600_000;
 
-/// `SpritePayRouter.pay` arguments. There is no destination: the registry decides.
+/// `LannerRouter.pay` arguments. There is no destination: the registry decides.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PayArgs {
     pub owner: Address,

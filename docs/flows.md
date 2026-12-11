@@ -1,12 +1,12 @@
 > **Superseded.** This describes the first concept. The built app, [architecture](architecture.md) and [threat model](threat-model.md) are current; details here (approver role, EIP-3009 payments, post-quantum receipt seal) were not built.
 
-# SpritePay — Flows
+# Lanner — Flows
 
 All user and system flows. Diagrams are Mermaid (they render on GitHub).
 
 **Contracts referenced**
 - `tUSD8` — ERC-20 with EIP-2612 + EIP-3009
-- `SpritePayRouter` — checks signatures and limits, moves funds, emits receipts
+- `LannerRouter` — checks signatures and limits, moves funds, emits receipts
 - `IdentityRegistry` — ERC-8004 agent identity
 - Off-chain: web app, relayer (gasless, rate-limited), agent service
 

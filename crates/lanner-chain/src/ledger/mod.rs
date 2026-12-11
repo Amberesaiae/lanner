@@ -1,4 +1,4 @@
-//! The in-memory chain: MockERC20 + PayeeRegistry + SpritePayRouter + IdentityRegistry
+//! The in-memory chain: MockERC20 + PayeeRegistry + LannerRouter + IdentityRegistry
 //! (`contracts/src`), ported from `frontend/src/adapters/chain/ledger.ts`. Same rules, same
 //! reverts, no EVM. Synchronous and deterministic: time moves only through [`Ledger::advance`].
 //!
@@ -364,7 +364,7 @@ impl Ledger {
         ))
     }
 
-    /* ── SpritePayRouter ── */
+    /* ── LannerRouter ── */
 
     pub fn set_intent(&mut self, sender: Address, intent: Intent) -> Result<TxHash, Revert> {
         nonzero(intent.agent)?;

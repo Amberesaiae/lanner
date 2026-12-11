@@ -1,8 +1,8 @@
-# V2 deploy: PayeeProofs + SpritePayRouterV2 (chain 44005)
+# V2 deploy: PayeeProofs + LannerRouterV2 (chain 44005)
 
 Deploys two new contracts against the **existing** PayeeRegistry `0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed` and tUSD8 token
 `0x456569838f1d43009A91ebA4263147Afd7233483` (defaults in `contracts/script/DeployV2.s.sol`, overridable with `REGISTRY` / `TOKEN`).
-v1 contracts (`SpritePayRouter.sol`, `PayeeRegistry.sol`) are unchanged.
+v1 contracts (`LannerRouter.sol`, `PayeeRegistry.sol`) are unchanged.
 
 Run on your own machine, from `contracts/` (the key stays in your shell; never commit it):
 
@@ -20,7 +20,7 @@ forge verify-contract <PAYEE_PROOFS_ADDR> src/PayeeProofs.sol:PayeeProofs \
   --chain-id 44005 --verifier blockscout --verifier-url https://explorer-test.qday.info/api/ \
   --constructor-args $(cast abi-encode "constructor(address)" 0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed)
 
-forge verify-contract <ROUTER_V2_ADDR> src/SpritePayRouterV2.sol:SpritePayRouterV2 \
+forge verify-contract <ROUTER_V2_ADDR> src/LannerRouterV2.sol:LannerRouterV2 \
   --chain-id 44005 --verifier blockscout --verifier-url https://explorer-test.qday.info/api/ \
   --constructor-args $(cast abi-encode "constructor(address,address)" 0x456569838f1d43009A91ebA4263147Afd7233483 0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed)
 ```

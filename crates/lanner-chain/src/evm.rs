@@ -238,7 +238,7 @@ mod reqwest_url {
 /// A contract revert payload, as the app reads it: `lanner_abi::revert_code` names it, and the three
 /// reverts that carry arguments get them from the typed decode. `None` for anything unknown.
 pub fn decode_revert(data: &[u8]) -> Option<Revert> {
-    use lanner_abi::{Decoded, PayeeRegistry::PayeeRegistryErrors as G, SpritePayRouter::SpritePayRouterErrors as R};
+    use lanner_abi::{Decoded, PayeeRegistry::PayeeRegistryErrors as G, LannerRouter::LannerRouterErrors as R};
     let code = lanner_abi::revert_code(data)?;
     if let Some(r) = Revert::bare(&code) {
         return Some(r);

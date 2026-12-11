@@ -1,6 +1,6 @@
 //! `lanner mandate`: describe an owner's on-chain agent intent as an AP2-shaped "intent mandate".
 //!
-//! The authority is the intent stored in SpritePayRouter (`setIntent`), enforced by the contract on
+//! The authority is the intent stored in LannerRouter (`setIntent`), enforced by the contract on
 //! every `pay`. This JSON is a portable, unsigned description of it, read from the chain; it grants
 //! nothing by itself. Vocabulary is borrowed from AP2 (https://ap2-protocol.org/); none of its
 //! plumbing (signed mandates, credential providers) is used.
@@ -14,7 +14,7 @@ use crate::{read, usage, Args, Fail, Out};
 
 pub const HELP: &str = "usage: lanner mandate --owner <address> [--rpc URL] [--deployment deployments/44005.json]
 
-Reads intentOf(owner), isPaused(owner) and spentToday(owner) from SpritePayRouter and prints an
+Reads intentOf(owner), isPaused(owner) and spentToday(owner) from LannerRouter and prints an
 AP2-shaped IntentMandate (JSON). The authority is the on-chain intent; the JSON is a portable
 description, not a signature, and grants nothing on its own.
 Flags fall back to env: RPC_URL, LANNER_DEPLOYMENT (default deployments/44005.json).
@@ -74,7 +74,7 @@ pub fn mandate_json(r: &Read) -> Value {
         "blockNumber": r.block,
         "note": "Read with eth_call at the latest block; blockNumber was sampled just before the calls. Re-run to re-check."
     });
-    let authority = "The authority is the intent stored on-chain in SpritePayRouter (setIntent), enforced by the contract on every pay(). This JSON is an unsigned, portable description of it, not a signature and not a credential.";
+    let authority = "The authority is the intent stored on-chain in LannerRouter (setIntent), enforced by the contract on every pay(). This JSON is an unsigned, portable description of it, not a signature and not a credential.";
     let Some(i) = r.intent else {
         return json!({
             "type": "IntentMandate", "status": "none", "user": r.owner.to_string(),

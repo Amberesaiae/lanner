@@ -1,4 +1,4 @@
-//! Pure port of `frontend/src/domain/rules.ts::decide` and the `SpritePayRouter.pay` guards.
+//! Pure port of `frontend/src/domain/rules.ts::decide` and the `LannerRouter.pay` guards.
 //! Amounts are `u128` minor units (JSON: decimal strings), times are milliseconds.
 //! No I/O, no clock, no panics on any input (all arithmetic is saturating/checked).
 
@@ -143,7 +143,7 @@ pub fn decide(c: &DecideInput) -> Decision {
     Decision::pay()
 }
 
-// ---- router pay guards (contracts/src/SpritePayRouter.sol#pay), ms instead of seconds ----
+// ---- router pay guards (contracts/src/LannerRouter.sol#pay), ms instead of seconds ----
 
 pub const DAY_MS: u64 = 86_400_000;
 

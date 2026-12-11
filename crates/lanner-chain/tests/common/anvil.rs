@@ -107,7 +107,7 @@ impl AnvilHarness {
         let token = deploy(&deployer, bytecode("MockERC20.sol", "MockERC20"), &[]).await;
         let registry = deploy(&deployer, bytecode("PayeeRegistry.sol", "PayeeRegistry"), &[]).await;
         let router_args = [word(token), word(registry)].concat();
-        let router = deploy(&deployer, bytecode("SpritePayRouter.sol", "SpritePayRouter"), &router_args).await;
+        let router = deploy(&deployer, bytecode("LannerRouter.sol", "LannerRouter"), &router_args).await;
         let identity = deploy(&deployer, bytecode("IdentityRegistry.sol", "IdentityRegistry"), &[]).await;
         let contracts = Contracts {
             token,

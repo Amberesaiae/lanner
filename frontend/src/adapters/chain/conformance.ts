@@ -30,7 +30,7 @@ const rejects = async (p: Promise<unknown>, code: RevertCode) => {
 };
 
 /**
- * One behavioural spec for every ChainPort. It mirrors contracts/test/SpritePay.t.sol, so the
+ * One behavioural spec for every ChainPort. It mirrors contracts/test/Lanner.t.sol, so the
  * simulated ledger and the real contracts are held to the same rules.
  * `fresh` must return an isolated chain each time (new contracts / new ledger).
  */

@@ -19,7 +19,7 @@ worker, and a post-quantum payee proof that only makes sense on QDay.
 - `decide(...)`: the hold rules from `frontend/src/domain/rules.ts`, over integer minor units (`u128`, JSON decimal
   strings) and millisecond times. Boundaries copied: expiry inactive only when `now > expiry`; wallet-change cooldown
   72 h (`now - lastMove < recentChangeMs`); daily cap `spent + amount > cap`.
-- Router guards from `SpritePayRouter.sol#pay`.
+- Router guards from `LannerRouter.sol#pay`.
 - `decide_sequence`: running daily spend across a batch.
 - CLI: `cargo run -- evaluate --file case.json [--router]`.
 - Tests: `tests/golden.rs` checks 332 cases generated from the real `rules.ts` (`fixtures/decide.json`) and 16

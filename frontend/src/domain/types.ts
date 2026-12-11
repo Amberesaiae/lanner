@@ -16,7 +16,7 @@ export interface Network {
   nativeSymbol: string;
 }
 
-/** What the owner signs for their agent (SpritePayRouter.setIntent). Times are ms. */
+/** What the owner signs for their agent (LannerRouter.setIntent). Times are ms. */
 export interface Intent {
   agent: Address;
   maxPerInvoice: bigint;

@@ -11,7 +11,7 @@ Why, in order of weight:
 1. **The repo does not currently build or pass its own tests, and the cause is not Rust.** Commit `8081171` ("push current frontend", 20:48 UTC) pasted a stale copy of about 15 core files over newer work. `tsc` reports 18 errors, 4 of 104 tests fail, and the entire server (`frontend/server`, `frontend/api`) lost its dependencies, its schedule, its CSP and its type-check and test coverage (sections 3 and 4). Fixing that is worth more points than any new component, and the Rust plan's own precondition ("assumes existing UI + contracts ready", research:112) is false.
 2. **The doc targets a stack that does not exist.** There is no SvelteKit. The UI is React 18 + Vite (`frontend/package.json:21-24`, `frontend/vite.config.ts:4`), in `frontend/`, not `web/` (research:74).
 3. **It creates a fourth copy of the rules**, and the doc never names a single source of truth (section 4).
-4. **The safety story is overclaimed and weaker than what already ships.** The router already enforces the caps, expiry, pause, approved payees, registered destination and paid-once on-chain (`contracts/src/SpritePayRouter.sol:135-168`), which is what actually stops a compromised agent. A caller-fed off-chain decision service is advisory at best (section 6).
+4. **The safety story is overclaimed and weaker than what already ships.** The router already enforces the caps, expiry, pause, approved payees, registered destination and paid-once on-chain (`contracts/src/LannerRouter.sol:135-168`), which is what actually stops a compromised agent. A caller-fed off-chain decision service is advisory at best (section 6).
 5. **The schedule is not credible** (section 6): no deploy host for a long-running Axum process (Vercel serverless is where the app lives, `docs/production.md:5-10`), new toolchain, wire-format work, and a UI that cannot compile today.
 
 What is good in the doc and worth keeping: shared golden JSON fixtures as the contract (research:56), the pure-function discipline (research:53), integer money and `checked_add`, the honest "claims not to make" list (research:126), and the observation that on-chain caps are the real roadmap. Those fit the slice in section 9.
@@ -31,11 +31,11 @@ Fix: restate the plan for React/Vite, with `frontend/` as the client and `rules.
 
 ### R2 [P1] [Confirmed] Duplication and drift: a fourth implementation of the same rules, with no named source of truth
 The decision rules already live in three places:
-1. On-chain: `SpritePayRouter.pay` (`SpritePayRouter.sol:135-168`): intent exists, caller is owner or agent, not paused, `block.timestamp > expiry` revert, zero amount, per-invoice cap, payee registered, agent only for approved payees, paid-once, per-day cap on a UTC calendar day (`:148`).
+1. On-chain: `LannerRouter.pay` (`LannerRouter.sol:135-168`): intent exists, caller is owner or agent, not paused, `block.timestamp > expiry` revert, zero amount, per-invoice cap, payee registered, agent only for approved payees, paid-once, per-day cap on a UTC calendar day (`:148`).
 2. Off-chain TS: `decide` (`rules.ts:27-39`) adds what the chain does not check: `recent-change` (`:35`), `wallet-mismatch` (`:33`), `new-payee` (`:36`), `recovery-pending` (`:32`), `funds` (`:31`); `reconcile` (`engine.ts:33-69`) applies them in due-date order with running spend.
 3. The simulated chain: `SimulatedLedger` re-implements the router (`adapters/chain/ledger.ts:21`), held honest by a conformance suite that runs the same assertions on both (`adapters/chain/conformance.ts:35`, README:83).
 The Rust crate would be a fourth. The drift is not hypothetical, it already shows in the doc:
-- Expiry boundary: research:104 says "expiry == now held". Router: `block.timestamp > intent.expiry` reverts (`SpritePayRouter.sol:140`), so `now == expiry` is **valid**; TS agrees (`rules.ts:29`, `c.now > c.intent.expiry`).
+- Expiry boundary: research:104 says "expiry == now held". Router: `block.timestamp > intent.expiry` reverts (`LannerRouter.sol:140`), so `now == expiry` is **valid**; TS agrees (`rules.ts:29`, `c.now > c.intent.expiry`).
 - Cooldown: research:87 uses `walletChangeCooldownSeconds: 86400` (24 h). Repo: 72 h (`config/index.ts:43`, `rules.ts:35`, `PayeeRegistry.sol:31`).
 - Reason codes: research:100 lists 11 codes. Repo has 9 hold reasons (`domain/types.ts:74-83`: `unregistered, wallet-mismatch, recent-change, recovery-pending, new-payee, over-limit, daily-cap, funds, agent-inactive`). The doc lacks `recovery-pending`, `new-payee`, `funds`, a distinct `paused`; the repo lacks `AMOUNT_NOT_POSITIVE` and `CHAIN_OR_TOKEN_MISMATCH` as rules (the first is a router revert `ZeroAmount`, the second a `ViemChain.create` check at `viem.ts:69`).
 - Daily cap: the doc takes `spentTodayMinor` as an input (research:86); the router computes it on a UTC calendar day (`:148-149`) and the app reads it from chain (`viem.ts:94`).
@@ -96,7 +96,7 @@ Failure: payables are never paid server-side; a browser agent key sits in `local
 Fix: restore `vercel.json` from `a18a681`. Verify: deployed `curl -I` shows the headers; Vercel shows the schedule.
 
 ### B3 [P1] [Confirmed] Protocol skew: the app speaks the pre-F-2 router
-Evidence: router requires approval for agents (`SpritePayRouter.sol:145`, `PayeeNotApproved` `:29`; `approvePayee/revokePayee/isApprovedPayee` `:113-126`). At HEAD `ChainPort` lacks them (`ports/chain.ts`), `abi.generated.ts` has 24 entries vs 29 in the compiled contracts (failing `abi.sync.test.ts:7`), `viem.ts:20-24` `REVERTS` lacks `PayeeNotApproved/NotPayee/RecoveryPending`, `domain/errors.ts` same, `engine.ts:52` computes `paidBefore` from off-chain invoice status instead of on-chain approval, `holdFromRevert` has no case (`engine.ts:75-84`), and `ViemChain` has no `simulatePay` yet `state/app.tsx:155,260` and `agent/cycle.ts:98` call it.
+Evidence: router requires approval for agents (`LannerRouter.sol:145`, `PayeeNotApproved` `:29`; `approvePayee/revokePayee/isApprovedPayee` `:113-126`). At HEAD `ChainPort` lacks them (`ports/chain.ts`), `abi.generated.ts` has 24 entries vs 29 in the compiled contracts (failing `abi.sync.test.ts:7`), `viem.ts:20-24` `REVERTS` lacks `PayeeNotApproved/NotPayee/RecoveryPending`, `domain/errors.ts` same, `engine.ts:52` computes `paidBefore` from off-chain invoice status instead of on-chain approval, `holdFromRevert` has no case (`engine.ts:75-84`), and `ViemChain` has no `simulatePay` yet `state/app.tsx:155,260` and `agent/cycle.ts:98` call it.
 Failure: in chain mode `agent.simulatePay is not a function` (TypeError, not a `ChainRevert`) escapes `cycle.ts:112` / `app.tsx` and aborts the pass; test `the agent pays a routine invoice on its own` fails. Even with it present, a first-time payee would revert `PayeeNotApproved` and be misfiled as `agent-inactive`.
 Security note: `paidBefore` (`engine.ts:34`) trusts invoice status written by the browser (`server/store.ts:34` only checks the status string is in the enum, `:35` the amount type). F-2 moved this gate on-chain precisely because the off-chain flag is forgeable.
 Fix: restore `ports/chain.ts`, `adapters/chain/{viem,ledger,demo,conformance,abi.generated}.ts`, `domain/{engine,errors,notices}.ts` from `a18a681` (see section 4), run `npm run abi`.
@@ -188,9 +188,9 @@ Recovery recipe (not run, report only): `git checkout a18a681 -- frontend/src/po
 | Seven weights 20/15/15/15/15/10/10 = 100 | :15 | `docs/strategy.md:26-32` UX 15, demo 10, docs 10, innovation 20, technical 15, utility 15, safety 15 | match (strategy.md:135 also flags the unweighted 8th criterion, consistent with research:19) |
 | Gas token `tQDAY` 18 dp | :31 | `docs/strategy.md:50`, `networks.mjs:11`, `run.ts:22` say tQDAY; `config/index.ts:41` and `.env.example` say `AEV` | doc matches docs; **repo internally inconsistent** |
 | Cooldown 86400 s | :87 | 72 h: `config/index.ts:43`, `rules.ts:35`, `PayeeRegistry.sol:31` | **mismatch** |
-| Expiry == now is held | :104 | `SpritePayRouter.sol:140` and `rules.ts:29` use strict `>`; equal is valid | **mismatch** |
+| Expiry == now is held | :104 | `LannerRouter.sol:140` and `rules.ts:29` use strict `>`; equal is valid | **mismatch** |
 | "SvelteKit UI", `web/` | :7,:74,:112 | React + Vite in `frontend/` | **mismatch** |
-| Existing contract caps unknown | :127 | enforced on-chain (`SpritePayRouter.sol:140-152`) | doc unaware |
+| Existing contract caps unknown | :127 | enforced on-chain (`LannerRouter.sol:140-152`) | doc unaware |
 | Compile target "shanghai/paris" | task item | Foundry, solc-js and docs all `paris`; the research doc only mentions shanghai | see evm row |
 
 ## 6. Time feasibility and what is overclaimed

@@ -11,7 +11,7 @@ const amt = (path, label) => ({ path, label, format: "tokenAmount", params: { to
 const writes = (abi) => abi.filter((x) => x.type === "function" && !["view", "pure"].includes(x.stateMutability));
 const sig = (f) => `${f.name}(${f.inputs.map((i) => `${i.type} ${i.name}`).join(",")})`;
 
-const routerAbi = writes(abiOf("SpritePayRouter"));
+const routerAbi = writes(abiOf("LannerRouter"));
 const routerFormats = {
   pay: { intent: "Pay invoice", fields: [
     { path: "invoiceId", label: "Invoice ID (ASCII, zero-padded bytes32)", format: "raw" },
@@ -50,8 +50,8 @@ const deployments = (address) => [{ chainId: CHAIN, address }];
 const tokenConst = { token: TOKEN, tokenSymbol: "tUSD8", tokenDecimals: 6 };
 const put = (f, o) => writeFileSync(new URL(f, here), JSON.stringify(o, null, 2) + "\n");
 
-put("SpritePayRouter.json", { $schema: SCHEMA,
-  context: { $id: "Lanner SpritePayRouter", contract: { deployments: deployments(ROUTER), abi: routerAbi } },
+put("LannerRouter.json", { $schema: SCHEMA,
+  context: { $id: "Lanner LannerRouter", contract: { deployments: deployments(ROUTER), abi: routerAbi } },
   metadata: { owner, info, constants: tokenConst },
   display: { formats: formats(routerAbi, routerFormats) } });
 put("PayeeRegistry.json", { $schema: SCHEMA,

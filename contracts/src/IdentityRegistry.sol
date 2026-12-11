@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 /// @title IdentityRegistry — minimal ERC-8004-style agent identity.
 /// @notice QDay's official ERC-8004 registry is not open for this challenge,
-///         so SpritePay self-deploys this small equivalent: registering mints
+///         so Lanner self-deploys this small equivalent: registering mints
 ///         an incrementing agentId bound to the registering wallet.
 contract IdentityRegistry {
     error AgentNotFound();

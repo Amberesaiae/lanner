@@ -89,7 +89,7 @@ impl World {
         let deployer = ProviderBuilder::new().wallet(EthereumWallet::from(dev(9))).connect_http(anvil.endpoint_url()).erased();
         let token = deploy(&deployer, bytecode("MockERC20.sol", "MockERC20"), &[]).await;
         let registry = deploy(&deployer, bytecode("PayeeRegistry.sol", "PayeeRegistry"), &[]).await;
-        let router = deploy(&deployer, bytecode("SpritePayRouter.sol", "SpritePayRouter"), &[word(token), word(registry)].concat()).await;
+        let router = deploy(&deployer, bytecode("LannerRouter.sol", "LannerRouter"), &[word(token), word(registry)].concat()).await;
         let identity = deploy(&deployer, bytecode("IdentityRegistry.sol", "IdentityRegistry"), &[]).await;
         let cfg = EvmConfig {
             rpc_url: anvil.endpoint(),

@@ -102,7 +102,7 @@ impl Rpc {
         self.address_view(registry, "payoutWalletOf(address)", payee, block)
     }
 
-    /// `SpritePayRouter.registry()` as of `block`: the registry the router actually consulted.
+    /// `LannerRouter.registry()` as of `block`: the registry the router actually consulted.
     pub fn router_registry_at(&self, router: &Address, block: u64) -> Result<Option<Address>, RpcError> {
         let data = format!("0x{}", hex::encode(&crate::keccak256(b"registry()")[..4]));
         let out = self.call("eth_call", json!([{ "to": router.to_lower_hex(), "data": data }, format!("0x{block:x}")]))?;

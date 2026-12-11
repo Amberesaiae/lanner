@@ -29,7 +29,7 @@ async function deploy() {
   };
   const token = await dep(artifacts.MockERC20);
   const payeeRegistry = await dep(artifacts.PayeeRegistry);
-  const router = await dep(artifacts.SpritePayRouter, [token, payeeRegistry]);
+  const router = await dep(artifacts.LannerRouter, [token, payeeRegistry]);
   const identityRegistry = await dep(artifacts.IdentityRegistry);
   return { wc, token, payeeRegistry, router, identityRegistry };
 }
@@ -98,7 +98,7 @@ describe('contract hardening (real contracts)', () => {
       (await pub.waitForTransactionReceipt({ hash: await wc.deployContract({ abi: a.abi, bytecode: a.bytecode, args } as never), pollingInterval: 20 })).contractAddress as Address;
     const token = await dep(artifacts.OddERC20, [mode]);
     const payeeRegistry = await dep(artifacts.PayeeRegistry);
-    const router = await dep(artifacts.SpritePayRouter, [token, payeeRegistry]);
+    const router = await dep(artifacts.LannerRouter, [token, payeeRegistry]);
     const accounts: Record<string, LocalAccount> = {};
     const mk = async () => {
       const w = new LocalKeyWallet(generatePrivateKey(), network, URL, accounts);

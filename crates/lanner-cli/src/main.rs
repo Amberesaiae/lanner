@@ -162,7 +162,7 @@ fn verify_receipt_cmd(a: &Args) -> Out {
     let held = rpc.payout_wallet_at(&registry, &paid.payee, r.block_number).map_err(rpc_err)?;
     let at = rpc.block_timestamp_ms(r.block_number).map_err(rpc_err)?;
     let v = verify_receipt(&r, &d, held, at).map_err(|e| Fail::Check(e.to_string()))?;
-    let art = Artifact::load(&a.contracts_dir().join("out"), "SpritePayRouter").map_err(usage)?;
+    let art = Artifact::load(&a.contracts_dir().join("out"), "LannerRouter").map_err(usage)?;
     let router_match = contracts::match_code(&rpc.code(&d.router).map_err(rpc_err)?, &art);
     print(&json!({
         "verified": router_match != Match::Mismatch && router_match != Match::NoCode,
@@ -180,7 +180,7 @@ fn verify_contracts_cmd(a: &Args) -> Out {
     let dir = a.contracts_dir();
     let targets = [
         ("PayeeRegistry", a.addr("registry", Some("PAYEE_REGISTRY_ADDRESS"))?),
-        ("SpritePayRouter", a.addr("router", Some("ROUTER_ADDRESS"))?),
+        ("LannerRouter", a.addr("router", Some("ROUTER_ADDRESS"))?),
         ("IdentityRegistry", a.addr("identity", Some("IDENTITY_REGISTRY_ADDRESS"))?),
     ];
     let mut report = Vec::new();
@@ -193,8 +193,8 @@ fn verify_contracts_cmd(a: &Args) -> Out {
         if a.has("submit") {
             let explorer = a.need("explorer", Some("EXPLORER_URL"))?;
             let input = contracts::standard_json(&art, &dir).map_err(usage)?;
-            let args = if name == "SpritePayRouter" {
-                // SpritePayRouter(token, registry).
+            let args = if name == "LannerRouter" {
+                // LannerRouter(token, registry).
                 contracts::encode_address_args(&[a.addr("token", Some("TOKEN_ADDRESS"))?, targets[0].1])
             } else {
                 String::new()

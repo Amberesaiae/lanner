@@ -5,7 +5,7 @@
  * Amounts are decimal strings (bigint), times are ms.
  *
  * The router cases are NOT generated from TS: they are hand-written from
- * contracts/src/SpritePayRouter.sol#pay (the forge tests are their oracle).
+ * contracts/src/LannerRouter.sol#pay (the forge tests are their oracle).
  */
 import { writeFileSync } from 'node:fs';
 import { decide } from '../src/domain/rules';

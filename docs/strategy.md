@@ -1,4 +1,4 @@
-# SpritePay — Positioning and plan for the Aevum Builder Challenge
+# Lanner — Positioning and plan for the Aevum Builder Challenge
 
 Written 1 Dec 2026 from the organisers' own pages (sources at the end). **Submissions close 11 Dec, 08:00 UTC. Demo Day is 15 Dec, 06:00 UTC.** That is 10 days.
 

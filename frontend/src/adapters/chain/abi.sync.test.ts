@@ -5,7 +5,7 @@ import { identityRegistryAbi, payeeRegistryAbi, routerAbi } from './abi.generate
 describe('abi.generated.ts', () => {
   const c = compileContracts();
   it('matches contracts/src (run `npm run abi` if this fails)', () => {
-    expect(routerAbi).toEqual(c.SpritePayRouter.abi);
+    expect(routerAbi).toEqual(c.LannerRouter.abi);
     expect(payeeRegistryAbi).toEqual(c.PayeeRegistry.abi);
     expect(identityRegistryAbi).toEqual(c.IdentityRegistry.abi);
   });

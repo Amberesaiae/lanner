@@ -132,7 +132,7 @@
 - lines: 35-211
 - signature: `(name: string, fresh: () => Promise<Harness>)`
 - reachability: **test-only**
-- description (from the source comment): One behavioural spec for every ChainPort. It mirrors contracts/test/SpritePay.t.sol, so the
+- description (from the source comment): One behavioural spec for every ChainPort. It mirrors contracts/test/Lanner.t.sol, so the
 - flows: (none detected)
 - state machines: Who
 

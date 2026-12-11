@@ -1,6 +1,6 @@
 > **Superseded.** This describes the first concept. The built app, [architecture](architecture.md) and [threat model](threat-model.md) are current; details here (approver role, EIP-3009 payments, post-quantum receipt seal) were not built.
 
-# SpritePay — Features
+# Lanner — Features
 
 🟢 hackathon must-have (by Dec 11) · 🟡 nice to have · ⚪ later (real launch)
 

@@ -1,4 +1,4 @@
-// Deploys PayeeRegistry, SpritePayRouter and IdentityRegistry. Used by the CLI (deploy.mjs) and the smoke test.
+// Deploys PayeeRegistry, LannerRouter and IdentityRegistry. Used by the CLI (deploy.mjs) and the smoke test.
 import { createPublicClient, createWalletClient, defineChain, erc20Abi, formatEther, http, isAddress } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { compileContracts } from './compile.mjs';
@@ -48,13 +48,13 @@ export async function deploy(o) {
 
   const startBlock = await pub.getBlockNumber();
   const payeeRegistry = await send('PayeeRegistry', art.PayeeRegistry);
-  const router = await send('SpritePayRouter', art.SpritePayRouter, [token, payeeRegistry]);
+  const router = await send('LannerRouter', art.LannerRouter, [token, payeeRegistry]);
   const identityRegistry = await send('IdentityRegistry', art.IdentityRegistry);
 
   // Read back what the router was wired to: the destination of every payment depends on it.
   const [rToken, rRegistry] = await Promise.all([
-    pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'token' }),
-    pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'registry' }),
+    pub.readContract({ address: router, abi: art.LannerRouter.abi, functionName: 'token' }),
+    pub.readContract({ address: router, abi: art.LannerRouter.abi, functionName: 'registry' }),
   ]);
   if (rToken.toLowerCase() !== token.toLowerCase() || rRegistry.toLowerCase() !== payeeRegistry.toLowerCase()) throw new Error('Router wiring check failed');
 
@@ -89,7 +89,7 @@ export function verifyCommands(d, n) {
   const base = `forge verify-contract --chain-id ${d.chainId} --verifier blockscout --verifier-url ${n.verifierUrl}`;
   return [
     `${base} ${d.contracts.payeeRegistry} src/PayeeRegistry.sol:PayeeRegistry`,
-    `${base} ${d.contracts.router} src/SpritePayRouter.sol:SpritePayRouter --constructor-args $(cast abi-encode "constructor(address,address)" ${d.token.address} ${d.contracts.payeeRegistry})`,
+    `${base} ${d.contracts.router} src/LannerRouter.sol:LannerRouter --constructor-args $(cast abi-encode "constructor(address,address)" ${d.token.address} ${d.contracts.payeeRegistry})`,
     `${base} ${d.contracts.identityRegistry} src/IdentityRegistry.sol:IdentityRegistry`,
   ];
 }

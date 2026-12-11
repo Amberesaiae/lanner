@@ -6,7 +6,7 @@ Ledger supports v1, and the Ethereum Foundation runs a neutral registry for them
 
 | File | Describes |
 |---|---|
-| `SpritePayRouter.json` | Router `0x5CD6…C15d` on chain 44005: `pay` ("Pay invoice"), `setIntent` ("Let an agent pay invoices"), `clearIntent`, `pause`, `unpause`, `approvePayee`, `revokePayee` |
+| `LannerRouter.json` | Router `0x5CD6…C15d` on chain 44005: `pay` ("Pay invoice"), `setIntent` ("Let an agent pay invoices"), `clearIntent`, `pause`, `unpause`, `approvePayee`, `revokePayee` |
 | `PayeeRegistry.json` | Registry `0x1E78…93ed`: `register`, `rotate` ("Change your payout wallet"), `requestRecovery`, `vetoRecovery`, `finalizeRecovery` |
 | `PayeeRegistry-rotate-eip712.json` | The EIP-712 `Rotate(address payee,address newWallet,uint256 nonce)` message the current payout wallet signs ("Move payouts from this wallet to a new wallet") |
 | `build.mjs` | Regenerates the three files from `contracts/out` ABIs (so the embedded ABI is the compiled one) |
@@ -34,7 +34,7 @@ NODE_PATH=$PWD/frontend/node_modules node contracts/clear-signing/check.mjs   # 
 
 ## Submitting to the clear-signing registry (described, not done)
 
-1. Fork the registry repo (the EF clear-signing registry / `LedgerHQ/clear-signing-erc7730-registry`), add `registry/lanner/calldata-SpritePayRouter.json`, `calldata-PayeeRegistry.json` and `eip712-PayeeRegistry-rotate.json` (their naming convention).
+1. Fork the registry repo (the EF clear-signing registry / `LedgerHQ/clear-signing-erc7730-registry`), add `registry/lanner/calldata-LannerRouter.json`, `calldata-PayeeRegistry.json` and `eip712-PayeeRegistry-rotate.json` (their naming convention).
 2. Run their linter (`erc7730 lint`, from the `python-erc7730` package) and fix any schema findings.
 3. Open a PR with links to the verified source on Blockscout (`explorer-test.qday.info`) and proof of control of the deployer address if they ask for it.
 4. Reviewers check that labels are truthful; once merged, supporting wallets pick it up on their next registry sync.

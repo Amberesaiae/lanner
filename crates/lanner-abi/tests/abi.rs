@@ -39,36 +39,36 @@ fn sorted(s: &[[u8; 4]]) -> Vec<[u8; 4]> {
 fn every_function_and_error_in_the_pinned_abis_is_bound() {
     use IdentityRegistry::*;
     use PayeeRegistry::*;
-    use SpritePayRouter::*;
-    assert_eq!(sorted(SpritePayRouterCalls::SELECTORS), selectors("SpritePayRouter", "function"));
-    assert_eq!(sorted(SpritePayRouterErrors::SELECTORS), selectors("SpritePayRouter", "error"));
+    use LannerRouter::*;
+    assert_eq!(sorted(LannerRouterCalls::SELECTORS), selectors("LannerRouter", "function"));
+    assert_eq!(sorted(LannerRouterErrors::SELECTORS), selectors("LannerRouter", "error"));
     assert_eq!(sorted(PayeeRegistryCalls::SELECTORS), selectors("PayeeRegistry", "function"));
     assert_eq!(sorted(PayeeRegistryErrors::SELECTORS), selectors("PayeeRegistry", "error"));
     assert_eq!(sorted(IdentityRegistryCalls::SELECTORS), selectors("IdentityRegistry", "function"));
     assert_eq!(sorted(IdentityRegistryErrors::SELECTORS), selectors("IdentityRegistry", "error"));
-    assert_eq!(selectors("SpritePayRouter", "function").len(), 14);
+    assert_eq!(selectors("LannerRouter", "function").len(), 14);
     assert_eq!(selectors("PayeeRegistry", "function").len(), 14);
 }
 
 #[test]
 fn the_calls_and_events_the_app_uses_have_the_signatures_viem_ts_uses() {
-    assert_eq!(SpritePayRouter::payCall::SIGNATURE, "pay(address,bytes32,address,uint256)");
-    let set_intent = abi("SpritePayRouter").into_iter().find(|i| i["name"] == "setIntent").unwrap();
-    assert_eq!(SpritePayRouter::setIntentCall::SIGNATURE, signature(&set_intent));
-    assert_eq!(SpritePayRouter::isPaidCall::SIGNATURE, "isPaid(address,bytes32)");
+    assert_eq!(LannerRouter::payCall::SIGNATURE, "pay(address,bytes32,address,uint256)");
+    let set_intent = abi("LannerRouter").into_iter().find(|i| i["name"] == "setIntent").unwrap();
+    assert_eq!(LannerRouter::setIntentCall::SIGNATURE, signature(&set_intent));
+    assert_eq!(LannerRouter::isPaidCall::SIGNATURE, "isPaid(address,bytes32)");
     assert_eq!(PayeeRegistry::payoutWalletOfCall::SIGNATURE, "payoutWalletOf(address)");
     // The four events viem.ts parses with parseAbiItem.
     assert_eq!(PayeeRegistry::Registered::SIGNATURE, "Registered(address,address)");
     assert_eq!(PayeeRegistry::Rotated::SIGNATURE, "Rotated(address,address,address)");
     assert_eq!(PayeeRegistry::RecoveryFinalized::SIGNATURE, "RecoveryFinalized(address,address)");
-    assert_eq!(SpritePayRouter::Paid::SIGNATURE, "Paid(bytes32,address,address,uint256,address)");
-    assert_eq!(SpritePayRouter::Paid::SIGNATURE_HASH, keccak256("Paid(bytes32,address,address,uint256,address)"));
+    assert_eq!(LannerRouter::Paid::SIGNATURE, "Paid(bytes32,address,address,uint256,address)");
+    assert_eq!(LannerRouter::Paid::SIGNATURE_HASH, keccak256("Paid(bytes32,address,address,uint256,address)"));
     assert_eq!(IERC20::Transfer::SIGNATURE_HASH, keccak256("Transfer(address,address,uint256)"));
 }
 
 #[test]
 fn pay_encodes_like_solidity() {
-    let call = SpritePayRouter::payCall {
+    let call = LannerRouter::payCall {
         owner: Address::repeat_byte(0x11),
         invoiceId: FixedBytes::from_slice(&{
             let mut b = [0u8; 32];
@@ -81,14 +81,14 @@ fn pay_encodes_like_solidity() {
     let data = call.abi_encode();
     assert_eq!(&data[..4], &keccak256("pay(address,bytes32,address,uint256)")[..4]);
     assert_eq!(data.len(), 4 + 4 * 32);
-    assert_eq!(SpritePayRouter::payCall::abi_decode(&data).unwrap(), call);
+    assert_eq!(LannerRouter::payCall::abi_decode(&data).unwrap(), call);
 }
 
 #[test]
 fn every_known_contract_error_decodes_to_its_revert_code() {
     use IdentityRegistry::*;
     use PayeeRegistry::*;
-    use SpritePayRouter::*;
+    use LannerRouter::*;
     let cases: Vec<(Vec<u8>, &str)> = vec![
         (IntentNotFound {}.abi_encode(), "IntentNotFound"),
         (IntentExpired {}.abi_encode(), "IntentExpired"),
@@ -100,7 +100,7 @@ fn every_known_contract_error_decodes_to_its_revert_code() {
         (ExceedsDailyCap { amount: U256::from(5), remaining: U256::from(1) }.abi_encode(), "ExceedsDailyCap"),
         (InvoiceAlreadyPaid {}.abi_encode(), "InvoiceAlreadyPaid"),
         (TransferFailed {}.abi_encode(), "TransferFailed"),
-        (SpritePayRouter::ZeroAddress {}.abi_encode(), "ZeroAddress"),
+        (LannerRouter::ZeroAddress {}.abi_encode(), "ZeroAddress"),
         (PayeeNotApproved {}.abi_encode(), "PayeeNotApproved"),
         (AlreadyRegistered {}.abi_encode(), "AlreadyRegistered"),
         (NotRegistered {}.abi_encode(), "NotRegistered"),
@@ -125,9 +125,9 @@ fn every_known_contract_error_decodes_to_its_revert_code() {
 
 #[test]
 fn router_errors_keep_their_arguments() {
-    let data = SpritePayRouter::ExceedsPerInvoiceCap { amount: U256::from(7), cap: U256::from(3) }.abi_encode();
+    let data = LannerRouter::ExceedsPerInvoiceCap { amount: U256::from(7), cap: U256::from(3) }.abi_encode();
     match decode_revert(&data) {
-        Decoded::Router(SpritePayRouter::SpritePayRouterErrors::ExceedsPerInvoiceCap(e)) => assert_eq!((e.amount, e.cap), (U256::from(7), U256::from(3))),
+        Decoded::Router(LannerRouter::LannerRouterErrors::ExceedsPerInvoiceCap(e)) => assert_eq!((e.amount, e.cap), (U256::from(7), U256::from(3))),
         other => panic!("{other:?}"),
     }
 }

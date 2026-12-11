@@ -11,7 +11,7 @@ fn contracts_root() -> PathBuf {
 }
 
 fn router_artifact() -> Artifact {
-    Artifact::load(&contracts_root().join("out"), "SpritePayRouter").unwrap()
+    Artifact::load(&contracts_root().join("out"), "LannerRouter").unwrap()
 }
 
 // ---------- contracts ----------
@@ -19,7 +19,7 @@ fn router_artifact() -> Artifact {
 #[test]
 fn artifact_loads_source_key_compiler_and_immutables() {
     let a = router_artifact();
-    assert_eq!(a.source, "src/SpritePayRouter.sol");
+    assert_eq!(a.source, "src/LannerRouter.sol");
     assert!(a.compiler_version().unwrap().starts_with("0.8."));
     assert_eq!(a.immutables.len(), 6, "token and registry, three reads each");
 }
@@ -60,7 +60,7 @@ fn standard_json_rebuilds_the_compiled_input() {
     let a = router_artifact();
     let v = standard_json(&a, &contracts_root()).unwrap();
     assert_eq!(v["language"], "Solidity");
-    assert!(v["sources"]["src/SpritePayRouter.sol"]["content"].as_str().unwrap().contains("contract SpritePayRouter"));
+    assert!(v["sources"]["src/LannerRouter.sol"]["content"].as_str().unwrap().contains("contract LannerRouter"));
     assert!(v["sources"]["src/PayeeRegistry.sol"].is_object(), "imports are included");
     assert_eq!(v["settings"]["evmVersion"], "paris");
     assert_eq!(v["settings"]["optimizer"]["runs"], 200);
@@ -99,7 +99,7 @@ fn forge_commands_match_deploy_lib_verify_commands() {
         forge_commands(&d, "https://explorer-test.qday.info/api"),
         vec![
             format!("{base} 0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed src/PayeeRegistry.sol:PayeeRegistry"),
-            format!("{base} 0x5CD6c7332Ef056675b4de053eA419bC9311dC15d src/SpritePayRouter.sol:SpritePayRouter --constructor-args $(cast abi-encode \"constructor(address,address)\" 0x456569838f1d43009A91ebA4263147Afd7233483 0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed)"),
+            format!("{base} 0x5CD6c7332Ef056675b4de053eA419bC9311dC15d src/LannerRouter.sol:LannerRouter --constructor-args $(cast abi-encode \"constructor(address,address)\" 0x456569838f1d43009A91ebA4263147Afd7233483 0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed)"),
             format!("{base} 0xC3c723dD4873A60f52c33C4179dD9906097D95a8 src/IdentityRegistry.sol:IdentityRegistry"),
         ]
     );
@@ -147,7 +147,7 @@ fn blockscout_submit_sends_the_v2_multipart_form() {
     assert!(req.starts_with(&format!("POST /api/v2/smart-contracts/{}/verification/via/standard-input", addr.to_lower_hex())));
     assert!(req.contains("multipart/form-data; boundary="));
     assert!(req.contains(&format!("name=\"compiler_version\"\r\n\r\nv{}\r\n", a.compiler_version().unwrap())));
-    assert!(req.contains("name=\"contract_name\"\r\n\r\nsrc/SpritePayRouter.sol:SpritePayRouter\r\n"));
+    assert!(req.contains("name=\"contract_name\"\r\n\r\nsrc/LannerRouter.sol:LannerRouter\r\n"));
     assert!(req.contains("name=\"license_type\"\r\n\r\nmit\r\n"));
     assert!(req.contains("name=\"constructor_args\"\r\n\r\nabcd\r\n"));
     assert!(req.contains("name=\"files[0]\"; filename=\"input.json\""));
@@ -198,7 +198,7 @@ const DEP: Deployment = Deployment { router: ROUTER, token: TOKEN };
 
 #[test]
 fn a_real_payment_verifies_and_matches_the_ts_receipt_shape() {
-    // Router emits Paid before the token's Transfer, as SpritePayRouter.pay does.
+    // Router emits Paid before the token's Transfer, as LannerRouter.pay does.
     let r = rcpt(vec![paid_log(WALLET, 2_500_000), transfer_log(WALLET, 2_500_000)]);
     let v = verify_receipt(&r, &DEP, Some(WALLET), 1_765_400_000_000).unwrap();
     assert_eq!(v.invoice_id, "INV-1001");

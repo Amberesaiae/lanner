@@ -8,7 +8,7 @@ Hand-written map for a new teammate. Method: backend-first-principles "Map" mode
 
 | Room | What lives there | Anchor |
 |---|---|---|
-| Contracts (Solidity 0.8.24, `paris`) | `PayeeRegistry` (who gets paid; rotate by current-wallet signature, 72 h vetoable recovery), `SpritePayRouter` (`pay` has no destination; caps, expiry, pause, approved payees, one payment per invoice), `IdentityRegistry` (ERC-8004-style agent id), `MockERC20` (tests only) | `contracts/src/PayeeRegistry.sol:10,31`, `contracts/src/SpritePayRouter.sol:16,135`, `contracts/src/IdentityRegistry.sol:8`, `contracts/foundry.toml:7` |
+| Contracts (Solidity 0.8.24, `paris`) | `PayeeRegistry` (who gets paid; rotate by current-wallet signature, 72 h vetoable recovery), `LannerRouter` (`pay` has no destination; caps, expiry, pause, approved payees, one payment per invoice), `IdentityRegistry` (ERC-8004-style agent id), `MockERC20` (tests only) | `contracts/src/PayeeRegistry.sol:10,31`, `contracts/src/LannerRouter.sol:16,135`, `contracts/src/IdentityRegistry.sol:8`, `contracts/foundry.toml:7` |
 | Domain (pure TS) | Hold rules `decide`, `reconcile` over all invoices, amounts, intake email rules, notices | `frontend/src/domain/rules.ts:27`, `frontend/src/domain/engine.ts:33`, `frontend/src/domain/intake.ts:109` |
 | Ports | `ChainPort`, `Repository` interfaces | `frontend/src/ports/chain.ts:17`, `frontend/src/ports/repository.ts:4` |
 | Chain adapters | `ViemChain` (real contracts), `DemoChain` over `SimulatedLedger` (demo), wallet backends `InjectedWallet`, `LocalKeyWallet`, `WagmiWallet`; one conformance suite runs on both | `frontend/src/adapters/chain/viem.ts:53`, `frontend/src/adapters/chain/demo.ts:23`, `frontend/src/adapters/chain/ledger.ts:21`, `frontend/src/adapters/chain/wallets.ts:36`, `frontend/src/adapters/chain/wallets.ts:100`, `frontend/src/adapters/chain/connectkit.tsx:21`, `frontend/src/adapters/chain/conformance.ts:35` |
@@ -41,7 +41,7 @@ The agent loop exists twice: `frontend/src/state/app.tsx:115-171` (browser) and 
 
 | State | Store | Anchor |
 |---|---|---|
-| Money, payee wallets, intent, pause, spend, paid invoice ids | Chain (source of truth) | `contracts/src/SpritePayRouter.sol:52-56`, `contracts/src/PayeeRegistry.sol:69-70` |
+| Money, payee wallets, intent, pause, spend, paid invoice ids | Chain (source of truth) | `contracts/src/LannerRouter.sol:52-56`, `contracts/src/PayeeRegistry.sol:69-70` |
 | Demo mode: simulated chain + app data | `localStorage` keys `<storageKey>.ledger/.scenario/.snapshot` | `frontend/src/services.ts:73,75,121`, `frontend/src/config/index.ts:131` |
 | Chain mode, app data (names, invoices) | `localStorage` `<storageKey>.snapshot` via `LocalRepository` | `frontend/src/services.ts:45`, `frontend/src/adapters/repo/local.ts:19` |
 | Chain mode, browser agent private key | `localStorage` `<storageKey>.agentKey` | `frontend/src/services.ts:51-53` |
@@ -51,7 +51,7 @@ The agent loop exists twice: `frontend/src/state/app.tsx:115-171` (browser) and 
 
 ## 4. Trust boundaries
 
-- The only enforcement that survives a compromised browser or agent is the contracts. The router has no destination parameter (`contracts/src/SpritePayRouter.sol:135`), agents may pay only approved payees (`:145`), caps and expiry apply to the owner too (`:140-152`), anyone can pause/clear (`:79,95`).
+- The only enforcement that survives a compromised browser or agent is the contracts. The router has no destination parameter (`contracts/src/LannerRouter.sol:135`), agents may pay only approved payees (`:145`), caps and expiry apply to the owner too (`:140-152`), anyone can pause/clear (`:79,95`).
 - Off-chain rules are advisory: `decide` (`frontend/src/domain/rules.ts:27-39`) produces holds the router does not know about (`recent-change`, `wallet-mismatch`, `new-payee` in TS; the router enforces only registered, approved, caps, expiry, pause, paid-once).
 - What the agent can do: call `pay` for invoices the owner's intent covers. What it cannot: choose a destination, exceed caps, pay unapproved payees, outlive `expiry`. It holds gas only (`frontend/src/agent/cycle.ts:55`).
 - Keys: owner key stays in the wallet (`InjectedWallet`, `frontend/src/adapters/chain/wallets.ts:36`). Browser agent key is in `localStorage` (`frontend/src/services.ts:52-53`), readable by any script on the origin; the CSP that mitigated this was dropped from `vercel.json` (section 7). Server agent key is a Vercel env var (`frontend/server/agent/signer.ts:50`).

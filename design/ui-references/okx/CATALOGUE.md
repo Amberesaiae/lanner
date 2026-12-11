@@ -40,7 +40,7 @@ a rounded phone frame, one feature proven with filled-in data:
 
 ## Grammar (first read)
 - Ground is true black; the ONE accent is an acid lime (same family as
-  SpritePay's #91FF2C) spent on: primary pills (black text), the raised DEX
+  Lanner's #91FF2C) spent on: primary pills (black text), the raised DEX
   centre button, positive numbers, APY chips, active states. Pink is the
   single counter-accent for negative numbers only.
 - Type: heavy grotesque headlines, sentence-case, one claim per screen;

@@ -73,7 +73,7 @@ fn mandate_reflects_the_on_chain_intent() {
     let r = rpc.as_str();
     let token = create(r, "MockERC20", &[]);
     let registry = create(r, "PayeeRegistry", &[]);
-    let router = create(r, "SpritePayRouter", &["constructor(address,address)", &token, &registry]);
+    let router = create(r, "LannerRouter", &["constructor(address,address)", &token, &registry]);
     send(r, &[&router, "setIntent(address,uint256,uint256,uint256)", A4, "450000000", "1000000000", "4102444800"]);
 
     let dir = std::env::temp_dir().join(format!("lanner-cli-mandate-{}", std::process::id()));

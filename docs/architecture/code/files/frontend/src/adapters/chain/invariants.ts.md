@@ -69,7 +69,7 @@
 - lines: 23-101
 - signature: `(name: string, fresh: () => Promise<Harness>, opts: { seeds: number[]; steps: number })`
 - reachability: **unresolved**
-- description (from the source comment): Randomised operation sequences with the properties SpritePay promises, checked after every step:
+- description (from the source comment): Randomised operation sequences with the properties Lanner promises, checked after every step:
 - flows: (none detected)
 - state machines: (none detected)
 

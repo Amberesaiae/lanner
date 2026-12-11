@@ -31,7 +31,7 @@ production**, with the business-model and mainnet story written down. Not more f
 
 | # | Requirement | Source | Lanner today |
 |---|---|---|---|
-| R1 | Public GitHub repo, clean readable code, opens logged out | all three | Repo exists; **confirm it's public**; README still says "SpritePay" |
+| R1 | Public GitHub repo, clean readable code, opens logged out | all three | Repo exists; **confirm it's public**; README still says "Lanner" |
 | R2 | Permissive licence (MIT / Apache-2.0); credit reused code; dependencies and licences in README or NOTICE | qday.io FAQ, kit | `LICENSE` and `NOTICE` exist; check NOTICE covers Blobatar, ml-dsa (if added), fonts, art |
 | R3 | **Aevum integration evidence**: contracts on Aevum testnet, QDay dapps, ERC-8004 | DoraHacks | **Missing: nothing deployed** |
 | R4 | **All settlement and transaction traffic on Aevum testnet (44005)**; other chains don't count | qday.io FAQ, kit | Code targets 44005; no traffic yet |
@@ -92,7 +92,7 @@ Status: ✅ done and tested · 🟡 partly · ❌ missing.
 | Deploy | Docker image as a second "live deployment" path | R5 | ❌ optional |
 | UX | Responsive, accessible, dark mode, plain errors, empty/success states | UX | ✅ / 🟡 see `docs/handoff/UI-REMAINING.md` |
 | UX | Wallet onboarding: injected + WalletConnect | UX | 🟡 needs WalletConnect project id |
-| Docs | README: problem, diagram, env table, addresses, reproduction, API examples, constraints, roadmap, credits | Docs | 🟡 content exists across files; README outdated ("SpritePay") |
+| Docs | README: problem, diagram, env table, addresses, reproduction, API examples, constraints, roadmap, credits | Docs | 🟡 content exists across files; README outdated ("Lanner") |
 | Docs | Business model + distribution plan + mainnet roadmap | Utility | ❌ |
 | Docs | Threat model | Safety | ✅ `docs/threat-model.md` (check it matches) |
 | Demo | ≤3 min video on Aevum; live 3–5 min rehearsed | R7, R15 | ❌ |

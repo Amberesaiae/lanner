@@ -40,7 +40,7 @@ Line counts are today's.
 | Contract | Today | Fate | Rust touch-points |
 |---|---|---|---|
 | `PayeeRegistry.sol` | `register`, `rotate(newWallet, sig)` (EIP-712, ERC-1271), `requestRecovery` / `vetoRecovery` / `finalizeRecovery` with a delay, views `payoutWalletOf`, `isRegistered`, `walletLastChangedAt`, `rotationNonce`; reentrancy lock | **Stay** | `lanner-abi` generates bindings with `alloy::sol!`; `lanner-chain::ledger` mirrors it; differential tests (§8.4) |
-| `SpritePayRouter.sol` | Per-owner `Intent{agent,maxPerInvoice,maxPerDay,expiry}`, pause, approved payees, `pay(owner, invoiceId, payee, amount)` to the *registered* wallet, paid-invoice set, day buckets | **Replace → Router v2** | Adds `payTo(..., expectedWallet)` (§4.1) and an `InvoicePaid` event carrying `wallet`, so receipts need no second read. v1 stays deployed for history. |
+| `LannerRouter.sol` | Per-owner `Intent{agent,maxPerInvoice,maxPerDay,expiry}`, pause, approved payees, `pay(owner, invoiceId, payee, amount)` to the *registered* wallet, paid-invoice set, day buckets | **Replace → Router v2** | Adds `payTo(..., expectedWallet)` (§4.1) and an `InvoicePaid` event carrying `wallet`, so receipts need no second read. v1 stays deployed for history. |
 | `IdentityRegistry.sol` | `register(uri)`, `agentIdOf`, `agentWallet`, `metadataURI` | **Stay** | Read by `lanner-chain` |
 | `MockERC20.sol` | Test token | **Stay** (tests only) | Anvil fixture |
 | *(new)* `PayeeProofs.sol` | `anchor(pqKeyHash, statementHash)`, `ProofAnchored` | **New** | `lanner-pq` (see `RUST.md` §3) |
@@ -357,7 +357,7 @@ lanner db migrate | db check
 | Fact | Source of truth | Copies | Rule |
 |---|---|---|---|
 | Payee wallet, recovery state | `PayeeRegistry` | Ledger (demo), read cache | Always re-read before paying; pinned by `payTo` |
-| Intent, caps, pause, approved payees | `SpritePayRouter` | None | Never cached across passes |
+| Intent, caps, pause, approved payees | `LannerRouter` | None | Never cached across passes |
 | Paid or not | Router paid set | `invoices.status` | The chain wins; reconcile records payments made elsewhere |
 | Invoices, business name | Postgres (signed in) or localStorage (demo) | None | Versioned |
 | Who is signed in | `sp_session` HMAC cookie | None | Short-lived, rotating keys |
@@ -398,9 +398,9 @@ lanner db migrate | db check
 **Steps:**
 1. **Pin the build.**
    - The compiler is `0.8.30+commit.73712a01`. The settings `{ evmVersion: paris, optimizer: { enabled: true, runs: 200 }, metadata: { bytecodeHash: "ipfs" } }` are kept in one file, `contracts/solc.json`. It is read by both `compile.mjs` and `lanner-verify`.
-   - Source keys stay the bare names the deploy used (`SpritePayRouter.sol`, `PayeeRegistry.sol`). The import path inside `SpritePayRouter.sol` is `./PayeeRegistry.sol`, which resolves to the bare key. **The keys used at verification must be the keys used at compile**, or the metadata hash differs and the match fails.
+   - Source keys stay the bare names the deploy used (`LannerRouter.sol`, `PayeeRegistry.sol`). The import path inside `LannerRouter.sol` is `./PayeeRegistry.sol`, which resolves to the bare key. **The keys used at verification must be the keys used at compile**, or the metadata hash differs and the match fails.
 2. **Emit the standard-JSON input** for each deployed contract, together with ABI-encoded constructor arguments:
-   - `SpritePayRouter(token, registry)`: two addresses.
+   - `LannerRouter(token, registry)`: two addresses.
    - `PayeeRegistry`: whatever constructor arguments the deploy passed, such as the recovery delay. These are read from the deploy receipt, not retyped.
 3. **Submit:** `POST /api/v2/smart-contracts/{address}/verification/via/standard-input` (Blockscout v2) with `compiler_version`, `license_type=mit`, the input file and the constructor arguments. Poll `GET /api/v2/smart-contracts/{address}` until `is_verified`. Fallback: `forge verify-contract --verifier blockscout --verifier-url https://explorer-test.qday.info/api/`, which `deploy-lib.mjs` already prints.
 4. **Prove the match ourselves, without trusting the explorer:**
@@ -449,7 +449,7 @@ Both must pass the same 40+ scenarios that `conformance.ts` has today.
 
 - **Differential:** a random operation sequence is applied to the Ledger and to Anvil, then every view is compared. Any difference means the demo would mislead someone.
 - **`cargo fuzz`** on: SIWE message parsing, `Amount::parse`, the intake text parsers, revert decoding and the snapshot decoder.
-- **Foundry:** existing `SpritePay.t.sol`, plus `payTo` tests and invariant tests (`forge test --fuzz-runs 10000`).
+- **Foundry:** existing `Lanner.t.sol`, plus `payTo` tests and invariant tests (`forge test --fuzz-runs 10000`).
 
 ### 8.5 End to end
 
@@ -523,7 +523,7 @@ Each step ships on its own and can be undone by flipping one flag.
 |---|---|---|---|---|
 | T1 | Deploy the contracts to Aevum | 20 min | **You**, on your machine (needs a funded test key; never paste it here) | Faucet tQDAY |
 | T2 | Pin solc to exactly `0.8.30` in `package.json` and `compile.mjs`, then verify with the printed `forge verify-contract … --verifier blockscout` command, or the Blockscout UI's standard-JSON upload | 30 min | Me (pin) + you (submit; the explorer is blocked from this session) | T1 |
-| T3 | Put the deployed addresses and explorer links in the README, and rename the README title from SpritePay to Lanner | 10 min | Me | T1 |
+| T3 | Put the deployed addresses and explorer links in the README, and rename the README title from Lanner to Lanner | 10 min | Me | T1 |
 | T4 | Wire `lanner-policy` fixtures into a minimal GitHub Actions CI (`cargo test` + `vitest`) | 30 min | Me | none |
 | T5 | Record the demo video (required by the form) | 40 min | You | T1, the Vercel deploy |
 | T6 | Submit by 06:30 UTC | — | You | all |

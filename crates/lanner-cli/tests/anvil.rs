@@ -87,7 +87,7 @@ fn a_real_router_payment_verifies_end_to_end() {
 
     let token = create(rpc, "MockERC20", &[]);
     let registry = create(rpc, "PayeeRegistry", &[]);
-    let router = create(rpc, "SpritePayRouter", &["constructor(address,address)", &token, &registry]);
+    let router = create(rpc, "LannerRouter", &["constructor(address,address)", &token, &registry]);
     let identity = create(rpc, "IdentityRegistry", &[]);
 
     send(rpc, K1, &[&registry, "register(address)", A2]);

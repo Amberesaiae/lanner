@@ -1,4 +1,4 @@
-# SpritePay — Claude's illustration file vs what we have now
+# Lanner — Claude's illustration file vs what we have now
 
 *Comparison pass, 2026-12-01. No images generated or edited in this pass.*
 

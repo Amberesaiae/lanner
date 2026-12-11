@@ -3,11 +3,11 @@ pragma solidity ^0.8.24;
 
 import {Test, console2} from "forge-std/Test.sol";
 import {PayeeRegistry} from "../src/PayeeRegistry.sol";
-import {SpritePayRouter} from "../src/SpritePayRouter.sol";
-import {SpritePayRouterV2} from "../src/SpritePayRouterV2.sol";
+import {LannerRouter} from "../src/LannerRouter.sol";
+import {LannerRouterV2} from "../src/LannerRouterV2.sol";
 import {MockERC20} from "../src/MockERC20.sol";
 
-contract SpritePayRouterV2Test is Test {
+contract LannerRouterV2Test is Test {
     event Paid(bytes32 indexed invoiceId, address indexed payee, address wallet, uint256 amount, address paidBy);
     event PaidTo(
         bytes32 indexed invoiceId, address indexed payee, address indexed wallet, uint256 amount, address paidBy
@@ -20,8 +20,8 @@ contract SpritePayRouterV2Test is Test {
 
     MockERC20 internal token;
     PayeeRegistry internal registry;
-    SpritePayRouterV2 internal router;
-    SpritePayRouter internal v1;
+    LannerRouterV2 internal router;
+    LannerRouter internal v1;
 
     address internal owner = makeAddr("owner");
     address internal agent = makeAddr("agent");
@@ -39,8 +39,8 @@ contract SpritePayRouterV2Test is Test {
         wallet2 = vm.addr(WALLET2_PK);
         token = new MockERC20();
         registry = new PayeeRegistry();
-        router = new SpritePayRouterV2(address(token), address(registry));
-        v1 = new SpritePayRouter(address(token), address(registry));
+        router = new LannerRouterV2(address(token), address(registry));
+        v1 = new LannerRouter(address(token), address(registry));
         token.mint(owner, 100_000e6);
         vm.prank(designer);
         registry.register(wallet1);
@@ -80,7 +80,7 @@ contract SpritePayRouterV2Test is Test {
         address quoted = registry.payoutWalletOf(designer);
         _rotateTo(wallet2);
         vm.prank(agent);
-        vm.expectRevert(abi.encodeWithSelector(SpritePayRouterV2.WalletChanged.selector, quoted, wallet2));
+        vm.expectRevert(abi.encodeWithSelector(LannerRouterV2.WalletChanged.selector, quoted, wallet2));
         router.payTo(owner, INV_1, designer, 100e6, quoted);
         assertEq(token.balanceOf(wallet2), 0);
         assertFalse(router.isPaid(owner, INV_1));
@@ -97,51 +97,51 @@ contract SpritePayRouterV2Test is Test {
         vm.warp(block.timestamp + registry.RECOVERY_DELAY());
         registry.finalizeRecovery(designer);
         vm.prank(owner);
-        vm.expectRevert(abi.encodeWithSelector(SpritePayRouterV2.WalletChanged.selector, quoted, recovered));
+        vm.expectRevert(abi.encodeWithSelector(LannerRouterV2.WalletChanged.selector, quoted, recovered));
         router.payTo(owner, INV_1, designer, 100e6, quoted);
         assertEq(token.balanceOf(recovered), 0);
     }
 
     function test_payTo_zero_expected_reverts() public {
         vm.prank(owner);
-        vm.expectRevert(SpritePayRouterV2.ZeroAddress.selector);
+        vm.expectRevert(LannerRouterV2.ZeroAddress.selector);
         router.payTo(owner, INV_1, designer, 100e6, address(0));
     }
 
     function test_payTo_unregistered_reverts() public {
         vm.prank(owner);
-        vm.expectRevert(SpritePayRouterV2.PayeeNotRegistered.selector);
+        vm.expectRevert(LannerRouterV2.PayeeNotRegistered.selector);
         router.payTo(owner, INV_1, stranger, 100e6, wallet1);
     }
 
     function test_payTo_v1_guards_still_hold() public {
         // per-invoice cap
         vm.prank(agent);
-        vm.expectRevert(abi.encodeWithSelector(SpritePayRouterV2.ExceedsPerInvoiceCap.selector, 501e6, PER_INVOICE));
+        vm.expectRevert(abi.encodeWithSelector(LannerRouterV2.ExceedsPerInvoiceCap.selector, 501e6, PER_INVOICE));
         router.payTo(owner, INV_1, designer, 501e6, wallet1);
         // zero amount
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouterV2.ZeroAmount.selector);
+        vm.expectRevert(LannerRouterV2.ZeroAmount.selector);
         router.payTo(owner, INV_1, designer, 0, wallet1);
         // not authorised
         vm.prank(stranger);
-        vm.expectRevert(SpritePayRouterV2.NotAuthorized.selector);
+        vm.expectRevert(LannerRouterV2.NotAuthorized.selector);
         router.payTo(owner, INV_1, designer, 1e6, wallet1);
         // no intent
         vm.prank(stranger);
-        vm.expectRevert(SpritePayRouterV2.IntentNotFound.selector);
+        vm.expectRevert(LannerRouterV2.IntentNotFound.selector);
         router.payTo(stranger, INV_1, designer, 1e6, wallet1);
         // daily cap
         vm.startPrank(agent);
         router.payTo(owner, INV_1, designer, 500e6, wallet1);
         router.payTo(owner, INV_2, designer, 400e6, wallet1);
-        vm.expectRevert(abi.encodeWithSelector(SpritePayRouterV2.ExceedsDailyCap.selector, 200e6, 100e6));
+        vm.expectRevert(abi.encodeWithSelector(LannerRouterV2.ExceedsDailyCap.selector, 200e6, 100e6));
         router.payTo(owner, bytes32("INV-3"), designer, 200e6, wallet1);
         // already paid
-        vm.expectRevert(SpritePayRouterV2.InvoiceAlreadyPaid.selector);
+        vm.expectRevert(LannerRouterV2.InvoiceAlreadyPaid.selector);
         router.payTo(owner, INV_1, designer, 1e6, wallet1);
         // also guards pay()/payTo() share the paid set
-        vm.expectRevert(SpritePayRouterV2.InvoiceAlreadyPaid.selector);
+        vm.expectRevert(LannerRouterV2.InvoiceAlreadyPaid.selector);
         router.pay(owner, INV_1, designer, 1e6);
         vm.stopPrank();
     }
@@ -150,7 +150,7 @@ contract SpritePayRouterV2Test is Test {
         vm.prank(owner);
         router.pause();
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouterV2.OwnerPaused.selector);
+        vm.expectRevert(LannerRouterV2.OwnerPaused.selector);
         router.payTo(owner, INV_1, designer, 1e6, wallet1);
         vm.prank(owner);
         router.unpause();
@@ -158,7 +158,7 @@ contract SpritePayRouterV2Test is Test {
         vm.prank(owner);
         router.revokePayee(designer);
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouterV2.PayeeNotApproved.selector);
+        vm.expectRevert(LannerRouterV2.PayeeNotApproved.selector);
         router.payTo(owner, INV_1, designer, 1e6, wallet1);
         // the owner paying is the approval
         vm.prank(owner);
@@ -167,7 +167,7 @@ contract SpritePayRouterV2Test is Test {
 
         vm.warp(block.timestamp + 8 days);
         vm.prank(agent);
-        vm.expectRevert(SpritePayRouterV2.IntentExpired.selector);
+        vm.expectRevert(LannerRouterV2.IntentExpired.selector);
         router.payTo(owner, INV_2, designer, 1e6, wallet1);
     }
 

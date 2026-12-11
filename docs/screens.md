@@ -1,6 +1,6 @@
 > **Superseded.** This describes the first concept. The built app, [architecture](architecture.md) and [threat model](threat-model.md) are current; details here (approver role, EIP-3009 payments, post-quantum receipt seal) were not built.
 
-# SpritePay — Screens
+# Lanner — Screens
 
 Every screen the app needs, grouped by who uses it. Priority: 🟢 hackathon must-have · 🟡 nice to have · ⚪ later.
 
@@ -11,7 +11,7 @@ Global elements on every business screen: top bar (logo, network badge "Aevum Te
 ## 0. Public & onboarding
 
 ### 0.1 Landing page 🟢
-- **Purpose:** explain SpritePay in 10 seconds and start the demo.
+- **Purpose:** explain Lanner in 10 seconds and start the demo.
 - **Content:** headline, the one-line promise, 3-step "how it works", a short "the AI got tricked and it didn't matter" demo clip, buttons **I'm a business** / **I'm getting paid**.
 - **Actions:** Connect wallet → Business onboarding or Payee view.
 
@@ -80,7 +80,7 @@ Global elements on every business screen: top bar (logo, network badge "Aevum Te
 - **Agent explanation:** what it saw and why it held.
 - **Evidence:** invoice text, payee signature status, ERC-8004 identity check.
 - **Actions:** **Approve & sign** (human signs EIP-3009) · **Reject** · **Contact payee** (copy link to re-verify).
-- **Safety copy:** "Approving sends money to the wallet the payee signed. SpritePay can never send it anywhere else."
+- **Safety copy:** "Approving sends money to the wallet the payee signed. Lanner can never send it anywhere else."
 
 ---
 
@@ -130,7 +130,7 @@ Global elements on every business screen: top bar (logo, network badge "Aevum Te
 ### 6.1 Payee onboarding 🟢
 - Opens from invite link. "<Business> wants to pay you."
 - Connect wallet (🟡 or create one by email).
-- **Sign your payout wallet** — one EIP-712 signature, explained: "This tells SpritePay the only wallet your money may go to."
+- **Sign your payout wallet** — one EIP-712 signature, explained: "This tells Lanner the only wallet your money may go to."
 
 ### 6.2 Payee invoice view / submit 🟢
 - See the requested invoice (or create one: amount, description, due date).
@@ -142,7 +142,7 @@ Global elements on every business screen: top bar (logo, network badge "Aevum Te
 
 ### 6.4 Payment received 🟢
 - Success screen / notification: "You received 450 tUSD8 from <Business>", time taken, receipt link.
-- Demo extra: "Traditional wire: ~$25–50 + days. SpritePay: ~6 seconds."
+- Demo extra: "Traditional wire: ~$25–50 + days. Lanner: ~6 seconds."
 
 ---
 

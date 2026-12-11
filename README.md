@@ -27,7 +27,7 @@ flowchart LR
         D1[("D1<br/>hash-chained audit log")]
     end
     subgraph Aevum["QDay Aevum Testnet (44005)"]
-        Router["SpritePayRouter<br/>pay(owner, invoiceId, payee, amount)"]
+        Router["LannerRouter<br/>pay(owner, invoiceId, payee, amount)"]
         Registry["PayeeRegistry<br/>payout wallet custody"]
         Identity["IdentityRegistry<br/>agent identity"]
         Token["tUSD8"]
@@ -46,7 +46,7 @@ flowchart LR
 
 | Path | What |
 |---|---|
-| `contracts/` | `PayeeRegistry`, `SpritePayRouter`, `IdentityRegistry` (ERC-8004-style), Foundry tests (25, including attack tests). EVM target `paris` |
+| `contracts/` | `PayeeRegistry`, `LannerRouter`, `IdentityRegistry` (ERC-8004-style), Foundry tests (25, including attack tests). EVM target `paris` |
 | `deployments/44005.json` | The one record of the network and the deployed addresses. Scripts read it |
 | `frontend/` | The app (React, TypeScript, viem, wagmi). Demo mode on a simulated ledger, or chain mode on the deployed contracts |
 | `worker/` | The Cloudflare Worker behind the live demo: policy API on the Rust rules compiled to WASM, email intake, D1 audit log |
@@ -78,7 +78,7 @@ flowchart LR
 ## Core flows
 
 1. **Payee registers a payout wallet.** The payee calls `PayeeRegistry.register(wallet)`. Nobody else can set it.
-2. **Owner pays an invoice.** `SpritePayRouter.pay(owner, invoiceId, payee, amount)` pulls tUSD8 from the owner straight to the payee's registered wallet. The router never holds funds. Paying a payee yourself approves them for the agent.
+2. **Owner pays an invoice.** `LannerRouter.pay(owner, invoiceId, payee, amount)` pulls tUSD8 from the owner straight to the payee's registered wallet. The router never holds funds. Paying a payee yourself approves them for the agent.
 3. **Agent pays under an intent.** The owner signs an on-chain intent: agent address, per-invoice cap, daily cap, expiry. The agent pays approved payees within it. Over-cap, replayed, paused, expired or unknown-payee payments revert.
 4. **Payout wallet rotation.** The current payout wallet signs an EIP-712 message to move to a new wallet. The next payment lands in the new wallet with no change on the payer's side. The app holds payments to recently changed wallets for a person.
 5. **Hold rules off-chain.** Before paying, the app asks the policy (`/api/decide`) whether the agent may pay or must hand the invoice to a person, and logs each decision to a hash-chained audit log.
@@ -90,9 +90,11 @@ Deployed from `0x958232900a32ADcCffe161Fd2cAf744c84B8D306`. Source is verified o
 | Contract | Address |
 |---|---|
 | PayeeRegistry | [`0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed`](https://explorer-test.qday.info/address/0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed) |
-| SpritePayRouter | [`0x5CD6c7332Ef056675b4de053eA419bC9311dC15d`](https://explorer-test.qday.info/address/0x5CD6c7332Ef056675b4de053eA419bC9311dC15d) |
+| LannerRouter | [`0x5CD6c7332Ef056675b4de053eA419bC9311dC15d`](https://explorer-test.qday.info/address/0x5CD6c7332Ef056675b4de053eA419bC9311dC15d) |
 | IdentityRegistry | [`0xC3c723dD4873A60f52c33C4179dD9906097D95a8`](https://explorer-test.qday.info/address/0xC3c723dD4873A60f52c33C4179dD9906097D95a8) |
 | tUSD8 (challenge token) | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) |
+
+Note: the router was deployed before the project took the name Lanner, so the explorer lists it as `SpritePayRouter`. The bytecode is the same as `contracts/src/LannerRouter.sol` apart from the contract name in the metadata. Redeploying would give it the new name on-chain.
 
 Flows run by `scripts/aevum-proof.sh` on 11 Dec 2026. Every receipt has status 1. Owner = deployer, merchant payee `0xc4a37dF211979D275446e3CB6C1ec67C7EE13D0d`, agent `0x5a7F582bd212Ab4033BC6DE5Ab4091e6B56576C6`, payout wallets A `0x332622c4FFa742327b4245E5c2e0bF844adDA3F8` and B `0xB206860eC178Ad68a180D700977BB482211902fd`.
 

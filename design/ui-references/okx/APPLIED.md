@@ -1,8 +1,8 @@
-# What SpritePay took from the OKX set, and what it left
+# What Lanner took from the OKX set, and what it left
 
 Light scheme stays (owner's call); OKX's black ground and pink "negative" colour are not used. Marigold remains the only "look at this" colour.
 
-| OKX pattern | Where in SpritePay | File |
+| OKX pattern | Where in Lanner | File |
 |---|---|---|
 | Raised lime centre action in the tab bar (DEX) | "Request" from any tab | `ui/shell.tsx` TabBar |
 | "1/2 Get started" card with Skip / primary pill (09) | Home: agent gas, agent identity, first request, fraud check. Steps come from real state | `screens/Home.tsx` GetStarted |

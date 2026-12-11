@@ -4,7 +4,7 @@
 
 | Contract | Lines | What it guards |
 |---|---|---|
-| `contracts/src/SpritePayRouter.sol` | 151 | Moves tUSD8 from an owner to the payee's registered wallet. Intent (agent, per-invoice cap, daily cap, expiry), pause, one payment per `(owner, invoiceId)` |
+| `contracts/src/LannerRouter.sol` | 151 | Moves tUSD8 from an owner to the payee's registered wallet. Intent (agent, per-invoice cap, daily cap, expiry), pause, one payment per `(owner, invoiceId)` |
 | `contracts/src/PayeeRegistry.sol` | 195 | Payout wallet per payee. EIP-712 rotation signed by the current wallet, 72-hour vetoable recovery |
 | `contracts/src/IdentityRegistry.sol` | 54 | ERC-8004-style agent ids |
 
@@ -12,7 +12,7 @@ Out of scope: `MockERC20.sol` (tests only). Compiler: Solidity ^0.8.24, `evm_ver
 
 ## What already exists for auditors
 
-- Foundry suite `contracts/test/SpritePay.t.sol`, including attack tests.
+- Foundry suite `contracts/test/Lanner.t.sol`, including attack tests.
 - **Conformance suite** (`frontend/src/adapters/chain/conformance.ts`): 25 behavioural checks run against the compiled contracts on a local EVM (`npm run test:chain`).
 - **Randomised invariants** (`frontend/src/adapters/chain/invariants.ts`): random sequences of pays (owner, agent, attacker), forged and real rotations, pauses and time jumps. After every step they check:
   - money only reaches the wallet registered at that moment;
@@ -29,7 +29,7 @@ Slither 0.11 with solc 0.8.24 (`--evm-version paris --optimize`), after the F-1/
 
 | Contract | Findings (excluding informational and expected `timestamp`) |
 |---|---|
-| `SpritePayRouter` | 0. Before F-3 Slither flagged `arbitrary-send-erc20` (`pay` pulls from the `owner` argument). That design is unchanged and intended, guarded by the caller check, approved payees (F-2) and caps; the detector no longer sees it because the transfer is now a low-level call. Reviewers should still look at it. |
+| `LannerRouter` | 0. Before F-3 Slither flagged `arbitrary-send-erc20` (`pay` pulls from the `owner` argument). That design is unchanged and intended, guarded by the caller check, approved payees (F-2) and caps; the detector no longer sees it because the transfer is now a low-level call. Reviewers should still look at it. |
 | `PayeeRegistry` | 2. `incorrect-equality` on the ERC-1271 check (`== 0x1626ba7e`): **false positive**, ERC-1271 defines success as exactly that value. `reentrancy-no-eth` in `rotate`: state is written after the ERC-6492 factory call. **Mitigated**: every state-changing registry function holds a `nonReentrant` lock, the factory is only called when the wallet has no code, and the real-contract test "a factory call can't re-enter the registry" proves it. Reviewers should confirm. |
 | `IdentityRegistry` | 0 (`shadowing-local` fixed by renaming the parameter) |
 

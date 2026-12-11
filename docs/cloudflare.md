@@ -67,7 +67,7 @@ Migrations: `worker/migrations/0001_audit.sql` (`audit_log`, hash-chained).
   `over-limit`, `daily-cap`. Every call is appended to `audit_log`.
 - `POST /api/router-guard` — body is a `RouterInput`; returns
   `{ ok: true }` or `{ ok: false, error }` (same guard order as
-  `SpritePayRouter.pay`).
+  `LannerRouter.pay`).
 - `GET /api/audit?limit=20` — recent audit rows, newest first.
 
 Decision order (`decide`): agent-inactive → unregistered → funds →

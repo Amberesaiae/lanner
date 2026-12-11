@@ -51,8 +51,8 @@ src/ui, screens   components and one file per flow
 Rules that shape it:
 
 - **Money is `bigint` base units.** Decimals come from the token.
-- **The app mirrors the contracts, not a story about them.** `SpritePayRouter.pay` has no destination: it pays the payee's *registered* wallet, and the caps apply to the owner too. A wallet on an invoice that differs from the registered one is a hold, and "re-sign" is a real rotation signed by the *current* payout wallet (or the 72-hour recovery, which only that wallet can veto). The payee's identity (who sends transactions) can differ from their payout wallet.
-- **One conformance suite, two adapters.** `src/adapters/chain/conformance.ts` mirrors `contracts/test/SpritePay.t.sol` and runs against the simulated ledger *and* the real compiled contracts on a local Hardhat node. `abi.generated.ts` is generated from the Solidity and a test fails if it drifts.
+- **The app mirrors the contracts, not a story about them.** `LannerRouter.pay` has no destination: it pays the payee's *registered* wallet, and the caps apply to the owner too. A wallet on an invoice that differs from the registered one is a hold, and "re-sign" is a real rotation signed by the *current* payout wallet (or the 72-hour recovery, which only that wallet can veto). The payee's identity (who sends transactions) can differ from their payout wallet.
+- **One conformance suite, two adapters.** `src/adapters/chain/conformance.ts` mirrors `contracts/test/Lanner.t.sol` and runs against the simulated ledger *and* the real compiled contracts on a local Hardhat node. `abi.generated.ts` is generated from the Solidity and a test fails if it drifts.
 - **The agent's decisions are a pure function** (`domain/rules.ts`, `domain/engine.ts`), unit-tested for every hold reason.
 - **Receipts come from the chain.** `/receipt/:txHash` reads the `Paid` and `Transfer` events, so it works for someone with no login and no app data.
 
@@ -70,7 +70,7 @@ Rules that shape it:
 ## Not done (and why)
 
 - **No shared backend.** Invoice details live in the business's browser and travel to the payee inside the invoice link. A payee in another browser can register and be paid, but the business must name the payee's account address when it creates the request (chain mode). A hosted database behind the `Repository` port removes that limit.
-- **No agent service.** In chain mode nothing pays routine invoices until an agent process (holding the agent key) calls `SpritePayRouter.pay`. The app shows them as ready.
+- **No agent service.** In chain mode nothing pays routine invoices until an agent process (holding the agent key) calls `LannerRouter.pay`. The app shows them as ready.
 - **No relayer / gasless payments, email login, WalletConnect, PDF upload, post-quantum seal.** The buttons say "soon" where they appear.
 - **Aevum Testnet values.** The RPC URL, contract addresses and the real tUSD8 address aren't in the repo; put them in `.env.local`. The real token's revert messages for low allowance or balance are matched loosely (`/allowance/`, `/balance/`).
 - Illustration gaps and the resolution problem are listed in [`docs/illustrations.md`](../docs/illustrations.md).

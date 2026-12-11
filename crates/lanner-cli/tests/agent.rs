@@ -90,7 +90,7 @@ impl Net {
         let r = rpc.as_str();
         let token = create(r, "MockERC20", &[]);
         let registry = create(r, "PayeeRegistry", &[]);
-        let router = create(r, "SpritePayRouter", &["constructor(address,address)", &token, &registry]);
+        let router = create(r, "LannerRouter", &["constructor(address,address)", &token, &registry]);
         let identity = create(r, "IdentityRegistry", &[]);
         send(r, K1, &[&registry, "register(address)", A2]);
         send(r, K0, &[&token, "mint(address,uint256)", A0, "1000000000"]);

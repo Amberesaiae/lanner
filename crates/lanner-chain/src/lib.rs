@@ -1,4 +1,4 @@
-//! Reading and writing the Lanner contracts (PayeeRegistry, SpritePayRouter, IdentityRegistry).
+//! Reading and writing the Lanner contracts (PayeeRegistry, LannerRouter, IdentityRegistry).
 //!
 //! - [`ChainRead`] / [`ChainWrite`]: the port, split so a worker can read any owner but write
 //!   only as its own key.

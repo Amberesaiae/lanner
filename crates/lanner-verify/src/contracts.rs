@@ -16,7 +16,7 @@ use std::path::Path;
 #[derive(Debug)]
 pub struct Artifact {
     pub name: String,
-    /// Source key as compiled (e.g. `src/SpritePayRouter.sol`).
+    /// Source key as compiled (e.g. `src/LannerRouter.sol`).
     pub source: String,
     pub deployed: Vec<u8>,
     /// `(start, length)` of every immutable slot in the runtime code.
@@ -153,7 +153,7 @@ pub fn forge_commands(d: &Deployed, verifier_url: &str) -> Vec<String> {
     vec![
         format!("{base} {} src/PayeeRegistry.sol:PayeeRegistry", d.payee_registry),
         format!(
-            "{base} {} src/SpritePayRouter.sol:SpritePayRouter --constructor-args $(cast abi-encode \"constructor(address,address)\" {} {})",
+            "{base} {} src/LannerRouter.sol:LannerRouter --constructor-args $(cast abi-encode \"constructor(address,address)\" {} {})",
             d.router, d.token, d.payee_registry
         ),
         format!("{base} {} src/IdentityRegistry.sol:IdentityRegistry", d.identity_registry),

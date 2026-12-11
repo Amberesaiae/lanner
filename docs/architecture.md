@@ -5,7 +5,7 @@
 | Contract | Responsibility | Key rule |
 |---|---|---|
 | `PayeeRegistry` | Who gets paid | `register(wallet)` once per payee identity. `rotate(newWallet, sig)` needs an EIP-712 `Rotate(payee,newWallet,nonce)` signature from the **current** payout wallet. `requestRecovery` starts a 72-hour public delay; only the current wallet can `vetoRecovery`. |
-| `SpritePayRouter` | Moving tUSD8 | `pay(owner, invoiceId, payee, amount)`: **no destination parameter**, the wallet is read from the registry at execution. Caller must be the owner or the owner's intent agent; per-invoice and per-day caps (owner included), expiry, pause, one payment per `(owner, invoiceId)`. |
+| `LannerRouter` | Moving tUSD8 | `pay(owner, invoiceId, payee, amount)`: **no destination parameter**, the wallet is read from the registry at execution. Caller must be the owner or the owner's intent agent; per-invoice and per-day caps (owner included), expiry, pause, one payment per `(owner, invoiceId)`. |
 | `IdentityRegistry` | Agent identity (ERC-8004-style) | An agent registers itself with its own wallet and gets an incrementing id. |
 
 Compiled for `paris` (no `PUSH0`) by both Foundry and the in-repo solc-js build; `abi.generated.ts` is generated from the Solidity, and a test fails if it drifts.

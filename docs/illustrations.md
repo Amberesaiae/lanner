@@ -1,4 +1,4 @@
-# SpritePay — Illustration brief
+# Lanner — Illustration brief
 
 What the app needs drawn, replaced or re-exported. Written from what the code in `frontend/` actually renders today, not from the old design canvas, so every row names a real screen and a real file.
 

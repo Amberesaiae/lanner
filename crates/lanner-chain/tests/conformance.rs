@@ -1,5 +1,5 @@
 //! One behavioural spec for every chain adapter, ported from
-//! `frontend/src/adapters/chain/conformance.ts` (which mirrors contracts/test/SpritePay.t.sol).
+//! `frontend/src/adapters/chain/conformance.ts` (which mirrors contracts/test/Lanner.t.sol).
 //! Every case is generic over `H: Harness`; `conformance!` instantiates them for an adapter.
 
 mod common;

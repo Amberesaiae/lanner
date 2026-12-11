@@ -11,7 +11,7 @@ let bad = 0;
 const ok = (c, m) => { console.log(`${c ? "ok  " : "FAIL"} ${m}`); if (!c) bad++; };
 const strip = (p) => p.replace(/^#\./, "").replace(/^@\./, "");
 
-for (const [file, contract, addrKey] of [["SpritePayRouter.json", "SpritePayRouter", "router"], ["PayeeRegistry.json", "PayeeRegistry", "payeeRegistry"]]) {
+for (const [file, contract, addrKey] of [["LannerRouter.json", "LannerRouter", "router"], ["PayeeRegistry.json", "PayeeRegistry", "payeeRegistry"]]) {
   const d = load(file), real = load(`../out/${contract}.sol/${contract}.json`).abi;
   const realSel = new Map(real.filter((x) => x.type === "function").map((f) => [toFunctionSelector(f), f]));
   const dp = d.context.contract.deployments[0];

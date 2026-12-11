@@ -7,8 +7,8 @@ use lanner_types::RevertCode;
 
 sol!(
     #[sol(all_derives)]
-    SpritePayRouter,
-    "abi/SpritePayRouter.json"
+    LannerRouter,
+    "abi/LannerRouter.json"
 );
 sol!(
     #[sol(all_derives)]
@@ -55,7 +55,7 @@ pub const KNOWN_REVERTS: [&str; 21] = [
 /// (`ExceedsPerInvoiceCap { amount, cap }` and the rest) without re-decoding.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Decoded {
-    Router(SpritePayRouter::SpritePayRouterErrors),
+    Router(LannerRouter::LannerRouterErrors),
     Registry(PayeeRegistry::PayeeRegistryErrors),
     Identity(IdentityRegistry::IdentityRegistryErrors),
     Token(IERC20Errors::IERC20ErrorsErrors),
@@ -84,7 +84,7 @@ impl Decoded {
 
 /// Decode revert data. A selector shared by two contracts (`ZeroAddress`) decodes as the router's.
 pub fn decode_revert(data: &[u8]) -> Decoded {
-    if let Ok(e) = SpritePayRouter::SpritePayRouterErrors::abi_decode(data) {
+    if let Ok(e) = LannerRouter::LannerRouterErrors::abi_decode(data) {
         return Decoded::Router(e);
     }
     if let Ok(e) = PayeeRegistry::PayeeRegistryErrors::abi_decode(data) {

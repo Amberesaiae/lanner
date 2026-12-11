@@ -39,7 +39,7 @@ const deployer = privateKeyToAccount(generatePrivateKey()); await setBalance(dep
 const dw = createWalletClient({ account: deployer, chain, transport: http(RPC) });
 const art = compileContracts();
 const dep = async (a, args = []) => (await pub.waitForTransactionReceipt({ hash: await dw.deployContract({ abi: a.abi, bytecode: a.bytecode, args }) })).contractAddress;
-const token = await dep(art.MockERC20), registry = await dep(art.PayeeRegistry), router = await dep(art.SpritePayRouter, [token, registry]), identity = await dep(art.IdentityRegistry);
+const token = await dep(art.MockERC20), registry = await dep(art.PayeeRegistry), router = await dep(art.LannerRouter, [token, registry]), identity = await dep(art.IdentityRegistry);
 const people = { owner: privateKeyToAccount(generatePrivateKey()), payee: privateKeyToAccount(generatePrivateKey()) };
 for (const p of Object.values(people)) await setBalance(p.address);
 await pub.waitForTransactionReceipt({ hash: await dw.writeContract({ address: token, abi: art.MockERC20.abi, functionName: 'mint', args: [people.owner.address, parseUnits('50000', 6)] }) });
@@ -114,7 +114,7 @@ try {
   await shot('1-limits');
   await page.click('.sheet .btn:has-text("Sign limits")');
   await page.waitForURL('**/home', { timeout: 30000 }); await page.waitForSelector('text=Chain Co');
-  const intent = await pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'intentOf', args: [people.owner.address] });
+  const intent = await pub.readContract({ address: router, abi: art.LannerRouter.abi, functionName: 'intentOf', args: [people.owner.address] });
   if (!intent[4] || getAddress(intent[0]) !== getAddress(agentAddr)) await die('intent not set on-chain');
   ok('onboarded: allowance + intent are on-chain');
   // the owner sent the browser agent its gas, then the agent registered its identity with its own key
@@ -129,8 +129,8 @@ try {
     await page.goto(APP + '/agent'); await page.waitForSelector('.btn:has-text("Pause")', { timeout: 20000 });
     await page.click('.btn:has-text("Pause")');
     if (await page.locator('button:has-text("Test Wallet")').isVisible().catch(() => false)) await die('wallet picker reopened for a returning owner');
-    for (let i = 0; i < 60 && !(await pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'isPaused', args: [people.owner.address] })); i++) await sleep(250);
-    if (!(await pub.readContract({ address: router, abi: art.SpritePayRouter.abi, functionName: 'isPaused', args: [people.owner.address] }))) await die('pause after reload did not reach the chain');
+    for (let i = 0; i < 60 && !(await pub.readContract({ address: router, abi: art.LannerRouter.abi, functionName: 'isPaused', args: [people.owner.address] })); i++) await sleep(250);
+    if (!(await pub.readContract({ address: router, abi: art.LannerRouter.abi, functionName: 'isPaused', args: [people.owner.address] }))) await die('pause after reload did not reach the chain');
     ok('after a reload the owner signed again with no wallet picker (session restored)');
     if (errs.length) await die('console errors: ' + JSON.stringify(errs));
     console.log('CONNECTKIT SMOKE PASSED');
@@ -182,7 +182,7 @@ try {
   let bal2 = 0n;
   for (let i = 0; i < 80 && bal2 !== parseUnits('350', 6); i++) { await sleep(250); bal2 = await pub.readContract({ address: token, abi: art.MockERC20.abi, functionName: 'balanceOf', args: [people.payee.address] }); }
   if (bal2 !== parseUnits('350', 6)) await die(`agent did not pay: payee balance ${bal2}`);
-  const paidLogs = await pub.getContractEvents({ address: router, abi: art.SpritePayRouter.abi, eventName: 'Paid', fromBlock: 0n });
+  const paidLogs = await pub.getContractEvents({ address: router, abi: art.LannerRouter.abi, eventName: 'Paid', fromBlock: 0n });
   const last = paidLogs.at(-1);
   if (getAddress(last.args.paidBy) !== agentAddr) await die('second payment was not sent by the agent');
   await page.goto(APP + '/invoices'); await page.click('[role=tab]:has-text("Paid"), button:has-text("Paid")'); await page.waitForSelector('.hrow:has-text("agent")', { timeout: 20000 });

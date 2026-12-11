@@ -1,6 +1,6 @@
-# Deploying SpritePay to Aevum Testnet
+# Deploying Lanner to Aevum Testnet
 
-Three contracts: `PayeeRegistry`, `SpritePayRouter(token, registry)` and `IdentityRegistry`. The router pays the challenge's **tUSD8** (`0x456569838f1d43009A91ebA4263147Afd7233483`, 6 decimals) unless you point it at another token.
+Three contracts: `PayeeRegistry`, `LannerRouter(token, registry)` and `IdentityRegistry`. The router pays the challenge's **tUSD8** (`0x456569838f1d43009A91ebA4263147Afd7233483`, 6 decimals) unless you point it at another token.
 
 All builds target **`evm_version = paris`** (no `PUSH0`), so the bytecode runs on any EVM fork Aevum is on. The Foundry config and the in-repo solc-js compiler use the same target; a scan of all four contracts finds zero `PUSH0` opcodes.
 
@@ -31,7 +31,7 @@ From `contracts/`:
 
 ```bash
 forge verify-contract --chain-id 44005 --verifier blockscout --verifier-url https://explorer-test.qday.info/api <REGISTRY> src/PayeeRegistry.sol:PayeeRegistry
-forge verify-contract --chain-id 44005 --verifier blockscout --verifier-url https://explorer-test.qday.info/api <ROUTER> src/SpritePayRouter.sol:SpritePayRouter --constructor-args $(cast abi-encode "constructor(address,address)" <TOKEN> <REGISTRY>)
+forge verify-contract --chain-id 44005 --verifier blockscout --verifier-url https://explorer-test.qday.info/api <ROUTER> src/LannerRouter.sol:LannerRouter --constructor-args $(cast abi-encode "constructor(address,address)" <TOKEN> <REGISTRY>)
 forge verify-contract --chain-id 44005 --verifier blockscout --verifier-url https://explorer-test.qday.info/api <IDENTITY> src/IdentityRegistry.sol:IdentityRegistry
 ```
 
@@ -41,7 +41,7 @@ Without Foundry: on the Blockscout contract page, choose *Verify & publish → S
 
 1. Open remix.ethereum.org, create the three files from `contracts/src/`.
 2. Solidity compiler tab → *Advanced configurations*: EVM version **paris**, optimizer 200.
-3. Deploy & run → *Injected Provider* (wallet on chain 44005). Deploy `PayeeRegistry`, then `SpritePayRouter` with `(0x456569838f1d43009A91ebA4263147Afd7233483, <registry>)`, then `IdentityRegistry`.
+3. Deploy & run → *Injected Provider* (wallet on chain 44005). Deploy `PayeeRegistry`, then `LannerRouter` with `(0x456569838f1d43009A91ebA4263147Afd7233483, <registry>)`, then `IdentityRegistry`.
 
 ## Point the app at it
 

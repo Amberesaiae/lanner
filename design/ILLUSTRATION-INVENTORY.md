@@ -1,4 +1,4 @@
-# SpritePay — Illustration Inventory Audit
+# Lanner — Illustration Inventory Audit
 
 *Compiled 2026-12-01. Audit only — nothing generated, edited or pushed.*
 *Scope: `~/workspace/dorahacks-qday/design/` recursively + the app-art delivery pushed to the app branch (per `app-art/README-DELIVERY.md`).*

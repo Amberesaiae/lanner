@@ -19,7 +19,7 @@ pub struct TokenInfo {
     pub decimals: u8,
 }
 
-/// What the owner signs for their agent (`SpritePayRouter.setIntent`).
+/// What the owner signs for their agent (`LannerRouter.setIntent`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Intent {

@@ -14,7 +14,7 @@ interface RecoveryRec { newWallet: Address; executableAt: number }
 interface IntentRec { agent: Address; maxPerInvoice: bigint; maxPerDay: bigint; expiry: number }
 
 /**
- * A faithful in-memory model of MockERC20 + PayeeRegistry + SpritePayRouter + IdentityRegistry
+ * A faithful in-memory model of MockERC20 + PayeeRegistry + LannerRouter + IdentityRegistry
  * (contracts/src). Same rules, same revert names, no EVM. Time is injected so tests and the
  * demo can fast-forward the 72-hour recovery.
  */

@@ -1,4 +1,4 @@
-# Lanner (formerly SpritePay) — Rust Build vs Aevum Builder Challenge #1 / QDay Criteria
+# Lanner — Rust Build vs Aevum Builder Challenge #1 / QDay Criteria
 
 Research date: Thu 2026-12-10 ~20:42 UTC. Deadline: Fri 2026-12-11 08:00 UTC (~11h17m remained when the official page was read live). Verified facts are cited; everything else is labelled recommendation.
 
