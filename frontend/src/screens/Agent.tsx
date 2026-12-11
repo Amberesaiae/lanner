@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button, Chip, IconButton } from '../ui/primitives';
 import { Icon, type IconName } from '../ui/Icon';
 import { WalletChip } from '../ui/wallet';
@@ -82,6 +83,7 @@ export function Agent() {
           </>
         )}
       </div>
+      <p className="t-lbl" style={{ textAlign: 'center' }}><Link to="/contracts" className="linkish pq-link">Contracts on {services.config.network.name}</Link></p>
       {limits && <LimitsSheet focus={limits} onClose={() => setLimits(null)} onSigned={() => toast.say('Limits signed')} />}
       {revoke && <ConfirmSheet title="Revoke your agent?" body="It can no longer pay anything. You can sign new limits whenever you’re ready." action="Revoke agent" onClose={() => setRevoke(false)} onConfirm={async () => { await actions.revoke(); toast.say('Agent revoked'); }} />}
     </div>

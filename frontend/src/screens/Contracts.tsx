@@ -1,3 +1,4 @@
+import '../styles/payee.css';
 import '../styles/pq.css';
 import { Link } from 'react-router-dom';
 import { useApp } from '../state/app';
@@ -29,6 +30,7 @@ export function Contracts() {
   return (
     <div className="screen py">
       <div className="py-top"><Link to="/" className="brand">Lanner</Link><div className="sp" /><span className="py-net">Contracts</span></div>
+      <div style={{ padding: '0 20px 24px' }}>
       <h1 className="t-title" style={{ fontSize: 30 }}>Contracts</h1>
       <p className="t-body">What Lanner runs on {config.network.name} (chain {config.network.chainId}).</p>
       <ul className="pq-contracts">
@@ -53,6 +55,7 @@ export function Contracts() {
           </> : <small>Not deployed yet</small>}
         </li>
       </ul>
+      </div>
     </div>
   );
 }
