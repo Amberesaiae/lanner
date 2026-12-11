@@ -113,10 +113,10 @@ class Builder {
 function onboardedBase(c: SeedContext) {
   const b = new Builder(c);
   b.at(c.now - 40 * D);
-  b.fundOwner(30_000);
-  b.authorise({ perInvoice: 2_000, perDay: 5_000, allowance: 60_000 });
+  b.fundOwner(9_000);
+  b.authorise({ perInvoice: 1_000, perDay: 2_500, allowance: 10_000 });
   for (const k of ['northline', 'ama', 'kwame', 'stella'] as Key[]) b.register(k);
-  b.at(c.now - 6 * D); b.paid('northline', 'Freight, Oct', 1620, 'owner', { dueAt: c.now - 6 * D });
+  b.at(c.now - 6 * D); b.paid('northline', 'Freight, Oct', 620, 'owner', { dueAt: c.now - 6 * D });
   b.at(c.now - 3 * D); b.paid('ama', 'Brand sheet', 540, 'owner'); b.paid('stella', 'Copy edit', 260, 'owner');
   b.at(c.now - 30 * H); b.paid('kwame', 'Packaging', 470, 'owner');
   return b;
@@ -138,7 +138,7 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       b.at(c.now - 4 * H);
       b.paid('ama', 'Illustration set', 450, 'agent'); b.paid('kwame', 'Print run', 320, 'agent');
       b.at(c.now - 2 * H);
-      b.held('northline', 'Freight, Nov', 1860, 'wallet-mismatch', { claimedWallet: lookalike(payout('northline')), dueAt: c.now + 3 * D });
+      b.held('northline', 'Freight, Nov', 860, 'wallet-mismatch', { claimedWallet: lookalike(payout('northline')), dueAt: c.now + 3 * D });
       b.invoice('efua', 'Brand refresh', 780, { payee: null, dueAt: c.now + 5 * D });
       return b.finish({ onboarded: true });
     },
@@ -152,9 +152,9 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       b.at(c.now - 20 * H); b.ledger.requestRecovery(identity('abena'), identity('abena'), deriveAddress('wallet:abena:new'));
       b.at(c.now - 5 * H); b.paid('ama', 'Illustration set', 450, 'agent'); b.paid('kwame', 'Print run', 320, 'agent');
       b.at(c.now - 3 * H);
-      b.held('northline', 'Freight, Nov', 1860, 'wallet-mismatch', { claimedWallet: lookalike(payout('northline')), dueAt: c.now + 3 * D });
+      b.held('northline', 'Freight, Nov', 860, 'wallet-mismatch', { claimedWallet: lookalike(payout('northline')), dueAt: c.now + 3 * D });
       b.held('efua', 'Brand refresh', 780, 'new-payee', { dueAt: c.now + 5 * D });
-      b.held('ama', 'Annual retainer', 2500, 'over-limit', { dueAt: c.now + 6 * D });
+      b.held('ama', 'Annual retainer', 1400, 'over-limit', { dueAt: c.now + 6 * D });
       b.held('yaw', 'Podcast mix', 210, 'recent-change', { dueAt: c.now + 2 * D });
       b.held('abena', 'Uniforms', 380, 'recovery-pending', { dueAt: c.now + 4 * D });
       b.invoice('stella', 'Proofread', 180, { payee: null, dueAt: c.now + 7 * D });
