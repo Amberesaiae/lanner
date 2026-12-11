@@ -65,3 +65,26 @@ Speak slowly. One idea per scene. Show, then say.
 - Captions help judges watching without sound.
 - Do NOT claim real money, mainnet, or that the quantum proof is anchored on-chain. Honesty scores.
 - If the Worker is redeployed first, you can also say "the live site runs the same Rust policy."
+
+---
+
+## Shot list for the screen recording (silent; voiceover added later)
+
+Each shot holds still about 1 second before and after every click, so the voiceover can be fitted. Mouse moves slowly. No typing on camera unless noted.
+
+| # | Time | URL / action | Hold on |
+|---|------|--------------|---------|
+| 1 | 0:00–0:15 | `/?scenario=busy` welcome; swipe the onboarding dots slowly | mascot + heading |
+| 2 | 0:15–0:35 | Click **Log in** → Home → tab **Agent** | per-invoice cap, daily cap, expiry |
+| 3 | 0:35–0:45 | New tab: explorer-test.qday.info/address/0xC3c723dD4873A60f52c33C4179dD9906097D95a8 → **Contract** tab | green-free "verified" badge area, source code |
+| 4 | 0:45–1:05 | Back to app → **Invoices** → open an invoice under the cap → Review | amount, payee, wallet, checks |
+| 5 | 1:05–1:15 | Click **Pay** → yellow **Sent** screen → open the receipt | receipt + explorer link |
+| 6 | 1:15–1:40 | Invoices → open an invoice over the cap | blocked reason |
+| 7 | 1:40–1:45 | GitHub: `docs/aevum-proof.tsv` | the table of tx hashes |
+| 8 | 1:45–2:05 | `/pay/INV-1010/status` → **Add quantum-safe confirmation** → wait for proof id | proof id + "simulated demo chain" line |
+| 9 | 2:05–2:15 | `/invoices/INV-1010` | "Quantum-safe confirmation verified" |
+| 10 | 2:15–2:30 | `/contracts` → slow scroll | three verified contracts, compiler line |
+| 11 | 2:30–2:35 | Toggle dark mode, one screen | dark Home |
+| 12 | 2:35–2:45 | Back to light Home | vault card + mascot, end on still frame 3 s |
+
+Setup: Chrome, window 430×932 (or device toolbar "iPhone 14 Pro"), zoom 100%, 60 fps, hide bookmarks and extensions, clear localStorage before take 1 so the demo starts fresh. Shots 8–10 need the latest branch deployed (or a local `npx vite` build).
