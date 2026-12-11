@@ -35,7 +35,7 @@ export function InvoiceRow({ invoice, to, onClick }: { invoice: Invoice; to?: st
 const CELLS = 20;
 
 export function Home() {
-  const { snapshot, view, actions, fmt, account, phase } = useApp();
+  const { snapshot, view, actions, fmt, account, phase, services } = useApp();
   const nav = useNavigate();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -44,7 +44,7 @@ export function Home() {
 
   const needs = needsYou(snapshot);
   const recent = paidInvoices(snapshot).slice(0, 3);
-  const notices = deriveNotices(view, fmt);
+  const notices = deriveNotices(view, fmt, { agentGasMin: services.agentGas?.min ?? null, nativeSymbol: services.config.network.nativeSymbol });
   const cap = view.intent?.maxPerDay ?? 0n;
   const left = cap > view.spentToday ? cap - view.spentToday : 0n;
   const usedCells = cap > 0n ? Math.min(CELLS, Math.round(Number((view.spentToday * 10_000n) / cap) / 10_000 * CELLS)) : 0;
