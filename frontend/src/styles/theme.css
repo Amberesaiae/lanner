@@ -38,7 +38,7 @@
   --paper-2: #2a2619;
   --ink: #f6efd9;
   --quiet: #b9ae8f;
-  --quiet-2: #8f8668;
+  --quiet-2: #a69d7e;
   --line: #34301f;
   --line-strong: #6d6445;
   --on-yellow: #15130d;
@@ -65,7 +65,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
     color-scheme: dark;
-    --page: #15130d; --paper: #1f1c13; --paper-2: #2a2619; --ink: #f6efd9; --quiet: #b9ae8f; --quiet-2: #8f8668;
+    --page: #15130d; --paper: #1f1c13; --paper-2: #2a2619; --ink: #f6efd9; --quiet: #b9ae8f; --quiet-2: #a69d7e;
     --line: #34301f; --line-strong: #6d6445; --on-yellow: #15130d; --amber: #f0a030; --amber-bg: #3a2f0c;
     --amber-line: #d9a400; --amber-ink: #f0c14a; --deep: #e9dfb8; --solid: #f6efd9;
     --on-solid: #15130d; --band: #2c2819; --band-2: #3d3825; --on-band: #f6efd9; --on-band-quiet: #cdbf8c; --focus: #f6efd9;
@@ -95,5 +95,5 @@
 /* Yellow surfaces keep dark text in both schemes. */
 .btn.yellow, .chip.yellow, .seg em, .qa.main b, .vb, .tab.on .pillico, .signed .wc-tag, .unsigned .wc-tag,
 .wchip .ico, .sd.done, .ls-sum, .ls-rsum, .py-sign, .py-chip, .py-paid, .pr-hero, .ib.yellow, .sent {
-  --ink: #111111; --deep: #3d3300; --amber-ink: #7a5200; --quiet: #5c5546; --quiet-2: #6f6757; --focus: #111111;
+  --ink: #111111; --deep: #3d3300; --amber-ink: #6b4700; --quiet: #5c5546; --quiet-2: #5c5546; --focus: #111111;
 }

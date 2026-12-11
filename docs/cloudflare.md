@@ -24,7 +24,11 @@ browser ──► Worker `lanner` ──► Static Assets (Vite dist, SPA fallba
 - The policy logic does not need Axum. `crates/lanner-policy` is a pure
   crate (serde only, no Tokio, no I/O), so it compiles to
   `wasm32-unknown-unknown` and runs inside a Worker.
-- **Current state:** the deployed Worker runs `worker/src/policy.ts`, a
+- **Current state (checked 11 Dec, 03:10 UTC):** `worker/src/index.ts` now imports the WASM build
+  (`worker/src/policy-wasm.ts` → `worker/wasm/policy.wasm`), but the Worker live at
+  lanner.nora-gh.workers.dev was uploaded before that and still answers `POST /api/decide {}` with
+  a 200 decision (the WASM build returns 400 `invalid input`). Redeploy to make the live Worker
+  match the source. Before the WASM switch, the Worker ran `worker/src/policy.ts`, a
   TypeScript port of `crates/lanner-policy/src/lib.rs` (`decide` +
   `router_guard`, same checks, same order, same reason strings; amounts are
   decimal strings / BigInt, times are ms). It is verified by 10 decision
@@ -84,9 +88,9 @@ stay on the deployer's machine; the Worker never signs.
 
 Frontend chain-mode env (Vite, build time): `VITE_RPC_URL`,
 `VITE_TOKEN_ADDRESS`, `VITE_ROUTER_ADDRESS`, `VITE_PAYEE_REGISTRY_ADDRESS`.
-Contract addresses are still undeployed (bracketed in the submission draft),
-so chain mode cannot go live until contracts deploy on Aevum Testnet;
-demo mode works immediately.
+The contracts are deployed and verified on Aevum Testnet; the addresses are in
+`deployments/44005.json`. Chain mode needs those values set at build time;
+demo mode needs nothing.
 
 ## Deploy / run
 

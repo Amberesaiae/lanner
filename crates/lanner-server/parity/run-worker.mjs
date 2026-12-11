@@ -3,7 +3,7 @@
 // Local only: nothing leaves the box. Worker source: $LANNER_WORKER_DIR (default ../../worker).
 import { build } from "esbuild";
 import { Miniflare } from "miniflare";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -13,10 +13,14 @@ const fixtureDir = path.join(here, "../../lanner-policy/fixtures");
 const gen = path.join(here, "gen");
 mkdirSync(gen, { recursive: true });
 
-await build({ entryPoints: [path.join(workerDir, "src/index.ts")], bundle: true, format: "esm", outfile: path.join(gen, "worker.js"), logLevel: "error" });
+// The Worker imports the Rust policy as a .wasm module; workerd takes it as a separate CompiledWasm module part,
+// the same way the deploy uploads it ("./policy.wasm" next to the bundle).
+const wasmExternal = { name: "wasm-external", setup(b) { b.onResolve({ filter: /\.wasm$/ }, () => ({ path: "./policy.wasm", external: true })); } };
+await build({ entryPoints: [path.join(workerDir, "src/index.ts")], bundle: true, format: "esm", outfile: path.join(gen, "worker.js"), logLevel: "error", plugins: [wasmExternal] });
+copyFileSync(path.join(workerDir, "wasm/policy.wasm"), path.join(gen, "policy.wasm"));
 
 const mf = new Miniflare({
-  modules: [{ type: "ESModule", path: path.join(gen, "worker.js") }],
+  modules: [{ type: "ESModule", path: path.join(gen, "worker.js") }, { type: "CompiledWasm", path: path.join(gen, "policy.wasm") }],
   compatibilityDate: "2026-08-01", // newest this local workerd supports; wrangler.toml says 2026-12-01
   d1Databases: { DB: "lanner-parity" },
   r2Buckets: { MEDIA: "lanner-media-parity" },

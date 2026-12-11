@@ -52,6 +52,7 @@ flowchart LR
 | `worker/` | The Cloudflare Worker behind the live demo: policy API on the Rust rules compiled to WASM, email intake, D1 audit log |
 | `crates/` | The Rust engine: wire types, hold rules, chain adapter, sign-in, storage, intake, post-quantum payee confirmation, Axum server |
 | `scripts/aevum-proof.sh` | Reruns the on-chain flows below and records every transaction |
+| `docs/` | Architecture, threat model, deploy guide, audit scope, demo script |
 
 ### Rust engine crates
 
@@ -73,8 +74,6 @@ flowchart LR
 | `lanner-intake` | The `/api/intake` model step: Groq first, one Gemini retry, typed status mapping |
 
 `cargo test --workspace` passes 312 tests.
-
-| `docs/` | Architecture, threat model, deploy guide, audit scope, demo script |
 
 ## Core flows
 
@@ -136,8 +135,10 @@ cd contracts && forge install foundry-rs/forge-std --no-git && forge test
 # app, demo mode (nothing to configure)
 cd frontend && npm install && npm run dev
 
-# Rust engine
-cargo test --workspace
+# Rust engine (some tests start a local Anvil chain, read contracts/out and run Node reference scripts)
+cd contracts && forge build && cd ..
+for d in crates/lanner-auth/tests/ref crates/lanner-chain/parity crates/lanner-domain/parity crates/lanner-server/parity; do (cd $d && npm ci); done
+cargo test --workspace   # 312 tests; checked with Foundry 1.5.1
 ```
 
 Environment variables (names only; see `frontend/.env.example` for every app setting):

@@ -147,7 +147,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ── Tab bar + agent button ───────────────────────── */
 .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tab-h); padding: 10px 8px calc(var(--safe-b) + 0px); background: var(--glass); backdrop-filter: blur(14px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 5; }
-.tab { display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 11px var(--f-app); color: var(--fg3); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 5px; font: 500 11px var(--f-app); color: var(--fg2); }
 .tab .pillico { width: 48px; height: 32px; border-radius: 999px; display: grid; place-items: center; }
 .tab.on { color: var(--ink); font-weight: 700; }
 .tab.on .pillico { background: var(--yellow); color: var(--ink); }
@@ -177,8 +177,8 @@ a { color: inherit; text-decoration: none; }
 .wchip { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 20px; background: var(--black); color: var(--on-band); width: 100%; text-align: left; }
 .wchip .ico { width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; flex: none; }
 .wchip .tx { flex: 1; min-width: 0; display: block; /* the generic .tx row (styles.css:255) would lay label + address side-by-side and ellipsize both */ }
-.wchip .k2 { font: 700 10.5px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sand); }
-.wchip .ad { font: 500 14.5px var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wchip .k2 { font: 700 10.5px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-band-quiet); }
+.wchip .ad { color: var(--on-band); font: 500 14.5px var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wchip .k2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wchip .cp { color: var(--sand); }
 .wchip.unsigned { background: var(--amber-bg); color: var(--ink); border: 1.5px dashed var(--amber-line); padding: 8.5px 12.5px 8.5px 8.5px; }
@@ -230,18 +230,19 @@ a { color: inherit; text-decoration: none; }
    (The alt link used to fall into an implicit row.) One horizontal
    inset — 20px — for claim, actions and alt alike. */
 .welcome { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto auto auto; padding: calc(var(--safe-t) + 16px) 0 calc(var(--safe-b) + 20px); background-size: cover; background-position: center; color: #fff; }
-.welcome .dots i { background: rgba(255,255,255,.45); }
+.welcome .dots i { background: rgba(255,255,255,.7); }
 .welcome .dots i.on { background: var(--yellow); }
 /* The chip is paper-2 in the light scheme but dark olive in dark mode,
    while .welcome forces its text to #111 — dark-on-dark (1.25:1).
    Pin it to the light pill in both schemes. */
 .welcome .chip { background: #f7e7ae; color: #111; }
-.welcome .claim h1 { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.welcome .claim h1 { color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
+.welcome .btn.ink { background: var(--paper); color: #111111; }
 .welcome .alt { color: #fff; }
 .welcome .hero { display: grid; place-items: center; padding: 8px 0; min-height: 0; }
 .welcome .hero img { max-height: 100%; max-width: 86%; }
 .welcome .claim { text-align: center; padding: 0 20px 20px; display: grid; gap: 12px; }
-.welcome .claim p { font: 400 15px/1.45 var(--f-app); color: rgba(255,255,255,.88); margin: 0; }
+.welcome .claim p { font: 400 15px/1.45 var(--f-app); color: #fff; margin: 0; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
 .welcome .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px; }
 .welcome .alt { text-align: center; font: 600 13px var(--f-app); text-decoration: underline; padding: 16px 0 0; }
 .splash { position: absolute; inset: 0; background: var(--page); color: var(--ink); display: grid; place-items: center; animation: fade 0.3s; }
@@ -318,11 +319,11 @@ select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--line-s
 .allow-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 .allow-row span { display: block; font: 400 12px var(--f-app); color: var(--fg2); }
 .allow-row b { display: block; font: 800 32px/1 var(--f-disp); margin-top: 4px; font-variation-settings: 'wdth' 80; }
-.allow-row em { font: 500 11px/1.4 var(--f-mono); color: var(--fg3); font-style: normal; text-align: right; }
+.allow-row em { font: 500 11px/1.4 var(--f-mono); color: var(--fg2); font-style: normal; text-align: right; white-space: nowrap; align-self: flex-end; }
 .cells { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; margin-top: 10px; }
 .cells i { height: 10px; border-radius: 2px; background: var(--yellow); }
 .cells i.used { background: var(--used); }
-.allow-foot { font: 400 11px var(--f-app); color: var(--fg3); margin-top: 8px; }
+.allow-foot { font: 400 11px var(--f-app); color: var(--fg2); margin-top: 8px; }
 .vault-actions { display: flex; gap: 8px; margin-top: 20px; }
 .vault-actions button { height: 48px; border-radius: 24px; font: 600 15px var(--f-app); cursor: pointer; }
 .vb-main { flex: 1.4; border: 0; background: var(--solid); color: var(--on-solid); }

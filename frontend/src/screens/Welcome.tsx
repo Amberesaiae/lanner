@@ -40,7 +40,7 @@ export function Welcome() {
 
   const s = SLIDES[i]!;
   return (
-    <div className="welcome" style={{ backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,.18), transparent 30%, transparent 52%, rgba(0,0,0,.72) 82%, rgba(0,0,0,.92)), url(${s.scenery})` }}
+    <div className="welcome" style={{ backgroundImage: `url(${s.scenery})` }}
       onPointerDown={(e) => (startX.current = e.clientX)}
       onPointerUp={(e) => {
         if (startX.current == null) return;
