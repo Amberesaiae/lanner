@@ -14,10 +14,10 @@
 .py-fig small { font-size: 26px; color: var(--fg2); letter-spacing: 0; }
 .py-fig em { font: 500 14px var(--f-mono); font-style: normal; color: var(--fg2); margin-left: 6px; letter-spacing: 0; }
 .py-memo { font: 400 14px var(--f-app); color: var(--fg2); margin-top: 8px; }
-.py-sign { margin: 22px 12px 0; padding: 20px 16px; border-radius: 26px; background: var(--yellow); color: var(--ink); }
+.py-sign { margin: 22px 12px 0; padding: 20px 16px; border-radius: 26px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
 .py-sign .step { font: 700 13px var(--f-app); color: var(--deep); }
 .py-sign h2 { margin: 4px 0 0; font: 800 26px/1.1 var(--f-disp); font-variation-settings: 'wdth' 80; }
-.py-wallet { display: flex; align-items: center; gap: 14px; margin-top: 16px; background: var(--paper); border-radius: 20px; padding: 14px; }
+.py-wallet { display: flex; align-items: center; gap: 14px; margin-top: 16px; background: var(--paper-2); border-radius: 20px; padding: 14px; }
 .py-wallet .face { width: 72px; height: 72px; flex: none; }
 .py-wallet .face.empty { border-radius: 50%; border: 2px dashed var(--line-strong); }
 .py-wallet small { display: block; font: 400 12px var(--f-app); color: var(--fg2); }
@@ -40,8 +40,8 @@
 .py-hero .k { font: 600 14px var(--f-app); color: var(--fg2); }
 .py-hero .py-fig { font-size: 56px; margin-top: 4px; }
 .py-card { margin: 22px 12px 0; padding: 20px; border-radius: 24px; background: var(--paper); border: 1px solid var(--line); }
-.py-chip { margin: 12px 12px 0; width: calc(100% - 24px); text-align: left; border: 0; background: var(--yellow); border-radius: 20px; padding: 14px; display: flex; align-items: center; gap: 12px; color: var(--ink); cursor: pointer; font-family: var(--f-app); }
-.py-chip .ring { width: 52px; height: 52px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; flex: none; }
+.py-chip { margin: 12px 12px 0; width: calc(100% - 24px); text-align: left; border: 1px solid var(--line); background: var(--paper); border-radius: 20px; padding: 14px; display: flex; align-items: center; gap: 12px; color: var(--ink); cursor: pointer; font-family: var(--f-app); }
+.py-chip .ring { width: 52px; height: 52px; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; flex: none; }
 .py-chip .ring > span { width: 44px; height: 44px; display: block; }
 .py-chip small { display: block; font: 400 12px var(--f-app); color: var(--deep); }
 .py-chip .mono { display: block; font: 600 14px var(--f-mono); letter-spacing: -0.02em; }
@@ -59,14 +59,14 @@
 .py-paidchip .face { width: 44px; height: 44px; flex: none; }
 .py-paidchip small { display: block; font: 400 12px var(--f-app); color: var(--fg2); }
 .py-paidchip .mono { display: block; font: 600 14px var(--f-mono); letter-spacing: -0.02em; }
-.pr-hero { margin: 20px 12px 0; padding: 24px 20px; border-radius: 28px; background: var(--yellow); text-align: center; }
+.pr-hero { margin: 20px 12px 0; padding: 24px 20px; border-radius: 28px; background: var(--paper); border: 1px solid var(--line); text-align: center; }
 .pr-ver { display: inline-flex; align-items: center; gap: 6px; background: var(--solid); color: var(--on-solid); font: 600 13px var(--f-app); padding: 6px 12px; border-radius: 14px; }
 .pr-hero .py-fig { font-size: 64px; margin-top: 16px; line-height: 1; }
 .pr-hero .py-fig small { font-size: 28px; color: var(--amber-ink); }
 .pr-when { font: 500 13px var(--f-mono); color: var(--deep); margin-top: 4px; letter-spacing: -0.02em; }
 .pr-flow { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; }
 .pr-flow > div { text-align: center; max-width: 120px; }
-.pr-flow .ring { width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; background: var(--paper); display: grid; place-items: center; }
+.pr-flow .ring { width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; }
 .pr-flow .ring > span { width: 52px; height: 52px; display: block; }
 .pr-flow b { display: block; font: 700 12px var(--f-app); margin-top: 6px; overflow-wrap: anywhere; }
 .pr-arrow { width: 34px; border-top: 3px solid var(--ink); position: relative; margin-bottom: 22px; }

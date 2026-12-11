@@ -107,7 +107,7 @@ const theme = {
   '--ck-primary-button-background': '#FFFFFF',
   '--ck-primary-button-color': '#0D0F0E',
   '--ck-primary-button-border-radius': '18px',
-  '--ck-primary-button-hover-background': '#FFF1C2',
+  '--ck-primary-button-hover-background': '#F3F3F0',
   '--ck-secondary-button-background': '#F5C518',
   '--ck-secondary-button-color': '#0D0F0E',
   '--ck-secondary-button-hover-background': '#F7D154',
