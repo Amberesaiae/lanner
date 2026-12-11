@@ -14,7 +14,9 @@ OWNER=$(cast wallet address --private-key "$DEPLOYER_PRIVATE_KEY")
 [ "$(cast chain-id --rpc-url "$RPC")" = "$(cfg chainId)" ] || { echo "RPC is not chain $(cfg chainId)" >&2; exit 1; }
 OUT=${PROOF_FILE:-docs/aevum-proof.tsv}
 units() { cast parse-units "$1" "$(cfg token.decimals)"; }
-inv() { cast keccak "$1"; }
+# Invoice ref = the app's encoding: the id's UTF-8 bytes, right-padded to bytes32 (lanner-domain to_invoice_ref).
+inv() { cast format-bytes32-string "$1"; }
+N=${INVOICE_START:-1001}   # invoice numbers used: N..N+4
 
 # send LABEL KEY_VAR TO SIG ARGS...  (retries: the testnet has stalled before)
 send() {
@@ -38,7 +40,7 @@ expect_revert() {
   printf '%s\trejected\t%s\n' "$label" "$(grep -oE '(custom error|revert)[^"]*' <<<"$out" | head -1)" | tee -a "$OUT.rejections"
 }
 
-STEP=${1:-all}   # all | setup | pay | rotate | check
+STEP=${1:-all}   # all | setup | pay | rotate | pay-after-rotate | check
 if [[ $STEP == check ]]; then echo "chain $(cfg chainId) owner $OWNER router $ROUTER registry $REG identity $IDS token $TOKEN"; exit 0; fi
 if [[ $STEP == all || $STEP == setup ]]; then
   send "fund agent gas (0.01 tQDAY)" DEPLOYER_PRIVATE_KEY "$AGENT_ADDRESS" --value 0.01ether
@@ -50,21 +52,23 @@ if [[ $STEP == all || $STEP == setup ]]; then
     "setIntent(address,uint256,uint256,uint256)" "$AGENT_ADDRESS" "$(units 0.5)" "$(units 1)" "$(( $(date +%s) + 30*86400 ))"
 fi
 if [[ $STEP == all || $STEP == pay ]]; then
-  send "owner pays invoice INV-1 0.10 tUSD8 (approves payee)" DEPLOYER_PRIVATE_KEY "$ROUTER" \
-    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv lanner-INV-1)" "$MERCHANT_ADDRESS" "$(units 0.10)"
-  send "agent pays invoice INV-2 0.25 tUSD8 under intent" AGENT_PRIVATE_KEY "$ROUTER" \
-    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv lanner-INV-2)" "$MERCHANT_ADDRESS" "$(units 0.25)"
+  send "owner pays invoice INV-$N 0.10 tUSD8 (approves payee)" DEPLOYER_PRIVATE_KEY "$ROUTER" \
+    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv INV-$N)" "$MERCHANT_ADDRESS" "$(units 0.10)"
+  send "agent pays invoice INV-$((N+1)) 0.25 tUSD8 under intent" AGENT_PRIVATE_KEY "$ROUTER" \
+    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv INV-$((N+1)))" "$MERCHANT_ADDRESS" "$(units 0.25)"
   expect_revert "agent over per-invoice cap (0.75 > 0.5)" "$AGENT_ADDRESS" "$ROUTER" \
-    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv lanner-INV-3)" "$MERCHANT_ADDRESS" "$(units 0.75)"
-  expect_revert "agent replays paid invoice INV-2" "$AGENT_ADDRESS" "$ROUTER" \
-    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv lanner-INV-2)" "$MERCHANT_ADDRESS" "$(units 0.25)"
+    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv INV-$((N+2)))" "$MERCHANT_ADDRESS" "$(units 0.75)"
+  expect_revert "agent replays paid invoice INV-$((N+1))" "$AGENT_ADDRESS" "$ROUTER" \
+    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv INV-$((N+1)))" "$MERCHANT_ADDRESS" "$(units 0.25)"
   expect_revert "agent pays an unregistered address" "$AGENT_ADDRESS" "$ROUTER" \
-    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv lanner-INV-4)" "$AGENT_ADDRESS" "$(units 0.05)"
+    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv INV-$((N+3)))" "$AGENT_ADDRESS" "$(units 0.05)"
 fi
 if [[ $STEP == all || $STEP == rotate ]]; then
   DIGEST=$(cast call --rpc-url "$RPC" "$REG" "rotationDigest(address,address)(bytes32)" "$MERCHANT_ADDRESS" "$PAYOUT_B_ADDRESS")
   SIG=$(cast wallet sign --no-hash --private-key "$PAYOUT_A_PRIVATE_KEY" "$DIGEST")
   send "payout wallet A signs rotation to wallet B" MERCHANT_PRIVATE_KEY "$REG" "rotate(address,bytes)" "$PAYOUT_B_ADDRESS" "$SIG"
-  send "agent pays invoice INV-5 0.05 tUSD8, lands in wallet B" AGENT_PRIVATE_KEY "$ROUTER" \
-    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv lanner-INV-5)" "$MERCHANT_ADDRESS" "$(units 0.05)"
+fi
+if [[ $STEP == all || $STEP == rotate || $STEP == pay-after-rotate ]]; then
+  send "agent pays invoice INV-$((N+4)) 0.05 tUSD8, lands in wallet B" AGENT_PRIVATE_KEY "$ROUTER" \
+    "pay(address,bytes32,address,uint256)" "$OWNER" "$(inv INV-$((N+4)))" "$MERCHANT_ADDRESS" "$(units 0.05)"
 fi

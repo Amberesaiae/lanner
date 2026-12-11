@@ -6,7 +6,7 @@ Built for the Aevum Builder Challenge #1 (QDay × PQA Labs) on QDay Aevum Testne
 
 - Live demo: https://lanner.nora-gh.workers.dev (demo mode: simulated wallet and chain; add `?scenario=busy` for a populated dashboard)
 - Contracts: deployed and source-verified on the Aevum explorer (addresses below)
-- On-chain proof: 10 transactions on Aevum, listed below with explorer links
+- On-chain proof: 13 transactions on Aevum, listed below with explorer links; payments checked by the Rust CLI
 
 ## Problem
 
@@ -64,7 +64,7 @@ flowchart LR
 
 ## Proof of Aevum usage
 
-Deployed from `0x958232900a32ADcCffe161Fd2cAf744c84B8D306`, source verified on the explorer (Blockscout):
+Deployed from `0x958232900a32ADcCffe161Fd2cAf744c84B8D306`. Source is verified on the explorer (Blockscout), and `lanner verify-contracts` reports a full bytecode match for all three against `contracts/` (solc 0.8.24). The contracts have no owner or admin: anyone can register as a payee, and each owner sets only their own intent.
 
 | Contract | Address |
 |---|---|
@@ -75,27 +75,32 @@ Deployed from `0x958232900a32ADcCffe161Fd2cAf744c84B8D306`, source verified on t
 
 Flows run by `scripts/aevum-proof.sh` on 11 Dec 2026. Every receipt has status 1. Owner = deployer, merchant payee `0xc4a37dF211979D275446e3CB6C1ec67C7EE13D0d`, agent `0x5a7F582bd212Ab4033BC6DE5Ab4091e6B56576C6`, payout wallets A `0x332622c4FFa742327b4245E5c2e0bF844adDA3F8` and B `0xB206860eC178Ad68a180D700977BB482211902fd`.
 
-| # | Step | Transaction |
-|---|---|---|
-| 1 | fund agent gas (0.01 tQDAY) | [`0x68de6e7e…dbaf72`](https://explorer-test.qday.info/tx/0x68de6e7e776e5887546cb73855493f0844cf82a1fcb0df63ca429db3eedbaf72) |
-| 2 | fund merchant gas (0.01 tQDAY) | [`0x513eb3f1…7d1868`](https://explorer-test.qday.info/tx/0x513eb3f174523cd16f972a99623e8bfbf117b7b32a969c421da1a13e517d1868) |
-| 3 | merchant registers payout wallet A | [`0x3906421f…201f16`](https://explorer-test.qday.info/tx/0x3906421fd05a9452dbae54257815e6d0c9e36ef56dd875b3530348c1a2201f16) |
-| 4 | agent registers identity | [`0xbb6e69f4…5403c0`](https://explorer-test.qday.info/tx/0xbb6e69f4225755c9cf200545ec2ec0b54fdeb507b1b385bdb2c031f4475403c0) |
-| 5 | owner approves router for 1 tUSD8 | [`0x9e1e03ec…1faa7e`](https://explorer-test.qday.info/tx/0x9e1e03ec496107271e6efb2edccede87328ab9614efc1c3d5f9f8841f71faa7e) |
-| 6 | owner sets agent intent (0.5/invoice, 1/day, 30d) | [`0xc33d078b…76cbce`](https://explorer-test.qday.info/tx/0xc33d078bee4a3e37857775163747ad63e4801c242912895cca05fbac0876cbce) |
-| 7 | owner pays invoice INV-1 0.10 tUSD8 (approves payee) | [`0x7a32748f…02f207`](https://explorer-test.qday.info/tx/0x7a32748fd235ff8c9409ba708db5076a4c56b29e4a082f09391766d0e102f207) |
-| 8 | agent pays invoice INV-2 0.25 tUSD8 under intent | [`0xbc440d66…053acb`](https://explorer-test.qday.info/tx/0xbc440d663b3ab253df09e2887817d2b105243ce2f54ec65a94a64a107c053acb) |
-| 9 | payout wallet A signs rotation to wallet B | [`0xaee118e2…b730fa`](https://explorer-test.qday.info/tx/0xaee118e27bc8ec1e68eeede9dbc23c6ff08b009b946336bd929a631462b730fa) |
-| 10 | agent pays invoice INV-5 0.05 tUSD8, lands in wallet B | [`0xaa84e6ac…a5a8b4`](https://explorer-test.qday.info/tx/0xaa84e6acffe64610f3a43d3585eff369f7e2536c7c0bc5b5a6c5818daea5a8b4) |
+The last column is `lanner verify-receipt <tx> --contracts contracts` from the Rust CLI: it reads the receipt, decodes the `Paid` event and the invoice id, and checks the router's on-chain code against the source. The first run keyed invoices by a hash, which isn't the app's invoice encoding, so the CLI can't decode those three; the second run (INV-1001, INV-1002, INV-1005) uses the app's encoding and all three verify.
 
-Afterwards wallet A held 0.35 tUSD8 (INV-1 + INV-2) and wallet B held 0.05 tUSD8 (INV-5), though the payer named neither wallet.
+| # | Step | Transaction | CLI |
+|---|---|---|---|
+| 1 | fund agent gas (0.01 tQDAY) | [`0x68de6e7e…dbaf72`](https://explorer-test.qday.info/tx/0x68de6e7e776e5887546cb73855493f0844cf82a1fcb0df63ca429db3eedbaf72) |  |
+| 2 | fund merchant gas (0.01 tQDAY) | [`0x513eb3f1…7d1868`](https://explorer-test.qday.info/tx/0x513eb3f174523cd16f972a99623e8bfbf117b7b32a969c421da1a13e517d1868) |  |
+| 3 | merchant registers payout wallet A | [`0x3906421f…201f16`](https://explorer-test.qday.info/tx/0x3906421fd05a9452dbae54257815e6d0c9e36ef56dd875b3530348c1a2201f16) |  |
+| 4 | agent registers identity | [`0xbb6e69f4…5403c0`](https://explorer-test.qday.info/tx/0xbb6e69f4225755c9cf200545ec2ec0b54fdeb507b1b385bdb2c031f4475403c0) |  |
+| 5 | owner approves router for 1 tUSD8 | [`0x9e1e03ec…1faa7e`](https://explorer-test.qday.info/tx/0x9e1e03ec496107271e6efb2edccede87328ab9614efc1c3d5f9f8841f71faa7e) |  |
+| 6 | owner sets agent intent (0.5/invoice, 1/day, 30d) | [`0xc33d078b…76cbce`](https://explorer-test.qday.info/tx/0xc33d078bee4a3e37857775163747ad63e4801c242912895cca05fbac0876cbce) |  |
+| 7 | owner pays invoice 0.10 tUSD8 (first run, hashed invoice key) | [`0x7a32748f…02f207`](https://explorer-test.qday.info/tx/0x7a32748fd235ff8c9409ba708db5076a4c56b29e4a082f09391766d0e102f207) |  |
+| 8 | agent pays invoice 0.25 tUSD8 under intent (first run, hashed invoice key) | [`0xbc440d66…053acb`](https://explorer-test.qday.info/tx/0xbc440d663b3ab253df09e2887817d2b105243ce2f54ec65a94a64a107c053acb) |  |
+| 9 | payout wallet A signs rotation to wallet B | [`0xaee118e2…b730fa`](https://explorer-test.qday.info/tx/0xaee118e27bc8ec1e68eeede9dbc23c6ff08b009b946336bd929a631462b730fa) |  |
+| 10 | agent pays invoice 0.05 tUSD8 after rotation, lands in wallet B (first run, hashed invoice key) | [`0xaa84e6ac…a5a8b4`](https://explorer-test.qday.info/tx/0xaa84e6acffe64610f3a43d3585eff369f7e2536c7c0bc5b5a6c5818daea5a8b4) |  |
+| 11 | owner pays invoice INV-1001 0.10 tUSD8 (approves payee) | [`0x627f7bc4…412d06`](https://explorer-test.qday.info/tx/0x627f7bc473067b60627e047d39818b3774cbab0fb343f820dddcd4f6f7412d06) | verified |
+| 12 | agent pays invoice INV-1002 0.25 tUSD8 under intent | [`0xee1d2f6d…8f8387`](https://explorer-test.qday.info/tx/0xee1d2f6d86ec479edb016e3d61eaa07bf33d271c65dedc711280db87b68f8387) | verified |
+| 13 | agent pays invoice INV-1005 0.05 tUSD8, lands in wallet B | [`0xf92fab54…946d81`](https://explorer-test.qday.info/tx/0xf92fab54759df3488cb4c8281097c6593febb69deda70768855b4acc40946d81) | verified |
+
+Afterwards wallet A held 0.35 tUSD8 (the two payments before rotation) and wallet B held 0.45 tUSD8 (every payment after it), though the payer never named either wallet.
 
 The script also checks that the router refuses bad agent payments, by simulating them against the live contracts (`eth_call`, no transaction sent):
 
 | Attempt | Result |
 |---|---|
 | agent over per-invoice cap (0.75 > 0.5) | `reverted: ExceedsPerInvoiceCap(750000 [7.5e5], 500000 [5e5])` |
-| agent replays paid invoice INV-2 | `reverted: InvoiceAlreadyPaid` |
+| agent replays paid invoice INV-1002 | `reverted: InvoiceAlreadyPaid` |
 | agent pays an unregistered address | `reverted: PayeeNotRegistered` |
 
 ## Setup
@@ -118,7 +123,7 @@ Environment variables (names only; see `frontend/.env.example` for every app set
 | Where | Variables |
 |---|---|
 | Deploy (`contracts/script/Deploy.s.sol`) | `RPC_URL`, `DEPLOYER_PRIVATE_KEY`, `TOKEN`, `VERIFIER_URL` |
-| Proof script | `DEPLOYER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `AGENT_ADDRESS`, `MERCHANT_PRIVATE_KEY`, `MERCHANT_ADDRESS`, `PAYOUT_A_PRIVATE_KEY`, `PAYOUT_A_ADDRESS`, `PAYOUT_B_ADDRESS`, optional `RPC_URL`, `AGENT_METADATA_URI` |
+| Proof script | `DEPLOYER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `AGENT_ADDRESS`, `MERCHANT_PRIVATE_KEY`, `MERCHANT_ADDRESS`, `PAYOUT_A_PRIVATE_KEY`, `PAYOUT_A_ADDRESS`, `PAYOUT_B_ADDRESS`, optional `RPC_URL`, `AGENT_METADATA_URI`, `INVOICE_START` |
 | App, chain mode | `VITE_DATA_SOURCE=chain`, `VITE_RPC_URL`, `VITE_TOKEN_ADDRESS`, `VITE_ROUTER_ADDRESS`, `VITE_PAYEE_REGISTRY_ADDRESS`, `VITE_IDENTITY_REGISTRY_ADDRESS`, `VITE_DEPLOY_BLOCK` |
 | Worker secrets | `SESSION_SECRET`, `GROQ_API_KEY`, `GEMINI_API_KEY`; optional `GROQ_MODEL`, `GROQ_URL`, `GEMINI_MODEL`, `GEMINI_BASE_URL`, `INTAKE_PER_MIN` |
 
