@@ -1,23 +1,67 @@
-# Demo script (about 3 minutes)
+# Lanner — demo video script (about 2:45)
 
-Use demo mode for a rehearsal (`?scenario=fresh`), or chain mode on Aevum for the real thing. Every number below comes from the app, nothing is staged in slides.
+Record on `https://lanner.nora-gh.workers.dev/?scenario=busy` (no login needed) plus one browser tab on the explorer.
+Speak slowly. One idea per scene. Show, then say.
 
-| Time | Show | Say |
-|---|---|---|
-| 0:00 | Welcome carousel | "Invoice fraud starts with one email: *we changed our bank details*. SpritePay makes that email powerless, even for an AI agent." |
-| 0:15 | Create account → ConnectKit picker → Setup | "Connect a wallet, name the business. The agent gets its own key, and it can do only what I sign next." |
-| 0:35 | Limits sheet → Sign | "500 per invoice, 2,000 a day, 30 days. Two transactions: an allowance and an on-chain intent. I can pause or revoke any time." |
-| 0:55 | Home → **Get started** card → *Try the fraud check* → paste the fraud email | "Here is the scam email. Changed bank details, urgency, *keep this between us*, and a line aimed at the AI. All four are flagged, and the wallet in it is only a claim." |
-| 1:20 | Invoices → the held one → **Review** ("Looks the same. It isn't.") | "The router has no destination parameter. It can only pay the wallet the payee registered. The two addresses look alike, and the middle is different." |
-| 1:40 | Pay sheet: *Checked on the chain* | "Before I sign, the chain dry-runs the payment and names the exact wallet. The button only arms when it's the registered one." |
-| 2:00 | A routine invoice from a known payee → **Paid by agent** | "Known payee, inside limits: the agent dry-runs it and pays on its own, with its own key and gas." |
-| 2:20 | Receipt → **Share** | "Anyone can verify this from the chain without logging in." |
-| 2:35 | Agent → Pause | "One tap and every payment needs a person again." |
-| 2:45 | Explorer tab: verified contracts | "Three verified contracts on Aevum, a conformance suite that holds the app to them, and an end-to-end browser test on real contracts." |
+---
 
-## Before going on stage
+## 0:00–0:15 · The hook
+**Screen:** Welcome screen with the mascot.
 
-- `npm run smoke:chain` passes on the machine you present from.
-- Deployer and owner wallets have tQDAY; the owner has tUSD8.
-- Vercel deployment protection is **off** for the public URL.
-- A second browser profile is ready as the payee, if you show the invite live.
+> "Small businesses in Ghana pay dozens of supplier bills a month, and AI agents can now pay them automatically.
+> But would you hand a robot your bank account? Neither would I.
+> Lanner lets an AI agent pay your bills, but only within limits that live on the blockchain, where the agent can't break them."
+
+## 0:15–0:45 · The owner sets the rules
+**Screen:** Log in → Agent screen. Point at per-invoice cap, daily cap, expiry.
+
+> "I'm the owner. I tell my agent: at most 0.5 tUSD8 per invoice, 1 per day, and this permission expires next month.
+> These aren't settings in an app. They're written into a smart contract on Aevum, so even if the agent is hacked or confused, the chain says no."
+
+**Cut to explorer:** the verified IdentityRegistry contract.
+> "Here it is on Aevum's explorer, verified source code."
+
+## 0:45–1:15 · A normal bill gets paid
+**Screen:** Invoices → open one under the cap → Review → Pay → the yellow "Sent" screen.
+
+> "An invoice arrives. Lanner reads it, checks it against my rules, and pays it in tUSD8.
+> Every payment has a receipt anyone can check."
+
+**Show** the public receipt and its explorer link.
+
+## 1:15–1:40 · The chain says NO
+**Screen:** An invoice over the cap → blocked reason shown.
+
+> "Now a bill for more than my limit. The agent can't pay it. Not because the app hid a button, but because the contract rejects it.
+> We tested that on the real testnet: our proof file lists 13 real transactions and the rejections."
+
+**Flash** `docs/aevum-proof.tsv` for 2 seconds.
+
+## 1:40–2:15 · The payee is protected too (the quantum-safe part)
+**Screen:** Payee link `/pay/INV-1010/status` → "Add quantum-safe confirmation" → proof id → back to owner's Review: "Quantum-safe confirmation verified".
+
+> "The biggest invoice scam is: 'we changed our bank details, pay this new wallet.'
+> In Lanner the supplier registers their payout wallet on-chain, and the new router refuses to pay if it changed.
+> And because Aevum is built for the quantum era, the supplier can also sign their wallet with ML-DSA, a post-quantum signature, compiled from Rust to WebAssembly and checked right here in the browser.
+> In this demo the on-chain record is simulated; the contract for it is written and tested."
+
+## 2:15–2:35 · Under the hood (fast)
+**Screen:** `/contracts` page, then a quick scroll of the repo README.
+
+> "Under the hood: three verified contracts on Aevum, a Rust engine whose one policy runs on-chain, on our server and in the browser, and over 500 automated tests.
+> It works in light and dark mode, with no login needed to try it."
+
+## 2:35–2:45 · Close
+**Screen:** Home screen with the yellow vault card and the mascot.
+
+> "Lanner: let AI pay your bills, with limits it can't break.
+> Try it now at lanner.nora-gh.workers.dev."
+
+---
+
+## Recording tips
+- 1080p, browser zoom 110%, hide bookmarks. Phone-width window (about 420px) looks best.
+- Rehearse the clicks once. Cut out every pause longer than a second.
+- Captions help judges watching without sound.
+- Do NOT claim real money, mainnet, or that the quantum proof is anchored on-chain. Honesty scores.
+- If the Worker is redeployed first, you can also say "the live site runs the same Rust policy."
