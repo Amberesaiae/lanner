@@ -9,6 +9,7 @@ import { Loading, useToast } from '../ui/shell';
 import { useApp } from '../state/app';
 import { invoiceById } from '../state/selectors';
 import { reviewModel } from '../state/review';
+import { PqBadge } from '../pq/ui';
 import { dayShort, short } from '../domain/format';
 
 /** The hero screen: verdict → evidence → action. What it says depends on why the agent stopped. */
@@ -63,6 +64,7 @@ export function Review() {
             <div className="a num">{fmt.amount(inv.amount)}<small>due {dayShort(inv.dueAt)}</small></div>
           </div>
         </Group>
+        {registeredWallet && <PqBadge payee={inv.payee} wallet={registeredWallet} />}
       </div>
 
       {held && m.wallets && (

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Contracts } from './screens/Contracts';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './state/app';
 import type { Services } from './services';
@@ -50,6 +51,7 @@ export function Routing() {
       <Route path="/pay/:id/status" element={<Tracker />} />
       <Route path="/pay/:id/paid" element={<Paid />} />
       <Route path="/receipt/:hash" element={<PublicReceipt />} />
+      <Route path="/contracts" element={<Contracts />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

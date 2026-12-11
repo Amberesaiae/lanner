@@ -14,6 +14,7 @@ import { HOLD_LINE } from '../domain/copy';
 import { short } from '../domain/format';
 import { sameAddress } from '../domain/invoice';
 import type { Address } from '../domain/types';
+import { PqConfirm } from '../pq/ui';
 
 /** "I'm getting paid": paste a link or invoice code. */
 export function PayEntry() {
@@ -224,6 +225,7 @@ export function Tracker() {
       </div>
       <div className="py-card"><Stepper steps={steps.map((s, n) => ({ ...s, n: n + 1 }))} /></div>
       {identity && <PendingChange invite={invite} status={status} identity={identity} />}
+      {identity && <PqConfirm payee={identity} payoutWallet={payTo} nonce={status.chain.nonce} />}
       <button className="py-chip" aria-label={`${chip}. Pays to your wallet: ${payTo}. Copy address`} onClick={() => navigator.clipboard?.writeText(payTo).catch(() => undefined)}>
         <span className="ring"><span><WalletFace seed={payTo} size="100%" /></span></span>
         <span><small>Pays to your wallet</small><span className="mono" style={{ wordBreak: 'break-all' }}>{payTo}</span></span>

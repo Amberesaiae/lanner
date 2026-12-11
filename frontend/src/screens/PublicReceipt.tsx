@@ -11,6 +11,7 @@ import { fromInvoiceRef, sameAddress } from '../domain/invoice';
 import { dayTime, short } from '../domain/format';
 import type { Hex, PaymentReceipt, WalletEvent } from '../domain/types';
 import { copyText } from '../lib/hooks';
+import { PqBadge } from '../pq/ui';
 
 /** Anyone can open this: it is read from the chain by transaction hash, no login, no app data. */
 export function PublicReceipt() {
@@ -67,8 +68,9 @@ export function PublicReceipt() {
         <div><span>Transaction</span><b className="mono">{short(r.txHash)}
           <button aria-label="Copy transaction hash" onClick={async () => toast.say((await copyText(r.txHash)) ? 'Transaction hash copied' : 'Copy failed')}><Icon name="copy" size={16} /><span>Copy</span></button></b></div>
         {(r as PaymentReceipt & { blockNumber?: bigint | number }).blockNumber != null && <div><span>Block</span><b className="mono">#{String((r as PaymentReceipt & { blockNumber?: bigint | number }).blockNumber)}</b></div>}
-        <div><span>Network</span><b>{app.services.config.network.name} · chain {app.services.config.network.chainId}</b></div>
+        <div><span>Network</span><b>{app.services.config.network.name} · chain {app.services.config.network.chainId} · <Link to="/contracts" className="linkish">Contracts</Link></b></div>
       </div>
+      <PqBadge payee={r.payee} wallet={r.wallet} />
       <div className="pr-actions">
         {explorer ? <a className="open" href={explorer} target="_blank" rel="noreferrer">Open in explorer ↗</a> : <a className="open" href={here}>View receipt on Lanner ↗</a>}
         <button className="cp" aria-label="Copy receipt link" onClick={copyLink}><Icon name="copy" size={20} /><span>Copy link</span></button>

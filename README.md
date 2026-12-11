@@ -52,7 +52,7 @@ flowchart LR
 | `worker/` | The Cloudflare Worker behind the live demo: policy API on the Rust rules compiled to WASM, email intake, D1 audit log |
 | `crates/` | The Rust engine: wire types, hold rules, chain adapter, sign-in, storage, intake, post-quantum payee confirmation, Axum server |
 | `scripts/aevum-proof.sh` | Reruns the on-chain flows below and records every transaction |
-| `docs/` | Architecture, threat model, privacy note, deploy guide, audit scope, demo script |
+| `docs/` | Architecture, threat model, privacy note, deploy guide, audit scope, demo script, [roadmap and business](docs/business.md) |
 
 ### Rust engine crates
 

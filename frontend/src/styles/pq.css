@@ -1,0 +1,19 @@
+/* Quantum-safe confirmation of payee (src/pq). Theme tokens only; yellow is an accent, never a status colour. */
+.pq-card { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 14px 0 0; background: var(--paper); color: var(--ink); }
+.pq-card h3 { margin: 0 0 4px; font-size: 15px; }
+.pq-card p { margin: 6px 0; color: var(--quiet); font-size: 13px; line-height: 1.45; }
+.pq-card .btn { margin-top: 10px; min-height: 44px; }
+.pq-id { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; word-break: break-all; color: var(--ink); background: var(--paper-2); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+.pq-tag { display: inline-block; font-size: 11px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 8px; margin-left: 6px; color: var(--quiet); vertical-align: middle; }
+.pq-badge { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 12px 0; min-height: 44px; box-sizing: border-box; background: var(--paper); color: var(--ink); font-size: 13px; }
+.pq-badge .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; border: 2px solid var(--line-strong); }
+.pq-badge.ok .dot { background: var(--yellow); border-color: var(--ink); }
+.pq-badge.bad { border-color: var(--ink); }
+.pq-badge.bad .dot { background: var(--ink); border-color: var(--ink); }
+.pq-badge b { display: block; }
+.pq-badge small { display: block; color: var(--quiet); margin-top: 2px; line-height: 1.4; }
+.pq-contracts { list-style: none; padding: 0; margin: 12px 0; }
+.pq-contracts li { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.pq-contracts .mono { word-break: break-all; font-size: 12px; }
+.pq-contracts a, .pq-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; }
+.pq-contracts small { display: block; color: var(--quiet); }
