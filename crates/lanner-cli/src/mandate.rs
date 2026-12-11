@@ -84,7 +84,7 @@ pub fn mandate_json(r: &Read) -> Value {
     let expiry_secs = i.expiry / 1000;
     let status = if r.paused {
         "paused"
-    } else if expiry_secs <= r.now_secs {
+    } else if r.now_secs > expiry_secs {
         "expired"
     } else {
         "active"

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://eips.ethereum.org/assets/eip-7730/erc7730-v1.schema.json",
+  "context": {
+    "$id": "Lanner PayeeRegistry rotation approval",
+    "eip712": {
+      "deployments": [
+        {
+          "chainId": 44005,
+          "address": "0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed"
+        }
+      ],
+      "domain": {
+        "name": "PayeeRegistry",
+        "version": "1",
+        "chainId": 44005,
+        "verifyingContract": "0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed"
+      },
+      "schemas": [
+        {
+          "primaryType": "Rotate",
+          "types": {
+            "EIP712Domain": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "version",
+                "type": "string"
+              },
+              {
+                "name": "chainId",
+                "type": "uint256"
+              },
+              {
+                "name": "verifyingContract",
+                "type": "address"
+              }
+            ],
+            "Rotate": [
+              {
+                "name": "payee",
+                "type": "address"
+              },
+              {
+                "name": "newWallet",
+                "type": "address"
+              },
+              {
+                "name": "nonce",
+                "type": "uint256"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Lanner",
+    "info": {
+      "legalName": "Lanner (hackathon project, unaudited)",
+      "url": "https://lanner.nora-gh.workers.dev"
+    }
+  },
+  "display": {
+    "formats": {
+      "Rotate": {
+        "intent": "Move payouts from this wallet to a new wallet",
+        "fields": [
+          {
+            "path": "payee",
+            "label": "Payee whose payouts move",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          },
+          {
+            "path": "newWallet",
+            "label": "Move payouts to",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          },
+          {
+            "path": "nonce",
+            "label": "Rotation number",
+            "format": "raw"
+          }
+        ],
+        "required": [
+          "payee",
+          "newWallet"
+        ]
+      }
+    }
+  }
+}

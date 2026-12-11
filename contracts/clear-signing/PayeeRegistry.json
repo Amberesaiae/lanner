@@ -1,0 +1,245 @@
+{
+  "$schema": "https://eips.ethereum.org/assets/eip-7730/erc7730-v1.schema.json",
+  "context": {
+    "$id": "Lanner PayeeRegistry",
+    "contract": {
+      "deployments": [
+        {
+          "chainId": 44005,
+          "address": "0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed"
+        }
+      ],
+      "abi": [
+        {
+          "type": "function",
+          "name": "finalizeRecovery",
+          "inputs": [
+            {
+              "name": "payee",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "register",
+          "inputs": [
+            {
+              "name": "payoutWallet",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "requestRecovery",
+          "inputs": [
+            {
+              "name": "payee",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "newWallet",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "rotate",
+          "inputs": [
+            {
+              "name": "newWallet",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "signature",
+              "type": "bytes",
+              "internalType": "bytes"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "vetoRecovery",
+          "inputs": [
+            {
+              "name": "payee",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Lanner",
+    "info": {
+      "legalName": "Lanner (hackathon project, unaudited)",
+      "url": "https://lanner.nora-gh.workers.dev"
+    }
+  },
+  "display": {
+    "formats": {
+      "register(address payoutWallet)": {
+        "intent": "Register your payout wallet",
+        "fields": [
+          {
+            "path": "payoutWallet",
+            "label": "Payout wallet",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "payoutWallet"
+        ]
+      },
+      "rotate(address newWallet,bytes signature)": {
+        "intent": "Change your payout wallet",
+        "fields": [
+          {
+            "path": "newWallet",
+            "label": "New payout wallet",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          },
+          {
+            "path": "signature",
+            "label": "Approval signed by current wallet",
+            "format": "raw"
+          }
+        ],
+        "required": [
+          "newWallet"
+        ],
+        "excluded": []
+      },
+      "requestRecovery(address payee,address newWallet)": {
+        "intent": "Start 72h payout-wallet recovery",
+        "fields": [
+          {
+            "path": "payee",
+            "label": "Payee",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          },
+          {
+            "path": "newWallet",
+            "label": "New payout wallet (after 72h unless vetoed)",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "payee",
+          "newWallet"
+        ]
+      },
+      "vetoRecovery(address payee)": {
+        "intent": "Veto payout-wallet recovery",
+        "fields": [
+          {
+            "path": "payee",
+            "label": "Payee",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "payee"
+        ]
+      },
+      "finalizeRecovery(address payee)": {
+        "intent": "Finish payout-wallet recovery",
+        "fields": [
+          {
+            "path": "payee",
+            "label": "Payee",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "payee"
+        ]
+      }
+    }
+  }
+}

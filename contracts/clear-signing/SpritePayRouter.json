@@ -1,0 +1,302 @@
+{
+  "$schema": "https://eips.ethereum.org/assets/eip-7730/erc7730-v1.schema.json",
+  "context": {
+    "$id": "Lanner SpritePayRouter",
+    "contract": {
+      "deployments": [
+        {
+          "chainId": 44005,
+          "address": "0x5CD6c7332Ef056675b4de053eA419bC9311dC15d"
+        }
+      ],
+      "abi": [
+        {
+          "type": "function",
+          "name": "approvePayee",
+          "inputs": [
+            {
+              "name": "payee",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "clearIntent",
+          "inputs": [],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "pause",
+          "inputs": [],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "pay",
+          "inputs": [
+            {
+              "name": "owner",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "invoiceId",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "payee",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "amount",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "revokePayee",
+          "inputs": [
+            {
+              "name": "payee",
+              "type": "address",
+              "internalType": "address"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "setIntent",
+          "inputs": [
+            {
+              "name": "agent",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "maxPerInvoice",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "maxPerDay",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "expiry",
+              "type": "uint256",
+              "internalType": "uint256"
+            }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "unpause",
+          "inputs": [],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "owner": "Lanner",
+    "info": {
+      "legalName": "Lanner (hackathon project, unaudited)",
+      "url": "https://lanner.nora-gh.workers.dev"
+    },
+    "constants": {
+      "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "tokenSymbol": "tUSD8",
+      "tokenDecimals": 6
+    }
+  },
+  "display": {
+    "formats": {
+      "pay(address owner,bytes32 invoiceId,address payee,uint256 amount)": {
+        "intent": "Pay invoice",
+        "fields": [
+          {
+            "path": "invoiceId",
+            "label": "Invoice ID (ASCII, zero-padded bytes32)",
+            "format": "raw"
+          },
+          {
+            "path": "amount",
+            "label": "Amount",
+            "format": "tokenAmount",
+            "params": {
+              "token": "$.metadata.constants.token"
+            }
+          },
+          {
+            "path": "payee",
+            "label": "Payee (paid to their registered payout wallet)",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          },
+          {
+            "path": "owner",
+            "label": "Paying business",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "invoiceId",
+          "amount",
+          "payee",
+          "owner"
+        ]
+      },
+      "setIntent(address agent,uint256 maxPerInvoice,uint256 maxPerDay,uint256 expiry)": {
+        "intent": "Let an agent pay invoices",
+        "fields": [
+          {
+            "path": "agent",
+            "label": "Agent",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          },
+          {
+            "path": "maxPerInvoice",
+            "label": "Max per invoice",
+            "format": "tokenAmount",
+            "params": {
+              "token": "$.metadata.constants.token"
+            }
+          },
+          {
+            "path": "maxPerDay",
+            "label": "Max per day (UTC)",
+            "format": "tokenAmount",
+            "params": {
+              "token": "$.metadata.constants.token"
+            }
+          },
+          {
+            "path": "expiry",
+            "label": "Allowed until",
+            "format": "date",
+            "params": {
+              "encoding": "timestamp"
+            }
+          }
+        ],
+        "required": [
+          "agent",
+          "maxPerInvoice",
+          "maxPerDay",
+          "expiry"
+        ]
+      },
+      "clearIntent()": {
+        "intent": "Stop the agent paying invoices",
+        "fields": []
+      },
+      "pause()": {
+        "intent": "Pause all invoice payments",
+        "fields": []
+      },
+      "unpause()": {
+        "intent": "Resume invoice payments",
+        "fields": []
+      },
+      "approvePayee(address payee)": {
+        "intent": "Let the agent pay this payee",
+        "fields": [
+          {
+            "path": "payee",
+            "label": "Payee",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "payee"
+        ]
+      },
+      "revokePayee(address payee)": {
+        "intent": "Stop the agent paying this payee",
+        "fields": [
+          {
+            "path": "payee",
+            "label": "Payee",
+            "format": "addressName",
+            "params": {
+              "types": [
+                "eoa",
+                "wallet",
+                "contract"
+              ],
+              "sources": [
+                "local",
+                "ens"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "payee"
+        ]
+      }
+    }
+  }
+}
