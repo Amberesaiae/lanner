@@ -52,6 +52,28 @@ flowchart LR
 | `worker/` | The Cloudflare Worker behind the live demo: policy API on the Rust rules compiled to WASM, email intake, D1 audit log |
 | `crates/` | The Rust engine: wire types, hold rules, chain adapter, sign-in, storage, intake, post-quantum payee confirmation, Axum server |
 | `scripts/aevum-proof.sh` | Reruns the on-chain flows below and records every transaction |
+
+### Rust engine crates
+
+| Crate | Role |
+|---|---|
+| `lanner-types` | Wire types shared by every crate: newtypes, camelCase serde, amounts as decimal strings |
+| `lanner-policy` | Hold rules (`decide`) and the router's pay guards, pure, in integer minor units |
+| `lanner-policy-wasm` | wasm32 build of `lanner-policy` that the Cloudflare Worker calls, JSON in and JSON out |
+| `lanner-domain` | Reconciliation, invoice refs, email intake rules, address diffs, notice codes |
+| `lanner-chain` | Read and write port over the deployed contracts (alloy), Aevum or Anvil, plus the in-memory ledger |
+| `lanner-store` | Optimistic-concurrency store and the hash-chained audit log, with in-memory and SQLite/D1 backends |
+| `lanner-auth` | Sign-in: SIWE (EIP-4361) messages verified for EOAs and ERC-1271 contract wallets, single-use nonces, HMAC session tokens |
+| `lanner-server` | Axum server for local and Docker runs, serving the same routes as the Worker |
+| `lanner-pq` | Post-quantum payee confirmation with ML-DSA-65 (FIPS 204) signatures |
+| `lanner-verify` | Receipts from raw logs, deployed bytecode against this source, and the audit hash chain |
+| `lanner-cli` | The `lanner` command: evaluate, reconcile, verify receipts/contracts/audit, `pq`, and `lanner agent run-once` |
+| `lanner-abi` | `alloy::sol!` bindings for the contracts from pinned ABIs, and revert decoding |
+| `lanner-agent` | One agent pass: read the chain, record outside payments, re-judge, dry-run, pay; the agent signer signs only `pay` and its own identity registration |
+| `lanner-intake` | The `/api/intake` model step: Groq first, one Gemini retry, typed status mapping |
+
+`cargo test --workspace` passes 309+ tests.
+
 | `docs/` | Architecture, threat model, deploy guide, audit scope, demo script |
 
 ## Core flows
@@ -136,6 +158,11 @@ TOKEN=$(jq -r .token.address ../deployments/44005.json) forge script script/Depl
   --verify --verifier blockscout --verifier-url "$VERIFIER_URL"
 cd .. && ./scripts/aevum-proof.sh check && ./scripts/aevum-proof.sh all
 ```
+
+## Known limits
+
+- **Router v2 `payTo` isn't deployed.** The deployed router has no `payTo(expectedWallet)`, so the agent checks the destination itself: it dry-runs the payment and refuses to sign if the registered wallet differs from the one it judged.
+- **No KMS signer.** The agent signs with a local key; a key-management-service signer isn't built.
 
 ## Live demo status
 
