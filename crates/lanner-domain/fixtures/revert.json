@@ -1,0 +1,106 @@
+[
+ {
+  "code": "IntentNotFound",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "IntentExpired",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "NotAuthorized",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "OwnerPaused",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "PayeeNotRegistered",
+  "out": "unregistered"
+ },
+ {
+  "code": "ZeroAmount",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "ExceedsPerInvoiceCap",
+  "out": "over-limit"
+ },
+ {
+  "code": "ExceedsDailyCap",
+  "out": "daily-cap"
+ },
+ {
+  "code": "InvoiceAlreadyPaid",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "TransferFailed",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "ZeroAddress",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "AlreadyRegistered",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "NotRegistered",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "InvalidSignature",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "NoPendingRecovery",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "RecoveryTooEarly",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "NotCurrentWallet",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "AgentNotFound",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "PayeeNotApproved",
+  "out": "new-payee"
+ },
+ {
+  "code": "NotPayee",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "RecoveryPending",
+  "out": "recovery-pending"
+ },
+ {
+  "code": "InsufficientAllowance",
+  "out": "funds"
+ },
+ {
+  "code": "InsufficientBalance",
+  "out": "funds"
+ },
+ {
+  "code": "Nope",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "",
+  "out": "agent-inactive"
+ },
+ {
+  "code": "exceedsDailyCap",
+  "out": "agent-inactive"
+ }
+]

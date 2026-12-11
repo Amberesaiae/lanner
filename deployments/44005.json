@@ -1,0 +1,35 @@
+{
+  "chainId": 44005,
+  "network": {
+    "name": "QDay Aevum Testnet",
+    "nativeSymbol": "tQDAY",
+    "rpcUrl": "https://rpc-test.qday.info",
+    "explorerUrl": "https://explorer-test.qday.info",
+    "verifierUrl": "https://explorer-test.qday.info/api"
+  },
+  "demoUrl": "https://lanner.nora-gh.workers.dev",
+  "deployer": "0x958232900a32ADcCffe161Fd2cAf744c84B8D306",
+  "deployBlock": 5374957,
+  "token": {
+    "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "symbol": "tUSD8",
+    "decimals": 6
+  },
+  "contracts": {
+    "payeeRegistry": "0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed",
+    "router": "0x5CD6c7332Ef056675b4de053eA419bC9311dC15d",
+    "identityRegistry": "0xC3c723dD4873A60f52c33C4179dD9906097D95a8"
+  },
+  "txs": {
+    "payeeRegistry": "0xdd6df55b8b1c058f9c4f00f31a11ff439e2fe8f66fda17eae9b3a342f157149c",
+    "router": "0xeddda192f7e3243a2dfddf65a3342652600437e04d844f62d52b40e9b7bc35ee",
+    "identityRegistry": "0x53a2bbc71753b7cfdf4089c1fe1cbf9a12a2a80147ba363d41a5879407f1f679"
+  },
+  "compiler": {
+    "solc": "0.8.24",
+    "evmVersion": "paris",
+    "optimizerRuns": 200,
+    "tool": "forge script contracts/script/Deploy.s.sol"
+  },
+  "verified": "blockscout"
+}

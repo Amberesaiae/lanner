@@ -2,6 +2,7 @@ import { handleSchedule } from '@vercel/schedules';
 import { createPublicClient, http, parseEther } from 'viem';
 import { ViemChain } from '../../src/adapters/chain/viem';
 import { toViemChain } from '../../src/adapters/chain/wallets';
+import { serverNetwork } from '../../server/config';
 import { getDb } from '../../server/db';
 import { log } from '../../server/http';
 import { agentWallet } from '../../server/agent/signer';
@@ -19,7 +20,7 @@ export const POST = handleSchedule(async (meta) => {
   // At most one recorded run per scheduled occurrence: deliveries can repeat, but a failed one is retried.
   if (!(await startRun(db, meta.executionId))) { log('agent.run.duplicate', { executionId: meta.executionId }); return; }
 
-  const network = { chainId: Number(process.env.CHAIN_ID ?? process.env.VITE_CHAIN_ID ?? 44005), name: process.env.CHAIN_NAME ?? 'Aevum Testnet', nativeSymbol: process.env.NATIVE_SYMBOL ?? 'tQDAY', rpcUrl: env('RPC_URL') };
+  const network = { ...serverNetwork(), rpcUrl: env('RPC_URL') };
   const publicClient = createPublicClient({ chain: toViemChain(network), transport: http(network.rpcUrl) });
   const addresses = { token: env('TOKEN_ADDRESS') as `0x${string}`, router: env('ROUTER_ADDRESS') as `0x${string}`, payeeRegistry: env('PAYEE_REGISTRY_ADDRESS') as `0x${string}`, identityRegistry: process.env.IDENTITY_REGISTRY_ADDRESS as `0x${string}` | undefined };
   const deployBlock = BigInt(process.env.DEPLOY_BLOCK ?? 0);

@@ -4,11 +4,13 @@
 // - POST /api/router-guard  -> on-chain router guard mirror (read-only check)
 // - GET  /api/audit?limit=  -> recent audit-log rows (hash-chained)
 // - GET  /api/healthz       -> liveness
+// - POST /api/intake        -> email -> invoice draft (Groq, Gemini fallback; signed-in only, see intake.ts)
 // Every decision is appended to D1 `lanner` (audit_log), hash-chained to the
 // previous row. No private keys live here: signing stays client-side
 // (ConnectKit/wallet); this Worker never signs and never holds AGENT_PRIVATE_KEY.
 
-import { decide, routerGuard, type DecideInput, type RouterInput } from "./policy";
+import { decide, routerGuard, type DecideInput, type RouterInput } from "./policy-wasm.ts";
+import { handleIntake, type IntakeEnv } from "./intake";
 
 // Minimal Workers runtime shapes (no @cloudflare/workers-types dependency).
 interface D1Prepared {
@@ -28,7 +30,7 @@ interface R2Bucket {
   put(key: string, value: unknown): Promise<unknown>;
 }
 
-interface Env {
+interface Env extends IntakeEnv {
   DB: D1Database;
   MEDIA: R2Bucket;
   ASSETS: Fetcher;
@@ -107,6 +109,8 @@ export default {
       ).bind(limit).all();
       return json({ rows: rows.results });
     }
+
+    if (url.pathname === "/api/intake" && request.method === "POST") return handleIntake(request, env);
 
     if (url.pathname.startsWith("/api/")) {
       return json({ error: "not found" }, 404);

@@ -1,0 +1,4146 @@
+{
+ "parse": [
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ".",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "0",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "0.00",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "-1",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "abc",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1.2.3",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1.1234567",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "12.5",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1,000",
+   "decimals": 0,
+   "out": "1000"
+  },
+  {
+   "input": ".5",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "5.",
+   "decimals": 0,
+   "out": "5"
+  },
+  {
+   "input": " 7 ",
+   "decimals": 0,
+   "out": "7"
+  },
+  {
+   "input": " 7﻿",
+   "decimals": 0,
+   "out": "7"
+  },
+  {
+   "input": "7",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1e3",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "+1",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "0x10",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "00012.340",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1,,2",
+   "decimals": 0,
+   "out": "12"
+  },
+  {
+   "input": ",",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "123456.78",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1.000000",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "99999999999999999999999999999999",
+   "decimals": 0,
+   "out": "99999999999999999999999999999999"
+  },
+  {
+   "input": " 9,e64,,4",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "+,0+-, 85\t7",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1,\t7e63",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "707\t857270",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "8.061e5.831",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": " 638",
+   "decimals": 0,
+   "out": "638"
+  },
+  {
+   "input": ".",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "5 e,3",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "76-\t",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1702693\t",
+   "decimals": 0,
+   "out": "1702693"
+  },
+  {
+   "input": " +4.23,",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "82 +e",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "3e67.6-,-,-",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "383-\t5",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "3,.6.4",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "7,7",
+   "decimals": 0,
+   "out": "77"
+  },
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "3743\t393e+7",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "9",
+   "decimals": 0,
+   "out": "9"
+  },
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ",30-9e\t6748",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ".-9\t30e",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "60 424 ",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "7,75e ",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1-4-73 3,1\t",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ",76,,97",
+   "decimals": 0,
+   "out": "7697"
+  },
+  {
+   "input": "8",
+   "decimals": 0,
+   "out": "8"
+  },
+  {
+   "input": "69--0e 0899",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "\t\t",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ",e624645",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ".76-",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1+507e4,\t.8",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "766\t-",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ",83741.",
+   "decimals": 0,
+   "out": "83741"
+  },
+  {
+   "input": "e5",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "0,, +37",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "6+",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "5\t.717",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "6+1-2. 0\te1",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "2",
+   "decimals": 0,
+   "out": "2"
+  },
+  {
+   "input": ".\te.5-06",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "+0 9716-",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "885",
+   "decimals": 0,
+   "out": "885"
+  },
+  {
+   "input": "-\t99 .",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ",\t",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "91,",
+   "decimals": 0,
+   "out": "91"
+  },
+  {
+   "input": "48825",
+   "decimals": 0,
+   "out": "48825"
+  },
+  {
+   "input": ",910 e.8\t8e",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "930,4+ \t4",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "3+5-e0544",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ",",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "3\t+6-",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "e489 4",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ".,\t77+\t\t9",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "\t25202\t",
+   "decimals": 0,
+   "out": "25202"
+  },
+  {
+   "input": "902-.12",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ".3\t046 0-1.",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "63,2",
+   "decimals": 0,
+   "out": "632"
+  },
+  {
+   "input": "2\t.4-3,",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": ",03",
+   "decimals": 0,
+   "out": "3"
+  },
+  {
+   "input": "2-23e",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "+",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "1",
+   "decimals": 0,
+   "out": "1"
+  },
+  {
+   "input": "\t89\t2",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "e04+1",
+   "decimals": 0,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": ".",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "0",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "0.00",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "-1",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "abc",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "1.2.3",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "1.1234567",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "12.5",
+   "decimals": 2,
+   "out": "1250"
+  },
+  {
+   "input": "1,000",
+   "decimals": 2,
+   "out": "100000"
+  },
+  {
+   "input": ".5",
+   "decimals": 2,
+   "out": "50"
+  },
+  {
+   "input": "5.",
+   "decimals": 2,
+   "out": "500"
+  },
+  {
+   "input": " 7 ",
+   "decimals": 2,
+   "out": "700"
+  },
+  {
+   "input": " 7﻿",
+   "decimals": 2,
+   "out": "700"
+  },
+  {
+   "input": "7",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "1e3",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "+1",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "0x10",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "00012.340",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "1,,2",
+   "decimals": 2,
+   "out": "1200"
+  },
+  {
+   "input": ",",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "123456.78",
+   "decimals": 2,
+   "out": "12345678"
+  },
+  {
+   "input": "1.000000",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "99999999999999999999999999999999",
+   "decimals": 2,
+   "out": "9999999999999999999999999999999900"
+  },
+  {
+   "input": "5",
+   "decimals": 2,
+   "out": "500"
+  },
+  {
+   "input": "69937e. 4",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "e4058",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "24e",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "\t,0ee,-23.",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "36-.8+",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "-.,25",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "48+135-01e",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "\t3",
+   "decimals": 2,
+   "out": "300"
+  },
+  {
+   "input": "-\t85",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "95",
+   "decimals": 2,
+   "out": "9500"
+  },
+  {
+   "input": "9",
+   "decimals": 2,
+   "out": "900"
+  },
+  {
+   "input": "38",
+   "decimals": 2,
+   "out": "3800"
+  },
+  {
+   "input": ".2 .5e",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "960",
+   "decimals": 2,
+   "out": "96000"
+  },
+  {
+   "input": "63 6\t+,2",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": ".494.6\t+7+",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "9",
+   "decimals": 2,
+   "out": "900"
+  },
+  {
+   "input": "3",
+   "decimals": 2,
+   "out": "300"
+  },
+  {
+   "input": "e25.+85",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "e",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "1.\t--e1\t",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "0",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "62.954,30",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "1,",
+   "decimals": 2,
+   "out": "100"
+  },
+  {
+   "input": "4",
+   "decimals": 2,
+   "out": "400"
+  },
+  {
+   "input": "5.49,.60\t+,",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "5,",
+   "decimals": 2,
+   "out": "500"
+  },
+  {
+   "input": "",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "6,12e,.",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "44976 22.3",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "+5",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "+7291-5,",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "98944-68,",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "9",
+   "decimals": 2,
+   "out": "900"
+  },
+  {
+   "input": "-951",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "\te,\t.",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "8-087",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "-5876",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "2-984",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "12",
+   "decimals": 2,
+   "out": "1200"
+  },
+  {
+   "input": "66\t982, 5+5",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "9+,\t9203,0",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "5",
+   "decimals": 2,
+   "out": "500"
+  },
+  {
+   "input": "7+78,8+",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "2186959-2e",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "3626e9",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "9.931\t",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "91+6167",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "e43+e993220",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "4",
+   "decimals": 2,
+   "out": "400"
+  },
+  {
+   "input": ".-0\t ",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "48",
+   "decimals": 2,
+   "out": "4800"
+  },
+  {
+   "input": "836",
+   "decimals": 2,
+   "out": "83600"
+  },
+  {
+   "input": "e043\t9.089",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "8-8432.04",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "597,0e",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "3+6.+",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "511",
+   "decimals": 2,
+   "out": "51100"
+  },
+  {
+   "input": "8 2e2,4",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "8\t798.\t1\t.9",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "-9+-\t79",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "056 475e.85",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "07",
+   "decimals": 2,
+   "out": "700"
+  },
+  {
+   "input": "  + 40e4",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "6+1-97",
+   "decimals": 2,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": ".",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "0",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "0.00",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "-1",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "abc",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "1.2.3",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "1.1234567",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "12.5",
+   "decimals": 6,
+   "out": "12500000"
+  },
+  {
+   "input": "1,000",
+   "decimals": 6,
+   "out": "1000000000"
+  },
+  {
+   "input": ".5",
+   "decimals": 6,
+   "out": "500000"
+  },
+  {
+   "input": "5.",
+   "decimals": 6,
+   "out": "5000000"
+  },
+  {
+   "input": " 7 ",
+   "decimals": 6,
+   "out": "7000000"
+  },
+  {
+   "input": " 7﻿",
+   "decimals": 6,
+   "out": "7000000"
+  },
+  {
+   "input": "7",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "1e3",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "+1",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "0x10",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "00012.340",
+   "decimals": 6,
+   "out": "12340000"
+  },
+  {
+   "input": "1,,2",
+   "decimals": 6,
+   "out": "12000000"
+  },
+  {
+   "input": ",",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "123456.78",
+   "decimals": 6,
+   "out": "123456780000"
+  },
+  {
+   "input": "1.000000",
+   "decimals": 6,
+   "out": "1000000"
+  },
+  {
+   "input": "99999999999999999999999999999999",
+   "decimals": 6,
+   "out": "99999999999999999999999999999999000000"
+  },
+  {
+   "input": "6",
+   "decimals": 6,
+   "out": "6000000"
+  },
+  {
+   "input": "9 ",
+   "decimals": 6,
+   "out": "9000000"
+  },
+  {
+   "input": "0, ",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "\t2",
+   "decimals": 6,
+   "out": "2000000"
+  },
+  {
+   "input": "920,2",
+   "decimals": 6,
+   "out": "9202000000"
+  },
+  {
+   "input": "+-\t8589- 92",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "57.\t1-1,",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "-e ",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "5,1.48+34",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "+970\t",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "4+.",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "3176\t",
+   "decimals": 6,
+   "out": "3176000000"
+  },
+  {
+   "input": "9.e-.152+e5",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "4.e8",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "+ 4e 53-.",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "+88.127",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": ",5+\t",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "4\t,+,,, ,+",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "69492e92528",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": " ",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": ",977963e 1",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "73\t1+-\t9",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "50",
+   "decimals": 6,
+   "out": "50000000"
+  },
+  {
+   "input": "0190",
+   "decimals": 6,
+   "out": "190000000"
+  },
+  {
+   "input": "3",
+   "decimals": 6,
+   "out": "3000000"
+  },
+  {
+   "input": "63",
+   "decimals": 6,
+   "out": "63000000"
+  },
+  {
+   "input": "293,",
+   "decimals": 6,
+   "out": "293000000"
+  },
+  {
+   "input": "24\t3 7,0",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "e908-e,4",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "1",
+   "decimals": 6,
+   "out": "1000000"
+  },
+  {
+   "input": "2",
+   "decimals": 6,
+   "out": "2000000"
+  },
+  {
+   "input": "8",
+   "decimals": 6,
+   "out": "8000000"
+  },
+  {
+   "input": "7-7+00",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "508e+-",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "5+..21,86+",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": ".33- ,7+\t,",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": " ",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "5\t 071895",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "5",
+   "decimals": 6,
+   "out": "5000000"
+  },
+  {
+   "input": "7\t-1",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "-4",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "671",
+   "decimals": 6,
+   "out": "671000000"
+  },
+  {
+   "input": "28",
+   "decimals": 6,
+   "out": "28000000"
+  },
+  {
+   "input": "0-e01e30",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "3  84.",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "1+ -++6,e,",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "89044.e6,",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "+e18-4-",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": " 8\t-1+-24e+",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": ".,--3+1-",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "\t",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "5,08,+e148",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "2.3",
+   "decimals": 6,
+   "out": "2300000"
+  },
+  {
+   "input": "7124",
+   "decimals": 6,
+   "out": "7124000000"
+  },
+  {
+   "input": "",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "3\t",
+   "decimals": 6,
+   "out": "3000000"
+  },
+  {
+   "input": ".268",
+   "decimals": 6,
+   "out": "268000"
+  },
+  {
+   "input": "5",
+   "decimals": 6,
+   "out": "5000000"
+  },
+  {
+   "input": "793 e9+0.1 ",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "18,-52",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "e39 174",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "\t55515,+47",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "\t3-2\t",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "+",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": " 59 5+",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": ",",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "1\t6-989 6",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "7--7,58+++",
+   "decimals": 6,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ".",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "0",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "0.00",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "-1",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "abc",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "1.2.3",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "1.1234567",
+   "decimals": 8,
+   "out": "112345670"
+  },
+  {
+   "input": "12.5",
+   "decimals": 8,
+   "out": "1250000000"
+  },
+  {
+   "input": "1,000",
+   "decimals": 8,
+   "out": "100000000000"
+  },
+  {
+   "input": ".5",
+   "decimals": 8,
+   "out": "50000000"
+  },
+  {
+   "input": "5.",
+   "decimals": 8,
+   "out": "500000000"
+  },
+  {
+   "input": " 7 ",
+   "decimals": 8,
+   "out": "700000000"
+  },
+  {
+   "input": " 7﻿",
+   "decimals": 8,
+   "out": "700000000"
+  },
+  {
+   "input": "7",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "1e3",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "+1",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "0x10",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "00012.340",
+   "decimals": 8,
+   "out": "1234000000"
+  },
+  {
+   "input": "1,,2",
+   "decimals": 8,
+   "out": "1200000000"
+  },
+  {
+   "input": ",",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "123456.78",
+   "decimals": 8,
+   "out": "12345678000000"
+  },
+  {
+   "input": "1.000000",
+   "decimals": 8,
+   "out": "100000000"
+  },
+  {
+   "input": ".\t\t,184",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "54\t6607. ",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "7++ ",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "15 +e,5 ",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "-23,-57e",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ".87+61\t",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": " \t--",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "e 6,+ 00e",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "4 8+",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "304  0-+6",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "9+6\t44ee ",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "730,-20",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "3 12+8 2 74",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "7365 3e",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ".,",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "8 4011++-",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "6-+2, 43e 7",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "-.518,9 3,7",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "21\t-6\t .+",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "53\t+08...89",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t26-343,9.",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "3..8\t+203",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t-87",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ",4611-9",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "957\t",
+   "decimals": 8,
+   "out": "95700000000"
+  },
+  {
+   "input": "\t337",
+   "decimals": 8,
+   "out": "33700000000"
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t.0629474",
+   "decimals": 8,
+   "out": "6294740"
+  },
+  {
+   "input": "1 .",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t7879\t59.2+",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "59e8e+-1-e",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "+ 230.+",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "+39-8,.\t8",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ".81",
+   "decimals": 8,
+   "out": "81000000"
+  },
+  {
+   "input": "+54e24,9",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t+",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ".353\t69",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "1\te497812.\t",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "18-",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "5e82-222 ,4",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ",-41,.99",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "08",
+   "decimals": 8,
+   "out": "800000000"
+  },
+  {
+   "input": "7 54+54.1",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "+\t1",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "8+4 e\t\t-08",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": ".700",
+   "decimals": 8,
+   "out": "70000000"
+  },
+  {
+   "input": "29\t3\t -28\t4",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t5 9,-",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t\t916\t4",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "295-8\t  ",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t 9 5,9e+",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\te",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "6+154-e+372",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "4 20-",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": " 27.6e248",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "8\t3",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "2e528",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "\t",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "9 5",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "7 .0",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "9e447.\t35",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "62-,06-1",
+   "decimals": 8,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": ".",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "0",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "0.00",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "-1",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "abc",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "1.2.3",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "1.1234567",
+   "decimals": 18,
+   "out": "1123456700000000000"
+  },
+  {
+   "input": "12.5",
+   "decimals": 18,
+   "out": "12500000000000000000"
+  },
+  {
+   "input": "1,000",
+   "decimals": 18,
+   "out": "1000000000000000000000"
+  },
+  {
+   "input": ".5",
+   "decimals": 18,
+   "out": "500000000000000000"
+  },
+  {
+   "input": "5.",
+   "decimals": 18,
+   "out": "5000000000000000000"
+  },
+  {
+   "input": " 7 ",
+   "decimals": 18,
+   "out": "7000000000000000000"
+  },
+  {
+   "input": " 7﻿",
+   "decimals": 18,
+   "out": "7000000000000000000"
+  },
+  {
+   "input": "7",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "1e3",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "+1",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "0x10",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "00012.340",
+   "decimals": 18,
+   "out": "12340000000000000000"
+  },
+  {
+   "input": "1,,2",
+   "decimals": 18,
+   "out": "12000000000000000000"
+  },
+  {
+   "input": ",",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "123456.78",
+   "decimals": 18,
+   "out": "123456780000000000000000"
+  },
+  {
+   "input": "1.000000",
+   "decimals": 18,
+   "out": "1000000000000000000"
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "6-03",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "+",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "6",
+   "decimals": 18,
+   "out": "6000000000000000000"
+  },
+  {
+   "input": "-7",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "75 31,2.3",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "\t1.506- \t ",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "-ee",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": ",31e+30",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": " 9330e-51,",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "21229-7.66",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "21e7+1-0 8",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "7",
+   "decimals": 18,
+   "out": "7000000000000000000"
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "--+5+",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": ",73\t8+.",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "1+36e,1",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "7+",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "63,\t44",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "405.e",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "6800,e 41",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "8361,\t3,ee-",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "27,2e5106",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "\t,46\t1",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "+ee",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "e7785,\t6",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "+8 e72",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "1e7.",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "1.0-e2154",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "4",
+   "decimals": 18,
+   "out": "4000000000000000000"
+  },
+  {
+   "input": ".1-5",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": " 805.62e+\t",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "335-18-",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": ".5",
+   "decimals": 18,
+   "out": "500000000000000000"
+  },
+  {
+   "input": "2.1",
+   "decimals": 18,
+   "out": "2100000000000000000"
+  },
+  {
+   "input": "27+ 1-83",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "-28.,20",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "\t8e",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "4",
+   "decimals": 18,
+   "out": "4000000000000000000"
+  },
+  {
+   "input": "105",
+   "decimals": 18,
+   "out": "105000000000000000000"
+  },
+  {
+   "input": "..328",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "258e54\t284",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "23388",
+   "decimals": 18,
+   "out": "23388000000000000000000"
+  },
+  {
+   "input": "-6\te.6157-4",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "2-8e\t.284",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "3,5+93.,0+4",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "1 \t -5.1,,",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "198e7\t",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "61.1-e",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "20889",
+   "decimals": 18,
+   "out": "20889000000000000000000"
+  },
+  {
+   "input": "4 +-",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "841 ,00868",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "+ee6-7\t..4",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "+e4e2",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "7+",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "+ 4-,4",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "17,18.6e7",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "8-7-",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "9e0e6e3",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": " +",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": " ,",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "28e73e1",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "e3\te4.4\t",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "6 13",
+   "decimals": 18,
+   "out": null
+  },
+  {
+   "input": "745\t",
+   "decimals": 18,
+   "out": "745000000000000000000"
+  }
+ ],
+ "format": [
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 1,
+   "min": 2,
+   "out": "34,028,236,692,093,846,346,337,460,743,176,821,145.5"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "298235000000000000",
+   "decimals": 0,
+   "min": 0,
+   "out": "298,235,000,000,000,000"
+  },
+  {
+   "units": "133188881842919505",
+   "decimals": 1,
+   "min": 0,
+   "out": "13,318,888,184,291,950.5"
+  },
+  {
+   "units": "189870",
+   "decimals": 2,
+   "min": 4,
+   "out": "1,898.70"
+  },
+  {
+   "units": "5",
+   "decimals": 0,
+   "min": 0,
+   "out": "5"
+  },
+  {
+   "units": "286452727934464840",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.28645272793446484"
+  },
+  {
+   "units": "916",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000916"
+  },
+  {
+   "units": "3483000000000000000000000000",
+   "decimals": 0,
+   "min": 2,
+   "out": "3,483,000,000,000,000,000,000,000,000"
+  },
+  {
+   "units": "1",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.01"
+  },
+  {
+   "units": "1",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000001"
+  },
+  {
+   "units": "0",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.00"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 2,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "1",
+   "decimals": 2,
+   "min": 2,
+   "out": "0.01"
+  },
+  {
+   "units": "1",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000001"
+  },
+  {
+   "units": "688384000000000000",
+   "decimals": 0,
+   "min": 0,
+   "out": "688,384,000,000,000,000"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "936",
+   "decimals": 1,
+   "min": 2,
+   "out": "93.6"
+  },
+  {
+   "units": "244406437537750692",
+   "decimals": 2,
+   "min": 4,
+   "out": "2,444,064,375,377,506.92"
+  },
+  {
+   "units": "974",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.00000974"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000005"
+  },
+  {
+   "units": "0",
+   "decimals": 0,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "13055800000000000000",
+   "decimals": 8,
+   "min": 0,
+   "out": "130,558,000,000"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 1,
+   "min": 4,
+   "out": "34,028,236,692,093,846,346,337,460,743,176,821,145.5"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.000005"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.000005"
+  },
+  {
+   "units": "54935600000000000000000000000",
+   "decimals": 6,
+   "min": 2,
+   "out": "54,935,600,000,000,000,000,000.00"
+  },
+  {
+   "units": "36",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.000036"
+  },
+  {
+   "units": "0",
+   "decimals": 1,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 0,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "0",
+   "decimals": 18,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 6,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463,374,607,431,768.211455"
+  },
+  {
+   "units": "0",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "234967",
+   "decimals": 1,
+   "min": 2,
+   "out": "23,496.7"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 2,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "1",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000001"
+  },
+  {
+   "units": "1346590",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.0134659"
+  },
+  {
+   "units": "1",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.01"
+  },
+  {
+   "units": "745",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000745"
+  },
+  {
+   "units": "702",
+   "decimals": 2,
+   "min": 2,
+   "out": "7.02"
+  },
+  {
+   "units": "702400000000000000000000",
+   "decimals": 18,
+   "min": 0,
+   "out": "702,400"
+  },
+  {
+   "units": "335",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.000335"
+  },
+  {
+   "units": "0",
+   "decimals": 0,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "146633799011633384",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.146633799011633384"
+  },
+  {
+   "units": "1",
+   "decimals": 8,
+   "min": 2,
+   "out": "0.00000001"
+  },
+  {
+   "units": "49864000",
+   "decimals": 0,
+   "min": 0,
+   "out": "49,864,000"
+  },
+  {
+   "units": "5",
+   "decimals": 0,
+   "min": 0,
+   "out": "5"
+  },
+  {
+   "units": "831",
+   "decimals": 2,
+   "min": 2,
+   "out": "8.31"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.5"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.05"
+  },
+  {
+   "units": "5",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.000000000000000005"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 6,
+   "min": 0,
+   "out": "340,282,366,920,938,463,463,374,607,431,768.211455"
+  },
+  {
+   "units": "0",
+   "decimals": 1,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "388227579562255415",
+   "decimals": 1,
+   "min": 0,
+   "out": "38,822,757,956,225,541.5"
+  },
+  {
+   "units": "5",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000005"
+  },
+  {
+   "units": "5",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000005"
+  },
+  {
+   "units": "0",
+   "decimals": 1,
+   "min": 2,
+   "out": "0.0"
+  },
+  {
+   "units": "22909000000000000000",
+   "decimals": 2,
+   "min": 2,
+   "out": "229,090,000,000,000,000.00"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000005"
+  },
+  {
+   "units": "3239871046767575",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.003239871046767575"
+  },
+  {
+   "units": "1",
+   "decimals": 0,
+   "min": 4,
+   "out": "1"
+  },
+  {
+   "units": "0",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.00"
+  },
+  {
+   "units": "657123000000000000000",
+   "decimals": 8,
+   "min": 4,
+   "out": "6,571,230,000,000.0000"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.5"
+  },
+  {
+   "units": "527165380124759915",
+   "decimals": 2,
+   "min": 0,
+   "out": "5,271,653,801,247,599.15"
+  },
+  {
+   "units": "7057110",
+   "decimals": 6,
+   "min": 0,
+   "out": "7.05711"
+  },
+  {
+   "units": "413887642069655002",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.413887642069655002"
+  },
+  {
+   "units": "616190000000000",
+   "decimals": 1,
+   "min": 0,
+   "out": "61,619,000,000,000"
+  },
+  {
+   "units": "5",
+   "decimals": 8,
+   "min": 2,
+   "out": "0.00000005"
+  },
+  {
+   "units": "39633222375103629",
+   "decimals": 8,
+   "min": 0,
+   "out": "396,332,223.75103629"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 2,
+   "out": "0.05"
+  },
+  {
+   "units": "512643000",
+   "decimals": 6,
+   "min": 4,
+   "out": "512.6430"
+  },
+  {
+   "units": "124701388080875000",
+   "decimals": 8,
+   "min": 0,
+   "out": "1,247,013,880.80875"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 6,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463,374,607,431,768.211455"
+  },
+  {
+   "units": "0",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 0,
+   "out": "0.05"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 0,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "0",
+   "decimals": 0,
+   "min": 4,
+   "out": "0"
+  },
+  {
+   "units": "3246130000000000000",
+   "decimals": 0,
+   "min": 2,
+   "out": "3,246,130,000,000,000,000"
+  },
+  {
+   "units": "1",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000001"
+  },
+  {
+   "units": "21",
+   "decimals": 2,
+   "min": 2,
+   "out": "0.21"
+  },
+  {
+   "units": "1",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.1"
+  },
+  {
+   "units": "5",
+   "decimals": 0,
+   "min": 0,
+   "out": "5"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 18,
+   "min": 0,
+   "out": "340,282,366,920,938,463,463.374607431768211455"
+  },
+  {
+   "units": "0",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "6209982189166130",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.00620998218916613"
+  },
+  {
+   "units": "0",
+   "decimals": 6,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 2,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 18,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463.374607431768211455"
+  },
+  {
+   "units": "1",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.1"
+  },
+  {
+   "units": "103",
+   "decimals": 2,
+   "min": 4,
+   "out": "1.03"
+  },
+  {
+   "units": "702633000",
+   "decimals": 2,
+   "min": 0,
+   "out": "7,026,330"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "668513485940872352",
+   "decimals": 0,
+   "min": 4,
+   "out": "668,513,485,940,872,352"
+  },
+  {
+   "units": "0",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.05"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 0,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "0",
+   "decimals": 0,
+   "min": 2,
+   "out": "0"
+  },
+  {
+   "units": "574",
+   "decimals": 0,
+   "min": 4,
+   "out": "574"
+  },
+  {
+   "units": "1",
+   "decimals": 8,
+   "min": 2,
+   "out": "0.00000001"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 0,
+   "out": "0.5"
+  },
+  {
+   "units": "366609296916181012",
+   "decimals": 6,
+   "min": 4,
+   "out": "366,609,296,916.181012"
+  },
+  {
+   "units": "653236164014308475",
+   "decimals": 1,
+   "min": 0,
+   "out": "65,323,616,401,430,847.5"
+  },
+  {
+   "units": "849",
+   "decimals": 0,
+   "min": 4,
+   "out": "849"
+  },
+  {
+   "units": "604",
+   "decimals": 2,
+   "min": 0,
+   "out": "6.04"
+  },
+  {
+   "units": "5",
+   "decimals": 0,
+   "min": 0,
+   "out": "5"
+  },
+  {
+   "units": "69872400000000000",
+   "decimals": 1,
+   "min": 4,
+   "out": "6,987,240,000,000,000.0"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 2,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "749",
+   "decimals": 8,
+   "min": 2,
+   "out": "0.00000749"
+  },
+  {
+   "units": "9028270",
+   "decimals": 0,
+   "min": 2,
+   "out": "9,028,270"
+  },
+  {
+   "units": "0",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "429",
+   "decimals": 1,
+   "min": 0,
+   "out": "42.9"
+  },
+  {
+   "units": "0",
+   "decimals": 2,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "178298957570945530",
+   "decimals": 8,
+   "min": 2,
+   "out": "1,782,989,575.7094553"
+  },
+  {
+   "units": "1",
+   "decimals": 2,
+   "min": 0,
+   "out": "0.01"
+  },
+  {
+   "units": "1",
+   "decimals": 2,
+   "min": 2,
+   "out": "0.01"
+  },
+  {
+   "units": "954784000",
+   "decimals": 6,
+   "min": 4,
+   "out": "954.7840"
+  },
+  {
+   "units": "83268300000000000000000000",
+   "decimals": 18,
+   "min": 2,
+   "out": "83,268,300.00"
+  },
+  {
+   "units": "840",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.00000000000000084"
+  },
+  {
+   "units": "214",
+   "decimals": 0,
+   "min": 0,
+   "out": "214"
+  },
+  {
+   "units": "3539780000000000000",
+   "decimals": 1,
+   "min": 0,
+   "out": "353,978,000,000,000,000"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 18,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463.374607431768211455"
+  },
+  {
+   "units": "266140279956818430",
+   "decimals": 1,
+   "min": 0,
+   "out": "26,614,027,995,681,843"
+  },
+  {
+   "units": "986",
+   "decimals": 1,
+   "min": 0,
+   "out": "98.6"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "198",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.00000198"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 0,
+   "out": "0.5"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000005"
+  },
+  {
+   "units": "678",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000678"
+  },
+  {
+   "units": "0",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.00"
+  },
+  {
+   "units": "1",
+   "decimals": 1,
+   "min": 2,
+   "out": "0.1"
+  },
+  {
+   "units": "657693870325983326",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.657693870325983326"
+  },
+  {
+   "units": "5",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000005"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000005"
+  },
+  {
+   "units": "77266800000000000000",
+   "decimals": 2,
+   "min": 4,
+   "out": "772,668,000,000,000,000.00"
+  },
+  {
+   "units": "0",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.00"
+  },
+  {
+   "units": "21689100193141825",
+   "decimals": 6,
+   "min": 0,
+   "out": "21,689,100,193.141825"
+  },
+  {
+   "units": "0",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 2,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000005"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 0,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 6,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463,374,607,431,768.211455"
+  },
+  {
+   "units": "659100",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.006591"
+  },
+  {
+   "units": "166193134803376354",
+   "decimals": 8,
+   "min": 2,
+   "out": "1,661,931,348.03376354"
+  },
+  {
+   "units": "0",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "0",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.00"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000005"
+  },
+  {
+   "units": "0",
+   "decimals": 0,
+   "min": 4,
+   "out": "0"
+  },
+  {
+   "units": "770287827445893130",
+   "decimals": 6,
+   "min": 0,
+   "out": "770,287,827,445.89313"
+  },
+  {
+   "units": "868529738031436179",
+   "decimals": 6,
+   "min": 4,
+   "out": "868,529,738,031.436179"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.000005"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000005"
+  },
+  {
+   "units": "569",
+   "decimals": 0,
+   "min": 2,
+   "out": "569"
+  },
+  {
+   "units": "522",
+   "decimals": 2,
+   "min": 2,
+   "out": "5.22"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 0,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "1",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.000001"
+  },
+  {
+   "units": "113501000000000000000000000",
+   "decimals": 0,
+   "min": 2,
+   "out": "113,501,000,000,000,000,000,000,000"
+  },
+  {
+   "units": "7633715572235511",
+   "decimals": 0,
+   "min": 4,
+   "out": "7,633,715,572,235,511"
+  },
+  {
+   "units": "5",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000005"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 2,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 1,
+   "min": 0,
+   "out": "34,028,236,692,093,846,346,337,460,743,176,821,145.5"
+  },
+  {
+   "units": "5",
+   "decimals": 0,
+   "min": 0,
+   "out": "5"
+  },
+  {
+   "units": "1",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000001"
+  },
+  {
+   "units": "55889800000000000000000000000",
+   "decimals": 0,
+   "min": 0,
+   "out": "55,889,800,000,000,000,000,000,000,000"
+  },
+  {
+   "units": "0",
+   "decimals": 2,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "1",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000001"
+  },
+  {
+   "units": "167612620733659824",
+   "decimals": 0,
+   "min": 4,
+   "out": "167,612,620,733,659,824"
+  },
+  {
+   "units": "37661203056401034",
+   "decimals": 1,
+   "min": 2,
+   "out": "3,766,120,305,640,103.4"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000005"
+  },
+  {
+   "units": "1",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000001"
+  },
+  {
+   "units": "0",
+   "decimals": 0,
+   "min": 2,
+   "out": "0"
+  },
+  {
+   "units": "106661595503556480",
+   "decimals": 8,
+   "min": 4,
+   "out": "1,066,615,955.0355648"
+  },
+  {
+   "units": "1499730000000000000000000",
+   "decimals": 2,
+   "min": 4,
+   "out": "14,997,300,000,000,000,000,000.00"
+  },
+  {
+   "units": "1",
+   "decimals": 0,
+   "min": 4,
+   "out": "1"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "0",
+   "decimals": 1,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "580",
+   "decimals": 0,
+   "min": 0,
+   "out": "580"
+  },
+  {
+   "units": "1",
+   "decimals": 0,
+   "min": 4,
+   "out": "1"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 6,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463,374,607,431,768.211455"
+  },
+  {
+   "units": "936737429696073180",
+   "decimals": 1,
+   "min": 2,
+   "out": "93,673,742,969,607,318.0"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.5"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 6,
+   "min": 0,
+   "out": "340,282,366,920,938,463,463,374,607,431,768.211455"
+  },
+  {
+   "units": "454849136176808088",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.454849136176808088"
+  },
+  {
+   "units": "104249310434706132",
+   "decimals": 8,
+   "min": 2,
+   "out": "1,042,493,104.34706132"
+  },
+  {
+   "units": "1",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000001"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "768",
+   "decimals": 0,
+   "min": 2,
+   "out": "768"
+  },
+  {
+   "units": "0",
+   "decimals": 8,
+   "min": 2,
+   "out": "0.00"
+  },
+  {
+   "units": "1",
+   "decimals": 2,
+   "min": 0,
+   "out": "0.01"
+  },
+  {
+   "units": "0",
+   "decimals": 8,
+   "min": 2,
+   "out": "0.00"
+  },
+  {
+   "units": "0",
+   "decimals": 0,
+   "min": 2,
+   "out": "0"
+  },
+  {
+   "units": "588363000000000000",
+   "decimals": 2,
+   "min": 4,
+   "out": "5,883,630,000,000,000.00"
+  },
+  {
+   "units": "0",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 2,
+   "out": "0.05"
+  },
+  {
+   "units": "0",
+   "decimals": 2,
+   "min": 2,
+   "out": "0.00"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 0,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "968",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.00000968"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 2,
+   "out": "0.5"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000005"
+  },
+  {
+   "units": "654",
+   "decimals": 1,
+   "min": 0,
+   "out": "65.4"
+  },
+  {
+   "units": "1",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.1"
+  },
+  {
+   "units": "164571619955771210",
+   "decimals": 0,
+   "min": 2,
+   "out": "164,571,619,955,771,210"
+  },
+  {
+   "units": "797003273868136128",
+   "decimals": 2,
+   "min": 4,
+   "out": "7,970,032,738,681,361.28"
+  },
+  {
+   "units": "1",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.1"
+  },
+  {
+   "units": "145",
+   "decimals": 0,
+   "min": 0,
+   "out": "145"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.05"
+  },
+  {
+   "units": "21236279800998844",
+   "decimals": 2,
+   "min": 0,
+   "out": "212,362,798,009,988.44"
+  },
+  {
+   "units": "0",
+   "decimals": 18,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "370598256997895238",
+   "decimals": 1,
+   "min": 4,
+   "out": "37,059,825,699,789,523.8"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 0,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "6617900000000000000000",
+   "decimals": 18,
+   "min": 0,
+   "out": "6,617.9"
+  },
+  {
+   "units": "0",
+   "decimals": 1,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000005"
+  },
+  {
+   "units": "60801800000000",
+   "decimals": 0,
+   "min": 0,
+   "out": "60,801,800,000,000"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "108",
+   "decimals": 1,
+   "min": 2,
+   "out": "10.8"
+  },
+  {
+   "units": "474",
+   "decimals": 1,
+   "min": 4,
+   "out": "47.4"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 0,
+   "out": "0.05"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.5"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "5",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.5"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 6,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463,374,607,431,768.211455"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 2,
+   "out": "0.05"
+  },
+  {
+   "units": "192406853199438570",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.19240685319943857"
+  },
+  {
+   "units": "6797100000000000000000",
+   "decimals": 0,
+   "min": 4,
+   "out": "6,797,100,000,000,000,000,000"
+  },
+  {
+   "units": "23187044127201570",
+   "decimals": 8,
+   "min": 0,
+   "out": "231,870,441.2720157"
+  },
+  {
+   "units": "257",
+   "decimals": 1,
+   "min": 0,
+   "out": "25.7"
+  },
+  {
+   "units": "5",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000005"
+  },
+  {
+   "units": "480845000000000000000000000",
+   "decimals": 0,
+   "min": 4,
+   "out": "480,845,000,000,000,000,000,000,000"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 2,
+   "out": "0.000005"
+  },
+  {
+   "units": "846",
+   "decimals": 0,
+   "min": 4,
+   "out": "846"
+  },
+  {
+   "units": "660",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.00000000000000066"
+  },
+  {
+   "units": "86139353366944148",
+   "decimals": 8,
+   "min": 2,
+   "out": "861,393,533.66944148"
+  },
+  {
+   "units": "0",
+   "decimals": 2,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "87543900000000",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.0000875439"
+  },
+  {
+   "units": "0",
+   "decimals": 1,
+   "min": 2,
+   "out": "0.0"
+  },
+  {
+   "units": "434",
+   "decimals": 8,
+   "min": 0,
+   "out": "0.00000434"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 18,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463.374607431768211455"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 18,
+   "min": 0,
+   "out": "340,282,366,920,938,463,463.374607431768211455"
+  },
+  {
+   "units": "38813249486623128",
+   "decimals": 2,
+   "min": 2,
+   "out": "388,132,494,866,231.28"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 1,
+   "min": 0,
+   "out": "34,028,236,692,093,846,346,337,460,743,176,821,145.5"
+  },
+  {
+   "units": "1",
+   "decimals": 1,
+   "min": 2,
+   "out": "0.1"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "838777000000",
+   "decimals": 0,
+   "min": 4,
+   "out": "838,777,000,000"
+  },
+  {
+   "units": "0",
+   "decimals": 1,
+   "min": 2,
+   "out": "0.0"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 8,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317.68211455"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 18,
+   "min": 4,
+   "out": "340,282,366,920,938,463,463.374607431768211455"
+  },
+  {
+   "units": "5",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000005"
+  },
+  {
+   "units": "5",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000005"
+  },
+  {
+   "units": "5",
+   "decimals": 18,
+   "min": 4,
+   "out": "0.000000000000000005"
+  },
+  {
+   "units": "8696130000000000000000000000",
+   "decimals": 0,
+   "min": 0,
+   "out": "8,696,130,000,000,000,000,000,000,000"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 1,
+   "min": 2,
+   "out": "34,028,236,692,093,846,346,337,460,743,176,821,145.5"
+  },
+  {
+   "units": "113",
+   "decimals": 0,
+   "min": 2,
+   "out": "113"
+  },
+  {
+   "units": "475625040404900637",
+   "decimals": 8,
+   "min": 2,
+   "out": "4,756,250,404.04900637"
+  },
+  {
+   "units": "302411000000000000",
+   "decimals": 8,
+   "min": 2,
+   "out": "3,024,110,000.00"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.05"
+  },
+  {
+   "units": "0",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "1",
+   "decimals": 0,
+   "min": 0,
+   "out": "1"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 2,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.000005"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 2,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "0",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.00"
+  },
+  {
+   "units": "5",
+   "decimals": 2,
+   "min": 4,
+   "out": "0.05"
+  },
+  {
+   "units": "698",
+   "decimals": 2,
+   "min": 4,
+   "out": "6.98"
+  },
+  {
+   "units": "671",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000671"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "204",
+   "decimals": 0,
+   "min": 4,
+   "out": "204"
+  },
+  {
+   "units": "511",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.00000511"
+  },
+  {
+   "units": "9023760000",
+   "decimals": 1,
+   "min": 4,
+   "out": "902,376,000.0"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "2177200000000",
+   "decimals": 6,
+   "min": 0,
+   "out": "2,177,200"
+  },
+  {
+   "units": "5",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000005"
+  },
+  {
+   "units": "514",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000514"
+  },
+  {
+   "units": "470199000000",
+   "decimals": 6,
+   "min": 0,
+   "out": "470,199"
+  },
+  {
+   "units": "5",
+   "decimals": 18,
+   "min": 2,
+   "out": "0.000000000000000005"
+  },
+  {
+   "units": "1",
+   "decimals": 18,
+   "min": 0,
+   "out": "0.000000000000000001"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 2,
+   "min": 4,
+   "out": "3,402,823,669,209,384,634,633,746,074,317,682,114.55"
+  },
+  {
+   "units": "0",
+   "decimals": 6,
+   "min": 0,
+   "out": "0"
+  },
+  {
+   "units": "96656500000000",
+   "decimals": 0,
+   "min": 0,
+   "out": "96,656,500,000,000"
+  },
+  {
+   "units": "779251409771774904",
+   "decimals": 8,
+   "min": 4,
+   "out": "7,792,514,097.71774904"
+  },
+  {
+   "units": "0",
+   "decimals": 6,
+   "min": 4,
+   "out": "0.0000"
+  },
+  {
+   "units": "62055708303676648",
+   "decimals": 2,
+   "min": 0,
+   "out": "620,557,083,036,766.48"
+  },
+  {
+   "units": "1",
+   "decimals": 1,
+   "min": 4,
+   "out": "0.1"
+  },
+  {
+   "units": "620424000000",
+   "decimals": 1,
+   "min": 4,
+   "out": "62,042,400,000.0"
+  },
+  {
+   "units": "5",
+   "decimals": 6,
+   "min": 0,
+   "out": "0.000005"
+  },
+  {
+   "units": "31184000000000",
+   "decimals": 0,
+   "min": 4,
+   "out": "31,184,000,000,000"
+  },
+  {
+   "units": "340282366920938463463374607431768211455",
+   "decimals": 0,
+   "min": 0,
+   "out": "340,282,366,920,938,463,463,374,607,431,768,211,455"
+  },
+  {
+   "units": "5",
+   "decimals": 8,
+   "min": 4,
+   "out": "0.00000005"
+  }
+ ]
+}

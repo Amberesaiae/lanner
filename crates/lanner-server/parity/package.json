@@ -1,0 +1,7 @@
+{
+  "name": "lanner-server-parity",
+  "private": true,
+  "type": "module",
+  "description": "Runs the real Cloudflare Worker (worker/src/index.ts + policy.ts) in local workerd and records every response and the audit table. Local only.",
+  "dependencies": { "esbuild": "^0.28.2", "miniflare": "^4.20260730.0" }
+}

@@ -1,96 +1,148 @@
-# SpritePay
+# Lanner
 
-**Payables an AI agent can run, and a scammer can't redirect.**
+**Stablecoin payables an AI agent can run, and a scammer can't redirect.**
 
-Built for the Aevum Builder Challenge #1 (QDay × PQA Labs) on **Aevum Testnet** (EVM, chain `44005`) with the challenge's test stablecoin **tUSD8** (6 decimals).
+Built for the Aevum Builder Challenge #1 (QDay × PQA Labs) on QDay Aevum Testnet (EVM, chain `44005`), paying in the challenge's test stablecoin tUSD8 (6 decimals).
 
-The core promise: even if the agent, or a person, is fooled by a *"we changed our bank details"* email, money can only reach the wallet **the payee registered on-chain themselves**. The payment function has no destination parameter at all.
+- Live demo: https://lanner.nora-gh.workers.dev (demo mode: simulated wallet and chain; add `?scenario=busy` for a populated dashboard)
+- Contracts: deployed and source-verified on the Aevum explorer (addresses below)
+- On-chain proof: 10 transactions on Aevum, listed below with explorer links
 
-## How it works
+## Problem
+
+Invoice fraud works by changing where money goes: a "we changed our bank details" email, a swapped wallet address, an agent that trusts the wrong message. Payment rails let the payer pick any destination, so one fooled person or one fooled AI agent loses the money.
+
+Lanner takes the destination out of the payer's hands. A payee registers their payout wallet on-chain. The router's `pay` function has no destination parameter: it reads the payout wallet from the registry when the payment executes. Only the current payout wallet can sign a change, or a 72-hour public recovery that the current wallet can veto. An AI agent can pay invoices on the owner's behalf, inside caps the owner sets on-chain.
+
+## Architecture
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor Owner as Business owner
-    participant App as SpritePay app
-    participant Agent as Payables agent (own key)
-    participant Router as SpritePayRouter
-    participant Registry as PayeeRegistry
-    actor Payee
-    Owner->>Router: approve tUSD8 + setIntent(agent, perInvoice, perDay, expiry)
-    Owner->>App: request an invoice (or paste the supplier's email)
-    App-->>Payee: invite link
-    Payee->>Registry: register(payoutWallet)  (signed by the payee)
-    App->>App: rules: new payee? wallet changed recently? over a cap? recovery pending?
-    alt routine
-        Agent->>Router: simulate pay → must land on the registered wallet
-        Agent->>Router: pay(owner, invoiceId, payee, amount)
-    else needs a person
-        App->>Owner: held: verdict, evidence, one action
-        Owner->>Router: dry run shows the destination, then pay(...)
+flowchart LR
+    subgraph Browser
+        UI["Lanner app<br/>React + viem"]
     end
-    Router->>Registry: payoutWalletOf(payee)
-    Router-->>Payee: tUSD8 to the registered wallet only
-    Note over Router: Paid event = public receipt at /receipt/:txHash
+    subgraph Cloudflare["Cloudflare Worker (lanner)"]
+        API["/api/decide, /api/router-guard<br/>hold rules (Rust → WASM)"]
+        Intake["/api/intake<br/>email → invoice draft"]
+        D1[("D1<br/>hash-chained audit log")]
+    end
+    subgraph Aevum["QDay Aevum Testnet (44005)"]
+        Router["SpritePayRouter<br/>pay(owner, invoiceId, payee, amount)"]
+        Registry["PayeeRegistry<br/>payout wallet custody"]
+        Identity["IdentityRegistry<br/>agent identity"]
+        Token["tUSD8"]
+    end
+    Engine["Rust engine (crates/)<br/>policy, chain, auth, store, intake, pq"]
+    Agent["Payables agent<br/>own key, capped by intent"]
+    UI --> API --> D1
+    UI --> Intake
+    UI -->|owner txs| Router
+    Agent -->|pay under intent| Router
+    Router -->|payoutWalletOf| Registry
+    Router -->|transferFrom owner → registered wallet| Token
+    Agent -.-> Identity
+    Engine -. same rules .-> API
 ```
-
-- **Changing a payout wallet** needs an EIP-712 signature from the **current** payout wallet, or a 72-hour public recovery that only the current wallet can veto. The agent holds any payment to a recently changed wallet.
-- **The agent's authority** is the owner's on-chain intent: per-invoice cap, daily cap, expiry, pause, revoke. The owner is capped too.
-- **Every payment is a receipt** anyone can verify from the chain, without logging in.
-
-## Repository
 
 | Path | What |
 |---|---|
-| [`contracts/`](contracts) | `PayeeRegistry`, `SpritePayRouter`, `IdentityRegistry` (ERC-8004-style). Foundry tests, including attack tests. EVM target `paris` (no `PUSH0`) |
-| [`frontend/`](frontend/README.md) | The app: React + TypeScript + viem. **Demo mode** on a faithful simulated chain, or **chain mode** on the deployed contracts |
-| [`docs/architecture.md`](docs/architecture.md) | Layers, ports and adapters, the agent loop, data flow |
-| [`docs/threat-model.md`](docs/threat-model.md) | Attacks, what stops each one, and what is out of scope |
-| [`docs/demo-script.md`](docs/demo-script.md) | The 3-minute demo, click by click |
-| [`docs/production.md`](docs/production.md) | Production runbook: what runs where, launch checklist, alerts, incidents |
-| [`docs/audit-scope.md`](docs/audit-scope.md) | Audit scope, test evidence, and pre-audit findings with fixes |
-| [`docs/deploy.md`](docs/deploy.md) | Deploying to Aevum (Node, Foundry or Remix) and verifying on the explorer |
-| [`docs/strategy.md`](docs/strategy.md) | Challenge criteria, positioning, plan, open decisions |
-| [`docs/illustrations.md`](docs/illustrations.md) · [`delivery`](docs/illustrations-delivery.md) · [`recolour`](docs/illustrations-recolour.md) | Illustration brief, what was delivered, and the recolour to the neutral palette |
-| [`design/`](design) | Design canvas, UI references (Accrue, OKX), illustration proofs |
+| `contracts/` | `PayeeRegistry`, `SpritePayRouter`, `IdentityRegistry` (ERC-8004-style), Foundry tests (25, including attack tests). EVM target `paris` |
+| `deployments/44005.json` | The one record of the network and the deployed addresses. Scripts read it |
+| `frontend/` | The app (React, TypeScript, viem, wagmi). Demo mode on a simulated ledger, or chain mode on the deployed contracts |
+| `worker/` | The Cloudflare Worker behind the live demo: policy API on the Rust rules compiled to WASM, email intake, D1 audit log |
+| `crates/` | The Rust engine: wire types, hold rules, chain adapter, sign-in, storage, intake, post-quantum payee confirmation, Axum server |
+| `scripts/aevum-proof.sh` | Reruns the on-chain flows below and records every transaction |
+| `docs/` | Architecture, threat model, deploy guide, audit scope, demo script |
 
-`docs/screens.md`, `docs/flows.md` and `docs/features.md` describe the first concept and are **superseded** by the app and the docs above.
+## Core flows
 
-## Run it
+1. **Payee registers a payout wallet.** The payee calls `PayeeRegistry.register(wallet)`. Nobody else can set it.
+2. **Owner pays an invoice.** `SpritePayRouter.pay(owner, invoiceId, payee, amount)` pulls tUSD8 from the owner straight to the payee's registered wallet. The router never holds funds. Paying a payee yourself approves them for the agent.
+3. **Agent pays under an intent.** The owner signs an on-chain intent: agent address, per-invoice cap, daily cap, expiry. The agent pays approved payees within it. Over-cap, replayed, paused, expired or unknown-payee payments revert.
+4. **Payout wallet rotation.** The current payout wallet signs an EIP-712 message to move to a new wallet. The next payment lands in the new wallet with no change on the payer's side. The app holds payments to recently changed wallets for a person.
+5. **Hold rules off-chain.** Before paying, the app asks the policy (`/api/decide`) whether the agent may pay or must hand the invoice to a person, and logs each decision to a hash-chained audit log.
 
-```bash
-cd frontend && npm install
-npm run dev                 # demo mode at http://localhost:5173, nothing to configure
-```
+## Proof of Aevum usage
 
-Demo mode starts from a seeded scenario: switch with `?scenario=fresh|onboarded|busy|quiet|attention`, or with the rail on desktop, which also has time travel to run out the 72-hour recovery.
+Deployed from `0x958232900a32ADcCffe161Fd2cAf744c84B8D306`, source verified on the explorer (Blockscout):
 
-**Chain mode** (real contracts):
+| Contract | Address |
+|---|---|
+| PayeeRegistry | [`0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed`](https://explorer-test.qday.info/address/0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed) |
+| SpritePayRouter | [`0x5CD6c7332Ef056675b4de053eA419bC9311dC15d`](https://explorer-test.qday.info/address/0x5CD6c7332Ef056675b4de053eA419bC9311dC15d) |
+| IdentityRegistry | [`0xC3c723dD4873A60f52c33C4179dD9906097D95a8`](https://explorer-test.qday.info/address/0xC3c723dD4873A60f52c33C4179dD9906097D95a8) |
+| tUSD8 (challenge token) | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) |
 
-```bash
-DEPLOYER_PRIVATE_KEY=0x… npm run deploy -- --write-env   # testnet-only key; writes frontend/.env.local
-npm run dev
-```
+Flows run by `scripts/aevum-proof.sh` on 11 Dec 2026. Every receipt has status 1. Owner = deployer, merchant payee `0xc4a37dF211979D275446e3CB6C1ec67C7EE13D0d`, agent `0x5a7F582bd212Ab4033BC6DE5Ab4091e6B56576C6`, payout wallets A `0x332622c4FFa742327b4245E5c2e0bF844adDA3F8` and B `0xB206860eC178Ad68a180D700977BB482211902fd`.
 
-See [`docs/deploy.md`](docs/deploy.md) for Foundry and Remix, and [`frontend/.env.example`](frontend/.env.example) for every setting.
-
-## What's verified
-
-| Check | Command | Covers |
+| # | Step | Transaction |
 |---|---|---|
-| Types | `npm run typecheck` | app, server function, tests |
-| Unit + integration | `npm test` | 132 tests: rules engine, intake, the app in jsdom, the backend (accounts, store, API) and the server agent on in-process Postgres, plus randomised invariants on the simulated chain |
-| Real contracts | `npm run test:chain` | 25 conformance checks (the **same** suite as the simulated ledger) plus randomised invariants, against the compiled Solidity on a local EVM |
-| Real browser, real chain | `npm run smoke:chain` | onboarding, agent funded and registered, payee registers, dry run, owner pays, **agent pays on its own**, public receipt |
-| Wallet picker | `npm run smoke:connectkit` | ConnectKit connect, on-chain onboarding, reload, then sign again without a picker |
-| Contracts | `forge test` (in `contracts/`) | the Foundry suite |
+| 1 | fund agent gas (0.01 tQDAY) | [`0x68de6e7e…dbaf72`](https://explorer-test.qday.info/tx/0x68de6e7e776e5887546cb73855493f0844cf82a1fcb0df63ca429db3eedbaf72) |
+| 2 | fund merchant gas (0.01 tQDAY) | [`0x513eb3f1…7d1868`](https://explorer-test.qday.info/tx/0x513eb3f174523cd16f972a99623e8bfbf117b7b32a969c421da1a13e517d1868) |
+| 3 | merchant registers payout wallet A | [`0x3906421f…201f16`](https://explorer-test.qday.info/tx/0x3906421fd05a9452dbae54257815e6d0c9e36ef56dd875b3530348c1a2201f16) |
+| 4 | agent registers identity | [`0xbb6e69f4…5403c0`](https://explorer-test.qday.info/tx/0xbb6e69f4225755c9cf200545ec2ec0b54fdeb507b1b385bdb2c031f4475403c0) |
+| 5 | owner approves router for 1 tUSD8 | [`0x9e1e03ec…1faa7e`](https://explorer-test.qday.info/tx/0x9e1e03ec496107271e6efb2edccede87328ab9614efc1c3d5f9f8841f71faa7e) |
+| 6 | owner sets agent intent (0.5/invoice, 1/day, 30d) | [`0xc33d078b…76cbce`](https://explorer-test.qday.info/tx/0xc33d078bee4a3e37857775163747ad63e4801c242912895cca05fbac0876cbce) |
+| 7 | owner pays invoice INV-1 0.10 tUSD8 (approves payee) | [`0x7a32748f…02f207`](https://explorer-test.qday.info/tx/0x7a32748fd235ff8c9409ba708db5076a4c56b29e4a082f09391766d0e102f207) |
+| 8 | agent pays invoice INV-2 0.25 tUSD8 under intent | [`0xbc440d66…053acb`](https://explorer-test.qday.info/tx/0xbc440d663b3ab253df09e2887817d2b105243ce2f54ec65a94a64a107c053acb) |
+| 9 | payout wallet A signs rotation to wallet B | [`0xaee118e2…b730fa`](https://explorer-test.qday.info/tx/0xaee118e27bc8ec1e68eeede9dbc23c6ff08b009b946336bd929a631462b730fa) |
+| 10 | agent pays invoice INV-5 0.05 tUSD8, lands in wallet B | [`0xaa84e6ac…a5a8b4`](https://explorer-test.qday.info/tx/0xaa84e6acffe64610f3a43d3585eff369f7e2536c7c0bc5b5a6c5818daea5a8b4) |
 
-## Status and what needs a person
+Afterwards wallet A held 0.35 tUSD8 (INV-1 + INV-2) and wallet B held 0.05 tUSD8 (INV-5), though the payer named neither wallet.
 
-Built: contracts; both app modes; agent in the browser **or** on the server (scheduled, leased, pluggable KMS signer); Sign-In with Ethereum accounts with a Postgres store; dry run before paying; email intake with fraud flags; ConnectKit; security headers and rate limits; error reporting; deploy tooling; production runbook and audit scope.
+The script also checks that the router refuses bad agent payments, by simulating them against the live contracts (`eth_call`, no transaction sent):
 
-Needs the owner: a funded testnet deployer key; a Postgres `DATABASE_URL` and the server settings in [`docs/production.md`](docs/production.md); decisions on audit findings F-1 and F-2 (contract changes); an independent audit before real funds; legal review.
+| Attempt | Result |
+|---|---|
+| agent over per-invoice cap (0.75 > 0.5) | `reverted: ExceedsPerInvoiceCap(750000 [7.5e5], 500000 [5e5])` |
+| agent replays paid invoice INV-2 | `reverted: InvoiceAlreadyPaid` |
+| agent pays an unregistered address | `reverted: PayeeNotRegistered` |
+
+## Setup
+
+Requirements: Node 20+, Foundry, jq, and Rust (stable) for `crates/`.
+
+```bash
+# contracts
+cd contracts && forge install foundry-rs/forge-std --no-git && forge test
+
+# app, demo mode (nothing to configure)
+cd frontend && npm install && npm run dev
+
+# Rust engine
+cargo test --workspace
+```
+
+Environment variables (names only; see `frontend/.env.example` for every app setting):
+
+| Where | Variables |
+|---|---|
+| Deploy (`contracts/script/Deploy.s.sol`) | `RPC_URL`, `DEPLOYER_PRIVATE_KEY`, `TOKEN`, `VERIFIER_URL` |
+| Proof script | `DEPLOYER_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `AGENT_ADDRESS`, `MERCHANT_PRIVATE_KEY`, `MERCHANT_ADDRESS`, `PAYOUT_A_PRIVATE_KEY`, `PAYOUT_A_ADDRESS`, `PAYOUT_B_ADDRESS`, optional `RPC_URL`, `AGENT_METADATA_URI` |
+| App, chain mode | `VITE_DATA_SOURCE=chain`, `VITE_RPC_URL`, `VITE_TOKEN_ADDRESS`, `VITE_ROUTER_ADDRESS`, `VITE_PAYEE_REGISTRY_ADDRESS`, `VITE_IDENTITY_REGISTRY_ADDRESS`, `VITE_DEPLOY_BLOCK` |
+| Worker secrets | `SESSION_SECRET`, `GROQ_API_KEY`, `GEMINI_API_KEY`; optional `GROQ_MODEL`, `GROQ_URL`, `GEMINI_MODEL`, `GEMINI_BASE_URL`, `INTAKE_PER_MIN` |
+
+Deploy and rerun the proof (testnet-only keys):
+
+```bash
+cd contracts
+TOKEN=$(jq -r .token.address ../deployments/44005.json) forge script script/Deploy.s.sol:Deploy \
+  --rpc-url "$RPC_URL" --private-key "$DEPLOYER_PRIVATE_KEY" --broadcast \
+  --verify --verifier blockscout --verifier-url "$VERIFIER_URL"
+cd .. && ./scripts/aevum-proof.sh check && ./scripts/aevum-proof.sh all
+```
+
+## Live demo status
+
+Checked on 11 Dec 2026 with headless Chrome:
+
+- Works: landing, account creation (simulated wallet) through to setup, and the dashboard, invoices, agent, receipts and payer pages with `?scenario=busy`. No console errors. `GET /api/healthz` and `GET /api/audit` respond, and `/api/decide` and `/api/router-guard` validate input.
+- Not wired: the deployed build runs in demo mode, so its payments are simulated, not on Aevum (the on-chain proof is above). The UI never calls `/api/intake`, and the Worker version live now (uploaded 01:33 UTC) doesn't serve it (404), although `worker/src` does. Real sign-in needs the Postgres-backed `/api/business`, which isn't ported to the Worker.
+
+## Tech
+
+Solidity 0.8.24 and Foundry · React 18, TypeScript, Vite, viem, wagmi, ConnectKit · Cloudflare Workers, D1, R2 · Rust (alloy, axum, tokio, rusqlite, ml-dsa) with the policy compiled to WASM · Groq and Gemini for email intake · EIP-712, EIP-1271, ERC-6492, SIWE, ML-DSA-65 (FIPS 204).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party notices in [NOTICE](NOTICE).
+MIT, see [LICENSE](LICENSE). Third-party credits are in [NOTICE](NOTICE).

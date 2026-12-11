@@ -1,0 +1,3510 @@
+[
+ {
+  "view": {
+   "chainNow": 872906403,
+   "balance": "27",
+   "allowance": "143",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "70",
+    "maxPerDay": "138",
+    "expiry": 1048729176
+   },
+   "paused": true,
+   "agentGas": "39"
+  },
+  "agentGasMin": "73",
+  "out": [
+   "agent-gas",
+   "paused",
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 926082928,
+   "balance": "37",
+   "allowance": "181",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "127",
+    "maxPerDay": "229",
+    "expiry": 1208667706
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 868905753,
+   "balance": "25",
+   "allowance": "151",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "94",
+    "maxPerDay": "97",
+    "expiry": 724844339
+   },
+   "paused": false,
+   "agentGas": "16"
+  },
+  "agentGasMin": "35",
+  "out": [
+   "agent-gas",
+   "expired",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 864150200,
+   "balance": "125",
+   "allowance": "55",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "26",
+    "maxPerDay": "173",
+    "expiry": 944910366
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "6",
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 898233187,
+   "balance": "116",
+   "allowance": "115",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "31",
+    "maxPerDay": "236",
+    "expiry": 1054057385
+   },
+   "paused": false,
+   "agentGas": "83"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 948196010,
+   "balance": "182",
+   "allowance": "155",
+   "intent": null,
+   "paused": false,
+   "agentGas": "34"
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 904821106,
+   "balance": "177",
+   "allowance": "177",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "84",
+    "maxPerDay": "143",
+    "expiry": 920999540
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "98",
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 950249817,
+   "balance": "25",
+   "allowance": "145",
+   "intent": null,
+   "paused": false,
+   "agentGas": "30"
+  },
+  "agentGasMin": "97",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 925295069,
+   "balance": "163",
+   "allowance": "144",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "67",
+    "maxPerDay": "102",
+    "expiry": 1012083346
+   },
+   "paused": false,
+   "agentGas": "19"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 940723217,
+   "balance": "127",
+   "allowance": "172",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "63",
+    "maxPerDay": "197",
+    "expiry": 1284429210
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "44",
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 865520572,
+   "balance": "72",
+   "allowance": "191",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "52",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 877991731,
+   "balance": "99",
+   "allowance": "82",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "144",
+    "maxPerDay": "31",
+    "expiry": 1287349517
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "26",
+  "out": [
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 911269313,
+   "balance": "139",
+   "allowance": "121",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "80",
+    "maxPerDay": "116",
+    "expiry": 959808471
+   },
+   "paused": false,
+   "agentGas": "40"
+  },
+  "agentGasMin": "41",
+  "out": [
+   "agent-gas",
+   "expiring"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "35",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 870289385,
+   "balance": "115",
+   "allowance": "114",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "53",
+    "maxPerDay": "155",
+    "expiry": 1137624795
+   },
+   "paused": false,
+   "agentGas": "21"
+  },
+  "agentGasMin": "59",
+  "out": [
+   "agent-gas",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 881238946,
+   "balance": "71",
+   "allowance": "44",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "19",
+    "maxPerDay": "18",
+    "expiry": 741734800
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 949157452,
+   "balance": "110",
+   "allowance": "4",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "5",
+    "maxPerDay": "180",
+    "expiry": 1366795041
+   },
+   "paused": false,
+   "agentGas": "55"
+  },
+  "agentGasMin": "89",
+  "out": [
+   "agent-gas",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 906986307,
+   "balance": "170",
+   "allowance": "102",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "69",
+    "maxPerDay": "127",
+    "expiry": 1039897520
+   },
+   "paused": false,
+   "agentGas": "22"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 945946877,
+   "balance": "97",
+   "allowance": "57",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "147",
+    "maxPerDay": "220",
+    "expiry": 1413418432
+   },
+   "paused": false,
+   "agentGas": "11"
+  },
+  "agentGasMin": "87",
+  "out": [
+   "agent-gas",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 906877185,
+   "balance": "144",
+   "allowance": "65",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "87",
+    "maxPerDay": "54",
+    "expiry": 1325438052
+   },
+   "paused": true,
+   "agentGas": "10"
+  },
+  "agentGasMin": "68",
+  "out": [
+   "agent-gas",
+   "paused"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 890652344,
+   "balance": "38",
+   "allowance": "5",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "80",
+    "maxPerDay": "184",
+    "expiry": 1043136898
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "13",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 902480011,
+   "balance": "166",
+   "allowance": "95",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "87",
+    "maxPerDay": "139",
+    "expiry": 889782336
+   },
+   "paused": false,
+   "agentGas": "78"
+  },
+  "agentGasMin": "75",
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 884536677,
+   "balance": "156",
+   "allowance": "196",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "140",
+    "maxPerDay": "126",
+    "expiry": 1085948909
+   },
+   "paused": false,
+   "agentGas": "2"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 883881509,
+   "balance": "156",
+   "allowance": "128",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "99",
+    "maxPerDay": "214",
+    "expiry": 1347540125
+   },
+   "paused": false,
+   "agentGas": "20"
+  },
+  "agentGasMin": "44",
+  "out": [
+   "agent-gas",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 937676890,
+   "balance": "105",
+   "allowance": "141",
+   "intent": null,
+   "paused": false,
+   "agentGas": "23"
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 875118301,
+   "balance": "76",
+   "allowance": "78",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "100",
+    "maxPerDay": "75",
+    "expiry": 992657388
+   },
+   "paused": false,
+   "agentGas": "97"
+  },
+  "agentGasMin": "22",
+  "out": [
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 904642497,
+   "balance": "12",
+   "allowance": "178",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "139",
+    "maxPerDay": "222",
+    "expiry": 1258896276
+   },
+   "paused": false,
+   "agentGas": "35"
+  },
+  "agentGasMin": "9",
+  "out": [
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 907484692,
+   "balance": "65",
+   "allowance": "65",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "138",
+    "maxPerDay": "137",
+    "expiry": 1144206815
+   },
+   "paused": false,
+   "agentGas": "10"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "83",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 915730630,
+   "balance": "21",
+   "allowance": "69",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "78",
+    "maxPerDay": "4",
+    "expiry": 831518011
+   },
+   "paused": false,
+   "agentGas": "20"
+  },
+  "agentGasMin": "42",
+  "out": [
+   "agent-gas",
+   "expired",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 924001617,
+   "balance": "128",
+   "allowance": "6",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "113",
+    "maxPerDay": "103",
+    "expiry": 880526347
+   },
+   "paused": false,
+   "agentGas": "82"
+  },
+  "agentGasMin": "10",
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 906105761,
+   "balance": "96",
+   "allowance": "21",
+   "intent": null,
+   "paused": false,
+   "agentGas": "73"
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 902506405,
+   "balance": "5",
+   "allowance": "68",
+   "intent": null,
+   "paused": false,
+   "agentGas": "30"
+  },
+  "agentGasMin": "48",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 890458271,
+   "balance": "142",
+   "allowance": "75",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "59",
+    "maxPerDay": "191",
+    "expiry": 844701139
+   },
+   "paused": false,
+   "agentGas": "88"
+  },
+  "agentGasMin": "25",
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 928792829,
+   "balance": "7",
+   "allowance": "94",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "54",
+    "maxPerDay": "116",
+    "expiry": 1009063742
+   },
+   "paused": false,
+   "agentGas": "72"
+  },
+  "agentGasMin": "11",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 933068661,
+   "balance": "130",
+   "allowance": "45",
+   "intent": null,
+   "paused": false,
+   "agentGas": "59"
+  },
+  "agentGasMin": "76",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 944190455,
+   "balance": "88",
+   "allowance": "140",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "35",
+    "maxPerDay": "188",
+    "expiry": 1290513399
+   },
+   "paused": false,
+   "agentGas": "87"
+  },
+  "agentGasMin": "52",
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 868801761,
+   "balance": "169",
+   "allowance": "42",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "109",
+    "maxPerDay": "64",
+    "expiry": 1269208971
+   },
+   "paused": false,
+   "agentGas": "98"
+  },
+  "agentGasMin": null,
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 927822978,
+   "balance": "26",
+   "allowance": "103",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "25",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "24",
+  "out": []
+ },
+ {
+  "view": null,
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": null,
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 877872578,
+   "balance": "93",
+   "allowance": "156",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "148",
+    "maxPerDay": "224",
+    "expiry": 1381971337
+   },
+   "paused": false,
+   "agentGas": "61"
+  },
+  "agentGasMin": null,
+  "out": [
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 935494865,
+   "balance": "125",
+   "allowance": "82",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "142",
+    "maxPerDay": "50",
+    "expiry": 1438512770
+   },
+   "paused": true,
+   "agentGas": "39"
+  },
+  "agentGasMin": "83",
+  "out": [
+   "agent-gas",
+   "paused",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 910124592,
+   "balance": "38",
+   "allowance": "92",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "72",
+    "maxPerDay": "40",
+    "expiry": 1070833907
+   },
+   "paused": false,
+   "agentGas": "91"
+  },
+  "agentGasMin": "88",
+  "out": [
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 908842797,
+   "balance": "171",
+   "allowance": "25",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "140",
+    "maxPerDay": "20",
+    "expiry": 1011009648
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "12",
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 921597931,
+   "balance": "117",
+   "allowance": "148",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "70",
+    "maxPerDay": "18",
+    "expiry": 1152544639
+   },
+   "paused": false,
+   "agentGas": "8"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 922951746,
+   "balance": "1",
+   "allowance": "3",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "57",
+    "maxPerDay": "108",
+    "expiry": 1161702618
+   },
+   "paused": false,
+   "agentGas": "54"
+  },
+  "agentGasMin": "88",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "38",
+  "out": []
+ },
+ {
+  "view": null,
+  "agentGasMin": "90",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 937233500,
+   "balance": "186",
+   "allowance": "11",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "111",
+    "maxPerDay": "42",
+    "expiry": 809821607
+   },
+   "paused": false,
+   "agentGas": "11"
+  },
+  "agentGasMin": "91",
+  "out": [
+   "agent-gas",
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 910636381,
+   "balance": "74",
+   "allowance": "160",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "99",
+    "maxPerDay": "243",
+    "expiry": 867095203
+   },
+   "paused": false,
+   "agentGas": "31"
+  },
+  "agentGasMin": "81",
+  "out": [
+   "agent-gas",
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 886927539,
+   "balance": "181",
+   "allowance": "142",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "106",
+    "maxPerDay": "24",
+    "expiry": 1186345134
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "90",
+  "out": [
+   "paused"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 886980152,
+   "balance": "13",
+   "allowance": "23",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "92",
+    "maxPerDay": "140",
+    "expiry": 908742558
+   },
+   "paused": false,
+   "agentGas": "68"
+  },
+  "agentGasMin": "99",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 879720556,
+   "balance": "106",
+   "allowance": "140",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "138",
+    "maxPerDay": "111",
+    "expiry": 880095222
+   },
+   "paused": true,
+   "agentGas": "66"
+  },
+  "agentGasMin": "24",
+  "out": [
+   "paused",
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 884735023,
+   "balance": "19",
+   "allowance": "145",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "45",
+    "maxPerDay": "134",
+    "expiry": 843653284
+   },
+   "paused": false,
+   "agentGas": "1"
+  },
+  "agentGasMin": "24",
+  "out": [
+   "agent-gas",
+   "expired",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 909101248,
+   "balance": "193",
+   "allowance": "91",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "64",
+    "maxPerDay": "132",
+    "expiry": 1210478413
+   },
+   "paused": false,
+   "agentGas": "83"
+  },
+  "agentGasMin": null,
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 919256838,
+   "balance": "120",
+   "allowance": "193",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "11",
+    "maxPerDay": "146",
+    "expiry": 1297736082
+   },
+   "paused": true,
+   "agentGas": "42"
+  },
+  "agentGasMin": "41",
+  "out": [
+   "paused"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 889785731,
+   "balance": "194",
+   "allowance": "22",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "94",
+    "maxPerDay": "46",
+    "expiry": 1050411107
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "95",
+  "out": [
+   "paused",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 903519947,
+   "balance": "2",
+   "allowance": "181",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "110",
+    "maxPerDay": "108",
+    "expiry": 1045911225
+   },
+   "paused": false,
+   "agentGas": "75"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 943591663,
+   "balance": "10",
+   "allowance": "103",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "32",
+    "maxPerDay": "244",
+    "expiry": 1000702623
+   },
+   "paused": false,
+   "agentGas": "1"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 877929835,
+   "balance": "179",
+   "allowance": "74",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "141",
+    "maxPerDay": "205",
+    "expiry": 924638618
+   },
+   "paused": false,
+   "agentGas": "18"
+  },
+  "agentGasMin": "95",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 899148458,
+   "balance": "183",
+   "allowance": "91",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "10",
+    "maxPerDay": "28",
+    "expiry": 1114637868
+   },
+   "paused": false,
+   "agentGas": "71"
+  },
+  "agentGasMin": "19",
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 914270951,
+   "balance": "165",
+   "allowance": "77",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "69",
+    "maxPerDay": "117",
+    "expiry": 808711365
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 921505275,
+   "balance": "159",
+   "allowance": "74",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "87",
+    "maxPerDay": "209",
+    "expiry": 884186850
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "83",
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 916747087,
+   "balance": "87",
+   "allowance": "195",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "75",
+    "maxPerDay": "232",
+    "expiry": 1172625660
+   },
+   "paused": false,
+   "agentGas": "34"
+  },
+  "agentGasMin": "43",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 907676258,
+   "balance": "39",
+   "allowance": "17",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "134",
+    "maxPerDay": "143",
+    "expiry": 920260028
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "77",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 918471653,
+   "balance": "125",
+   "allowance": "193",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "81",
+    "maxPerDay": "79",
+    "expiry": 1407144986
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "5",
+  "out": [
+   "paused"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 901192856,
+   "balance": "59",
+   "allowance": "40",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "0",
+    "maxPerDay": "32",
+    "expiry": 949735621
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "50",
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 911059779,
+   "balance": "164",
+   "allowance": "113",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "124",
+    "maxPerDay": "224",
+    "expiry": 1065260400
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "99",
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 864420643,
+   "balance": "139",
+   "allowance": "94",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "78",
+    "maxPerDay": "190",
+    "expiry": 702555060
+   },
+   "paused": false,
+   "agentGas": "53"
+  },
+  "agentGasMin": "39",
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 889502793,
+   "balance": "65",
+   "allowance": "10",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "66",
+    "maxPerDay": "42",
+    "expiry": 899703211
+   },
+   "paused": false,
+   "agentGas": "15"
+  },
+  "agentGasMin": "1",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 927039262,
+   "balance": "168",
+   "allowance": "81",
+   "intent": null,
+   "paused": false,
+   "agentGas": "97"
+  },
+  "agentGasMin": "2",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 916314527,
+   "balance": "190",
+   "allowance": "4",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "23",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 910498308,
+   "balance": "91",
+   "allowance": "151",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "29",
+    "maxPerDay": "221",
+    "expiry": 787154774
+   },
+   "paused": false,
+   "agentGas": "57"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 949322630,
+   "balance": "133",
+   "allowance": "193",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "19",
+    "maxPerDay": "130",
+    "expiry": 1139813288
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 932973677,
+   "balance": "23",
+   "allowance": "66",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "56",
+    "maxPerDay": "196",
+    "expiry": 1334728380
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "71",
+  "out": [
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 949781737,
+   "balance": "104",
+   "allowance": "124",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 885830979,
+   "balance": "74",
+   "allowance": "196",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "96",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 942822254,
+   "balance": "117",
+   "allowance": "155",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "66",
+    "maxPerDay": "213",
+    "expiry": 1048743188
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 883548289,
+   "balance": "65",
+   "allowance": "185",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 949944684,
+   "balance": "44",
+   "allowance": "184",
+   "intent": null,
+   "paused": false,
+   "agentGas": "38"
+  },
+  "agentGasMin": "94",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 928413162,
+   "balance": "169",
+   "allowance": "93",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "122",
+    "maxPerDay": "85",
+    "expiry": 1396763630
+   },
+   "paused": false,
+   "agentGas": "34"
+  },
+  "agentGasMin": "15",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 865139167,
+   "balance": "31",
+   "allowance": "77",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "5",
+    "maxPerDay": "185",
+    "expiry": 1177699206
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "5",
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 876270928,
+   "balance": "5",
+   "allowance": "159",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "52",
+    "maxPerDay": "17",
+    "expiry": 827116423
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "82",
+  "out": [
+   "expired",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 934882155,
+   "balance": "114",
+   "allowance": "3",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "12",
+    "maxPerDay": "30",
+    "expiry": 1371889079
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "98",
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 884951199,
+   "balance": "16",
+   "allowance": "59",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "112",
+    "maxPerDay": "150",
+    "expiry": 815574119
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "17",
+  "out": [
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 902397821,
+   "balance": "159",
+   "allowance": "70",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "81",
+    "maxPerDay": "119",
+    "expiry": 907725692
+   },
+   "paused": false,
+   "agentGas": "30"
+  },
+  "agentGasMin": "98",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 915491550,
+   "balance": "179",
+   "allowance": "192",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "129",
+    "maxPerDay": "40",
+    "expiry": 1273675718
+   },
+   "paused": false,
+   "agentGas": "76"
+  },
+  "agentGasMin": "76",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 879133378,
+   "balance": "138",
+   "allowance": "45",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "147",
+    "maxPerDay": "102",
+    "expiry": 917634664
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 901510348,
+   "balance": "73",
+   "allowance": "107",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "100",
+    "maxPerDay": "72",
+    "expiry": 994194663
+   },
+   "paused": true,
+   "agentGas": "6"
+  },
+  "agentGasMin": "32",
+  "out": [
+   "agent-gas",
+   "paused",
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 924274250,
+   "balance": "30",
+   "allowance": "140",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "89",
+    "maxPerDay": "225",
+    "expiry": 1155862500
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 923061728,
+   "balance": "13",
+   "allowance": "17",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "43",
+    "maxPerDay": "211",
+    "expiry": 855592201
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "5",
+  "out": [
+   "paused",
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 900822056,
+   "balance": "63",
+   "allowance": "191",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "14",
+    "maxPerDay": "21",
+    "expiry": 782213427
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "92",
+  "out": [
+   "expired"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "51",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 932007493,
+   "balance": "169",
+   "allowance": "53",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "77",
+    "maxPerDay": "31",
+    "expiry": 1409715743
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 948582254,
+   "balance": "139",
+   "allowance": "135",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "138",
+    "maxPerDay": "59",
+    "expiry": 1412940714
+   },
+   "paused": true,
+   "agentGas": "49"
+  },
+  "agentGasMin": "30",
+  "out": [
+   "paused"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 929893813,
+   "balance": "86",
+   "allowance": "25",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "149",
+    "maxPerDay": "169",
+    "expiry": 1055996636
+   },
+   "paused": false,
+   "agentGas": "76"
+  },
+  "agentGasMin": "52",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 908178775,
+   "balance": "73",
+   "allowance": "98",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "49",
+    "maxPerDay": "49",
+    "expiry": 867248611
+   },
+   "paused": true,
+   "agentGas": "3"
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused",
+   "expired"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 870565627,
+   "balance": "132",
+   "allowance": "2",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "32",
+    "maxPerDay": "131",
+    "expiry": 1317795054
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "92",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 899421690,
+   "balance": "15",
+   "allowance": "133",
+   "intent": null,
+   "paused": true,
+   "agentGas": "97"
+  },
+  "agentGasMin": "9",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 909343819,
+   "balance": "98",
+   "allowance": "56",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "120",
+    "maxPerDay": "233",
+    "expiry": 1075611349
+   },
+   "paused": false,
+   "agentGas": "11"
+  },
+  "agentGasMin": "95",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 932455381,
+   "balance": "179",
+   "allowance": "147",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "114",
+    "maxPerDay": "166",
+    "expiry": 1191312667
+   },
+   "paused": false,
+   "agentGas": "15"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 871116445,
+   "balance": "136",
+   "allowance": "42",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "122",
+    "maxPerDay": "136",
+    "expiry": 1209914800
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "32",
+  "out": [
+   "paused",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 914819978,
+   "balance": "17",
+   "allowance": "139",
+   "intent": null,
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "78",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 920511666,
+   "balance": "110",
+   "allowance": "97",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "54",
+    "maxPerDay": "96",
+    "expiry": 1283653522
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 926406656,
+   "balance": "24",
+   "allowance": "166",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "33",
+    "maxPerDay": "187",
+    "expiry": 764313806
+   },
+   "paused": false,
+   "agentGas": "89"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "38",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 947732115,
+   "balance": "169",
+   "allowance": "20",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "49",
+    "maxPerDay": "228",
+    "expiry": 1383477609
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "74",
+  "out": [
+   "paused",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 905698128,
+   "balance": "83",
+   "allowance": "121",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "112",
+    "maxPerDay": "25",
+    "expiry": 773002686
+   },
+   "paused": false,
+   "agentGas": "33"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 902220413,
+   "balance": "197",
+   "allowance": "187",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "141",
+    "maxPerDay": "143",
+    "expiry": 1066907399
+   },
+   "paused": true,
+   "agentGas": "0"
+  },
+  "agentGasMin": "69",
+  "out": [
+   "agent-gas",
+   "paused",
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 929573741,
+   "balance": "195",
+   "allowance": "182",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "50",
+    "maxPerDay": "243",
+    "expiry": 815297558
+   },
+   "paused": false,
+   "agentGas": "82"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "90",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 907961295,
+   "balance": "99",
+   "allowance": "196",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "141",
+    "maxPerDay": "116",
+    "expiry": 1088400700
+   },
+   "paused": true,
+   "agentGas": "26"
+  },
+  "agentGasMin": "57",
+  "out": [
+   "agent-gas",
+   "paused",
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 935344093,
+   "balance": "194",
+   "allowance": "127",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "114",
+    "maxPerDay": "65",
+    "expiry": 1003395281
+   },
+   "paused": false,
+   "agentGas": "36"
+  },
+  "agentGasMin": "95",
+  "out": [
+   "agent-gas",
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 870259331,
+   "balance": "134",
+   "allowance": "165",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "11",
+    "maxPerDay": "221",
+    "expiry": 878483913
+   },
+   "paused": false,
+   "agentGas": "99"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 931048280,
+   "balance": "165",
+   "allowance": "27",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "73",
+    "maxPerDay": "37",
+    "expiry": 1343885617
+   },
+   "paused": false,
+   "agentGas": "95"
+  },
+  "agentGasMin": "94",
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 936251304,
+   "balance": "112",
+   "allowance": "99",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "24",
+    "maxPerDay": "161",
+    "expiry": 827599394
+   },
+   "paused": false,
+   "agentGas": "24"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "43",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 877850807,
+   "balance": "166",
+   "allowance": "132",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "64",
+    "maxPerDay": "191",
+    "expiry": 1363742553
+   },
+   "paused": false,
+   "agentGas": "25"
+  },
+  "agentGasMin": "31",
+  "out": [
+   "agent-gas",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 874644737,
+   "balance": "72",
+   "allowance": "16",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "76",
+    "maxPerDay": "229",
+    "expiry": 1013450780
+   },
+   "paused": false,
+   "agentGas": "1"
+  },
+  "agentGasMin": "72",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 897031998,
+   "balance": "98",
+   "allowance": "133",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "43",
+    "maxPerDay": "192",
+    "expiry": 1060369083
+   },
+   "paused": true,
+   "agentGas": "62"
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 889868122,
+   "balance": "148",
+   "allowance": "86",
+   "intent": null,
+   "paused": true,
+   "agentGas": "46"
+  },
+  "agentGasMin": "74",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 918379409,
+   "balance": "115",
+   "allowance": "129",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "106",
+    "maxPerDay": "53",
+    "expiry": 1215014887
+   },
+   "paused": false,
+   "agentGas": "81"
+  },
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 944625882,
+   "balance": "103",
+   "allowance": "159",
+   "intent": null,
+   "paused": false,
+   "agentGas": "13"
+  },
+  "agentGasMin": "42",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 895344577,
+   "balance": "195",
+   "allowance": "80",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "25",
+    "maxPerDay": "208",
+    "expiry": 1408218007
+   },
+   "paused": false,
+   "agentGas": "68"
+  },
+  "agentGasMin": "59",
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 892305449,
+   "balance": "44",
+   "allowance": "45",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "107",
+    "maxPerDay": "105",
+    "expiry": 925174149
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 935749166,
+   "balance": "3",
+   "allowance": "173",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "19",
+    "maxPerDay": "132",
+    "expiry": 896190925
+   },
+   "paused": true,
+   "agentGas": "20"
+  },
+  "agentGasMin": "40",
+  "out": [
+   "agent-gas",
+   "paused",
+   "expired",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 942737018,
+   "balance": "113",
+   "allowance": "198",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "126",
+    "maxPerDay": "216",
+    "expiry": 1034772767
+   },
+   "paused": false,
+   "agentGas": "97"
+  },
+  "agentGasMin": "34",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 917634773,
+   "balance": "176",
+   "allowance": "37",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "86",
+    "maxPerDay": "97",
+    "expiry": 746875703
+   },
+   "paused": true,
+   "agentGas": "36"
+  },
+  "agentGasMin": "97",
+  "out": [
+   "agent-gas",
+   "paused",
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 923847709,
+   "balance": "5",
+   "allowance": "85",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "86",
+    "maxPerDay": "141",
+    "expiry": 984313440
+   },
+   "paused": true,
+   "agentGas": "93"
+  },
+  "agentGasMin": "19",
+  "out": [
+   "paused",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 873743683,
+   "balance": "47",
+   "allowance": "81",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "124",
+    "maxPerDay": "73",
+    "expiry": 1344759439
+   },
+   "paused": false,
+   "agentGas": "37"
+  },
+  "agentGasMin": "27",
+  "out": [
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 891589541,
+   "balance": "187",
+   "allowance": "84",
+   "intent": null,
+   "paused": true,
+   "agentGas": "78"
+  },
+  "agentGasMin": "18",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 917639251,
+   "balance": "41",
+   "allowance": "90",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 931302793,
+   "balance": "178",
+   "allowance": "112",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "116",
+    "maxPerDay": "42",
+    "expiry": 1389961105
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "44",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 943366407,
+   "balance": "57",
+   "allowance": "71",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "105",
+    "maxPerDay": "235",
+    "expiry": 852239228
+   },
+   "paused": true,
+   "agentGas": "86"
+  },
+  "agentGasMin": "52",
+  "out": [
+   "paused",
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 911384554,
+   "balance": "62",
+   "allowance": "34",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "91",
+    "maxPerDay": "166",
+    "expiry": 971804085
+   },
+   "paused": true,
+   "agentGas": "9"
+  },
+  "agentGasMin": "28",
+  "out": [
+   "agent-gas",
+   "paused",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 874790703,
+   "balance": "55",
+   "allowance": "65",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "41",
+    "maxPerDay": "226",
+    "expiry": 958690656
+   },
+   "paused": false,
+   "agentGas": "96"
+  },
+  "agentGasMin": "27",
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 901303885,
+   "balance": "17",
+   "allowance": "36",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "84",
+    "maxPerDay": "22",
+    "expiry": 1145278713
+   },
+   "paused": false,
+   "agentGas": "75"
+  },
+  "agentGasMin": "23",
+  "out": [
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 933944333,
+   "balance": "112",
+   "allowance": "161",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "43",
+    "maxPerDay": "189",
+    "expiry": 906745821
+   },
+   "paused": false,
+   "agentGas": "67"
+  },
+  "agentGasMin": "74",
+  "out": [
+   "agent-gas",
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 920628398,
+   "balance": "50",
+   "allowance": "100",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "10",
+    "maxPerDay": "36",
+    "expiry": 988304210
+   },
+   "paused": false,
+   "agentGas": "10"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 890760609,
+   "balance": "58",
+   "allowance": "12",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "87",
+    "maxPerDay": "151",
+    "expiry": 868229463
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 869021145,
+   "balance": "165",
+   "allowance": "10",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "129",
+    "maxPerDay": "224",
+    "expiry": 977263067
+   },
+   "paused": false,
+   "agentGas": "18"
+  },
+  "agentGasMin": "57",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 924073481,
+   "balance": "168",
+   "allowance": "71",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "104",
+    "maxPerDay": "207",
+    "expiry": 944662603
+   },
+   "paused": true,
+   "agentGas": "83"
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 893863312,
+   "balance": "11",
+   "allowance": "10",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "15",
+    "maxPerDay": "44",
+    "expiry": 1149275034
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "25",
+  "out": [
+   "paused",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 923001408,
+   "balance": "157",
+   "allowance": "9",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "41",
+    "maxPerDay": "140",
+    "expiry": 1167385529
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 934225909,
+   "balance": "81",
+   "allowance": "56",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "30",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 918477714,
+   "balance": "61",
+   "allowance": "187",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "104",
+    "maxPerDay": "22",
+    "expiry": 1274618691
+   },
+   "paused": false,
+   "agentGas": "10"
+  },
+  "agentGasMin": "62",
+  "out": [
+   "agent-gas",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 869086829,
+   "balance": "65",
+   "allowance": "26",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "69",
+    "maxPerDay": "67",
+    "expiry": 782738583
+   },
+   "paused": true,
+   "agentGas": "41"
+  },
+  "agentGasMin": "4",
+  "out": [
+   "paused",
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "62",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 921591153,
+   "balance": "148",
+   "allowance": "115",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "31",
+    "maxPerDay": "100",
+    "expiry": 1397697343
+   },
+   "paused": false,
+   "agentGas": "79"
+  },
+  "agentGasMin": "44",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 886746851,
+   "balance": "90",
+   "allowance": "118",
+   "intent": null,
+   "paused": false,
+   "agentGas": "26"
+  },
+  "agentGasMin": "34",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 946068438,
+   "balance": "84",
+   "allowance": "10",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "82",
+    "maxPerDay": "51",
+    "expiry": 913934919
+   },
+   "paused": false,
+   "agentGas": "26"
+  },
+  "agentGasMin": "90",
+  "out": [
+   "agent-gas",
+   "expired",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 867095932,
+   "balance": "51",
+   "allowance": "79",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "64",
+    "maxPerDay": "151",
+    "expiry": 996797037
+   },
+   "paused": true,
+   "agentGas": "21"
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 909439924,
+   "balance": "22",
+   "allowance": "169",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "27",
+    "maxPerDay": "208",
+    "expiry": 986379030
+   },
+   "paused": false,
+   "agentGas": "21"
+  },
+  "agentGasMin": "20",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 877903551,
+   "balance": "4",
+   "allowance": "114",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "109",
+    "maxPerDay": "229",
+    "expiry": 1246791814
+   },
+   "paused": false,
+   "agentGas": "8"
+  },
+  "agentGasMin": null,
+  "out": [
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 881043209,
+   "balance": "23",
+   "allowance": "88",
+   "intent": null,
+   "paused": true,
+   "agentGas": "28"
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 931600721,
+   "balance": "159",
+   "allowance": "119",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "6",
+    "maxPerDay": "197",
+    "expiry": 1000016254
+   },
+   "paused": false,
+   "agentGas": "19"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 892469222,
+   "balance": "102",
+   "allowance": "88",
+   "intent": null,
+   "paused": false,
+   "agentGas": "96"
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 929121039,
+   "balance": "53",
+   "allowance": "102",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "23",
+    "maxPerDay": "81",
+    "expiry": 1281659293
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 906644248,
+   "balance": "57",
+   "allowance": "165",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "130",
+    "maxPerDay": "57",
+    "expiry": 1104811209
+   },
+   "paused": false,
+   "agentGas": "93"
+  },
+  "agentGasMin": "34",
+  "out": [
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "89",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 883182932,
+   "balance": "184",
+   "allowance": "11",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "68",
+    "maxPerDay": "207",
+    "expiry": 1118302737
+   },
+   "paused": false,
+   "agentGas": "32"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 943860436,
+   "balance": "77",
+   "allowance": "108",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "89",
+    "maxPerDay": "57",
+    "expiry": 1429699548
+   },
+   "paused": false,
+   "agentGas": "98"
+  },
+  "agentGasMin": "20",
+  "out": [
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 949967766,
+   "balance": "158",
+   "allowance": "78",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "145",
+    "maxPerDay": "3",
+    "expiry": 1363752439
+   },
+   "paused": false,
+   "agentGas": "56"
+  },
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 910385139,
+   "balance": "122",
+   "allowance": "33",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "51",
+    "maxPerDay": "11",
+    "expiry": 1073071002
+   },
+   "paused": false,
+   "agentGas": "12"
+  },
+  "agentGasMin": "23",
+  "out": [
+   "agent-gas",
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 897686619,
+   "balance": "82",
+   "allowance": "0",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "20",
+    "maxPerDay": "246",
+    "expiry": 1232220777
+   },
+   "paused": true,
+   "agentGas": "52"
+  },
+  "agentGasMin": "8",
+  "out": [
+   "paused",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 875170588,
+   "balance": "51",
+   "allowance": "97",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "84",
+    "maxPerDay": "66",
+    "expiry": 757272243
+   },
+   "paused": false,
+   "agentGas": "54"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 942399103,
+   "balance": "190",
+   "allowance": "62",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "2",
+    "maxPerDay": "16",
+    "expiry": 1199978425
+   },
+   "paused": false,
+   "agentGas": "46"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 864756161,
+   "balance": "189",
+   "allowance": "182",
+   "intent": null,
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "71",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 864880030,
+   "balance": "39",
+   "allowance": "199",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "50",
+    "maxPerDay": "15",
+    "expiry": 960934098
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "90",
+  "out": [
+   "paused",
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 898622599,
+   "balance": "96",
+   "allowance": "170",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "106",
+    "maxPerDay": "190",
+    "expiry": 1135665285
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "63",
+  "out": [
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "1",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 933111487,
+   "balance": "76",
+   "allowance": "40",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "126",
+    "maxPerDay": "41",
+    "expiry": 1058662375
+   },
+   "paused": false,
+   "agentGas": "8"
+  },
+  "agentGasMin": "32",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 891386982,
+   "balance": "170",
+   "allowance": "141",
+   "intent": null,
+   "paused": true,
+   "agentGas": "58"
+  },
+  "agentGasMin": "27",
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 876154447,
+   "balance": "56",
+   "allowance": "115",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "14",
+    "maxPerDay": "152",
+    "expiry": 1058650638
+   },
+   "paused": false,
+   "agentGas": "40"
+  },
+  "agentGasMin": "99",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "37",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 900773897,
+   "balance": "131",
+   "allowance": "13",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "101",
+    "maxPerDay": "185",
+    "expiry": 1145791698
+   },
+   "paused": false,
+   "agentGas": "66"
+  },
+  "agentGasMin": "84",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 883086459,
+   "balance": "19",
+   "allowance": "3",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "42",
+    "maxPerDay": "173",
+    "expiry": 1361232025
+   },
+   "paused": true,
+   "agentGas": "66"
+  },
+  "agentGasMin": "98",
+  "out": [
+   "agent-gas",
+   "paused",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 925771654,
+   "balance": "48",
+   "allowance": "196",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "88",
+    "maxPerDay": "126",
+    "expiry": 927037109
+   },
+   "paused": false,
+   "agentGas": "21"
+  },
+  "agentGasMin": "84",
+  "out": [
+   "agent-gas",
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 942952098,
+   "balance": "8",
+   "allowance": "80",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "98",
+    "maxPerDay": "5",
+    "expiry": 1071211484
+   },
+   "paused": true,
+   "agentGas": "80"
+  },
+  "agentGasMin": "43",
+  "out": [
+   "paused",
+   "expiring",
+   "balance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "21",
+  "out": []
+ },
+ {
+  "view": null,
+  "agentGasMin": "38",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 878292590,
+   "balance": "45",
+   "allowance": "173",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "45",
+    "maxPerDay": "53",
+    "expiry": 925897291
+   },
+   "paused": false,
+   "agentGas": "68"
+  },
+  "agentGasMin": "98",
+  "out": [
+   "agent-gas",
+   "expiring"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": "15",
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 882949916,
+   "balance": "97",
+   "allowance": "32",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "51",
+    "maxPerDay": "181",
+    "expiry": 1275549135
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "29",
+  "out": [
+   "paused",
+   "allowance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 912893996,
+   "balance": "99",
+   "allowance": "165",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "129",
+    "maxPerDay": "96",
+    "expiry": 1379813275
+   },
+   "paused": false,
+   "agentGas": "56"
+  },
+  "agentGasMin": "44",
+  "out": [
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 911903312,
+   "balance": "10",
+   "allowance": "77",
+   "intent": null,
+   "paused": true,
+   "agentGas": "74"
+  },
+  "agentGasMin": null,
+  "out": [
+   "no-limits"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 918908090,
+   "balance": "80",
+   "allowance": "39",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "39",
+    "maxPerDay": "189",
+    "expiry": 1367711818
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": null,
+  "out": [
+   "allowance"
+  ]
+ },
+ {
+  "view": null,
+  "agentGasMin": null,
+  "out": []
+ },
+ {
+  "view": {
+   "chainNow": 912114133,
+   "balance": "136",
+   "allowance": "141",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "147",
+    "maxPerDay": "218",
+    "expiry": 1017783200
+   },
+   "paused": true,
+   "agentGas": null
+  },
+  "agentGasMin": "20",
+  "out": [
+   "paused",
+   "expiring",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 877611065,
+   "balance": "52",
+   "allowance": "142",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "128",
+    "maxPerDay": "182",
+    "expiry": 748730510
+   },
+   "paused": false,
+   "agentGas": "79"
+  },
+  "agentGasMin": null,
+  "out": [
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 871722142,
+   "balance": "92",
+   "allowance": "126",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "104",
+    "maxPerDay": "153",
+    "expiry": 844965256
+   },
+   "paused": true,
+   "agentGas": "73"
+  },
+  "agentGasMin": "16",
+  "out": [
+   "paused",
+   "expired",
+   "allowance",
+   "balance"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 874671460,
+   "balance": "137",
+   "allowance": "156",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "114",
+    "maxPerDay": "58",
+    "expiry": 883927865
+   },
+   "paused": true,
+   "agentGas": "81"
+  },
+  "agentGasMin": null,
+  "out": [
+   "paused",
+   "expiring"
+  ]
+ },
+ {
+  "view": {
+   "chainNow": 938506713,
+   "balance": "137",
+   "allowance": "169",
+   "intent": {
+    "agent": "0x1111111111111111111111111111111111111111",
+    "maxPerInvoice": "85",
+    "maxPerDay": "177",
+    "expiry": 1074797627
+   },
+   "paused": false,
+   "agentGas": null
+  },
+  "agentGasMin": "7",
+  "out": [
+   "expiring",
+   "allowance"
+  ]
+ }
+]

@@ -1,0 +1,9 @@
+target/
+node_modules
+.env
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
+*.tsbuildinfo
+dist/

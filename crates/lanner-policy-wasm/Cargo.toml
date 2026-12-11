@@ -1,0 +1,14 @@
+[package]
+name = "lanner-policy-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "wasm32 build of lanner-policy for the lanner Worker: JSON in, JSON out, no bindgen"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+lanner-policy = { path = "../lanner-policy" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

@@ -1,0 +1,19 @@
+{
+  "name": "intake-deps",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9",
+    "zod": "^4.6.7"
+  }
+}

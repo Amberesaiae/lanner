@@ -1,0 +1,60 @@
+import { it } from 'vitest';
+import { createHmac } from 'node:crypto';
+process.env.SESSION_SECRET = 'z'.repeat(40);
+process.env.ANTHROPIC_API_KEY = 'test-not-real';
+process.env.INTAKE_PER_MIN = '1000';
+const draft = { payeeName: 'Ada', amount: '10', wallet: null, invoiceNumber: 'INV-1', memo: 'x', dueDate: null, flags: [] };
+let mode = 'ok';
+const calls: string[] = [];
+globalThis.fetch = (async (input: any, init?: any) => {
+  const url = typeof input === 'string' ? input : input.url;
+  calls.push(url);
+  const msg = (text: string, stop = 'end_turn') => new Response(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', content: [{ type: 'text', text }], stop_reason: stop, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+  if (mode === 'ok') return msg(JSON.stringify(draft));
+  if (mode === 'bad') return msg(JSON.stringify({ ...draft, amount: 10, flags: ['nope'] }));
+  if (mode === 'notjson') return msg('hello');
+  if (mode === 'refusal') return msg('', 'refusal');
+  if (mode === 'refusaljson') return msg(JSON.stringify(draft), 'refusal');
+  if (mode === '429') return new Response('{"type":"error","error":{"type":"rate_limit_error","message":"r"}}', { status: 429, headers: { 'content-type': 'application/json', 'retry-after': '0' } });
+  if (mode === '500') return new Response('{"type":"error","error":{"type":"api_error","message":"e"}}', { status: 500, headers: { 'content-type': 'application/json', 'retry-after': '0' } });
+  throw new Error('net');
+}) as any;
+it('probe', async () => {
+const { POST } = await import('./ref/api/intake.ts');
+const { sign } = await import('./ref/server/session.ts');
+const tok = (s: object) => sign(s as never);
+const cookie = `sp_session=${tok({ address: '0x' + '1'.repeat(40), chainId: 44005, exp: Math.floor(Date.now() / 1000) + 600 })}`;
+const good = JSON.stringify({ text: 'Invoice INV-1 total 10 USDC please pay Ada' });
+async function run(name: string, headers: Record<string, string>, body: string, m = 'ok', method = 'POST') {
+  mode = m; calls.length = 0;
+  const r = await POST(new Request('http://localhost/api/intake', { method, headers: { 'content-type': 'application/json', ...headers }, body: method === 'GET' ? undefined : body }));
+  console.log(name, r.status, JSON.stringify([...r.headers]), await r.text(), 'calls', calls.length);
+}
+  await run('happy', { cookie }, good);
+  await run('nosession', {}, good);
+  await run('badsession', { cookie: 'sp_session=abc.def' }, good);
+  await run('expired', { cookie: `sp_session=${tok({ address: '0x' + '1'.repeat(40), chainId: 1, exp: 1 })}` }, good);
+  await run('crossorigin', { cookie, origin: 'http://evil' }, good);
+  await run('sameorigin', { cookie, origin: 'http://localhost' }, good);
+  await run('oversize', { cookie }, JSON.stringify({ text: 'x'.repeat(100_000) }));
+  await run('text20001', { cookie }, JSON.stringify({ text: 'y'.repeat(20_001) }));
+  await run('short', { cookie }, JSON.stringify({ text: 'hi' }));
+  await run('notjson', { cookie }, '{');
+  await run('nullbody', { cookie }, 'null');
+  await run('badschema', { cookie }, good, 'bad');
+  await run('notjsonmodel', { cookie }, good, 'notjson');
+  await run('refusal', { cookie }, good, 'refusal');
+  await run('refusaljson', { cookie }, good, 'refusaljson');
+  await run('429', { cookie }, good, '429');
+  await run('500', { cookie }, good, '500');
+  await run('net', { cookie }, good, 'net');
+  await run('get', { cookie }, good, 'ok', 'GET');
+  delete process.env.ANTHROPIC_API_KEY;
+  await run('nokey', { cookie }, good);
+  process.env.ANTHROPIC_API_KEY = 'k';
+  const saved = process.env.SESSION_SECRET; delete process.env.SESSION_SECRET;
+  await run('nosecret-nocookie', {}, good);
+  await run('nosecret-cookie', { cookie }, good);
+  process.env.SESSION_SECRET = saved;
+
+}, 60000);

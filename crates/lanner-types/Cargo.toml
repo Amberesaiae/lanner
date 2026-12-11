@@ -1,0 +1,15 @@
+[package]
+name = "lanner-types"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Lanner wire types: newtypes, camelCase serde, amounts as decimal strings. No I/O, no floats."
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+tiny-keccak = { version = "2", features = ["keccak"] }
+
+[dev-dependencies]
+serde_json = "1"
+proptest = "1"

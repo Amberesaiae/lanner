@@ -40,3 +40,16 @@ Added for wallet signposts, intake and wallet picking:
 - @web3icons/react (MIT) - wallet brand marks (MetaMask, Rabby, Coinbase Wallet, Rainbow, WalletConnect). Marks remain their owners' trademarks; used only to say which wallets work.
 - @anthropic-ai/sdk (MIT) and zod (MIT) - optional server-side email intake (frontend/api/intake.ts)
 - wagmi / @wagmi/core (MIT), connectkit (BSD-2-Clause) - wallet picker in chain mode
+
+Rust engine (crates/), installed from crates.io, each under its own licence (MIT and/or Apache-2.0
+unless noted): alloy, axum, tokio, tower, tower-http, reqwest, serde, serde_json, thiserror, time,
+k256, sha2, sha3, tiny-keccak, hmac, hex, base64, getrandom, ml-dsa and fips204 (post-quantum
+signatures), rusqlite (MIT; bundles SQLite, public domain), regress, ryu-js, futures-util,
+http-body-util, form_urlencoded, pollster. Dev only: proptest, tempfile.
+
+Deployment and tooling
+  Cloudflare Workers, D1 and R2 (hosting the live demo); Foundry (forge, cast, anvil; MIT OR Apache-2.0)
+  for contract builds, tests, deployment and Blockscout verification.
+
+Network
+  QDay Aevum Testnet and its tUSD8 test token, provided by QDay for the Aevum Builder Challenge.
