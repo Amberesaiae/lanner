@@ -177,14 +177,14 @@ S['04-safety']=S['04-safety'].replace("card('empty-no-payees.png','Prompt inject
 S['05-pq']=S['05-pq'].replace("card('empty-no-payees.png','PayeeProofs'","card('empty-no-payees.png','PayeeProofs'");
 S['06-architecture']=`<body><div class="pad">
 <div class="k">Architecture</div>
-<h2 style="font-size:84px">One Rust policy engine, the same gate everywhere.</h2>
+<h2 style="font-size:84px">One Rust policy engine, everywhere it matters.</h2>
 <div style="display:flex;margin-top:34px">
-${['Contract checks','Axum server','Cloudflare Worker','Browser (WASM)'].map((x,i)=>`<div style="flex:1;background:${i==0?'#f5c518':'#f3f3f0'};border-radius:24px;padding:18px 24px 22px;display:flex;align-items:center;gap:18px;margin-right:${i<3?24:0}px"><img src="${ART}empty-no-payees.png" style="height:96px"><div class="mono" style="font-size:25px">${x}</div></div>`).join('')}
+${['Contract checks','Axum server','Cloudflare Worker','Browser (WASM)'].map((x,i)=>`<div style="flex:1;background:${i==0?'#f5c518':'#f3f3f0'};border-radius:24px;padding:30px 26px;display:flex;align-items:center;margin-right:${i<3?24:0}px"><div class="mono" style="font-size:25px">${x}</div></div>`).join('')}
 </div>
 <div style="display:flex;gap:40px;margin-top:44px">${stat('14+','Rust crates')}${stat('~320','Rust tests')}${stat('165','frontend tests')}${stat('42','Foundry tests')}</div>
 <p class="lead" style="margin-top:34px;max-width:1640px;font-size:28px">One payment per (owner, invoice): no double pay. Wallet rotation needs the current wallet's EIP-712 signature; the nonce burns on use. ERC-7730 clear signing. AP2-style mandate export.</p>
 </div>${foot('06')}</body>`;
-const cc=(img,n,a)=>`<div style="flex:1;background:#f3f3f0;border-radius:24px;padding:20px 26px 24px;margin-right:24px;display:flex;gap:22px;align-items:center"><img src="${ART}${img}" style="height:120px;flex:none"><div><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:34px;letter-spacing:-.02em">${n}</div><div class="mono" style="font-size:15px;margin-top:8px;color:#333;word-break:break-all">${a}</div><div class="mono" style="font-size:15px;margin-top:6px;color:#6b6b66">Blockscout verified &middot; solc 0.8.24</div></div></div>`;
+const cc=(img,n,a)=>`<div style="flex:1;background:#f3f3f0;border-radius:24px;padding:20px 26px 24px;margin-right:24px;display:flex;gap:22px;align-items:center"><div><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:34px;letter-spacing:-.02em">${n}</div><div class="mono" style="font-size:15px;margin-top:8px;color:#333;word-break:break-all">${a}</div><div class="mono" style="font-size:15px;margin-top:6px;color:#6b6b66">Blockscout verified &middot; solc 0.8.24</div></div></div>`;
 S['07-onchain']=`<body><div class="pad">
 <div class="k">On-chain proof &middot; Aevum Testnet</div>
 <h2 style="font-size:84px">Verified contracts. Real transactions.</h2>
@@ -201,6 +201,46 @@ S['08-business']=`<body><div class="pad">
 ${card('success-paid.png','Who pays','SMB accounts-payable teams, agencies paying freelancers, marketplaces paying sellers.<br><br><b>Pricing, untested:</b> per-invoice fee or monthly seat; agent runs metered per owner.',{h:560,ah:170,fs:26})}${gap}
 ${card('empty-no-payments.png','Distribution','Wallets: registry check at send time.<br>Accounting tools: invoice import.<br>Hardware wallets: ERC-7730 clear signing.',{h:560,ah:170,fs:26})}${gap}
 ${card('success-agent-approved.png','To mainnet','1. QDay mainnet when live<br>2. ML-DSA on-chain via precompile<br>3. Router v2: pay by payee id<br>4. KMS-backed agent signer<br>5. External audits before real funds',{h:560,ah:170,fs:26,bg:'#111',fg:'#fff'})}
+</div></div>${foot('08')}</body>`;
+
+/* v5: art only where it carries meaning (slides 1, 3, 5, 9). Dense or data slides stay text-and-numbers. */
+const plain=(t,body,o={})=>`<div style="flex:1;background:${o.bg||'#f3f3f0'};color:${o.fg||'#111'};border-radius:28px;padding:36px 36px 40px;height:${o.h||420}px;display:flex;flex-direction:column"><div style="${o.big?"font-family:'Bricolage Grotesque';font-weight:800;font-size:110px;letter-spacing:-.05em;line-height:1":"font-family:'Bricolage Grotesque';font-weight:800;font-size:46px;letter-spacing:-.03em;line-height:1"}">${t}</div><div style="font-size:${o.fs||27}px;line-height:1.38;opacity:.84;margin-top:auto">${body}</div></div>`;
+S['02-problem']=`<body><div class="pad">
+<div class="k">The problem</div>
+<h2 style="font-size:96px">One changed wallet address, and the money is gone.</h2>
+<div style="display:flex;margin-top:56px">
+${plain('$83.8M','At least this much lost to address poisoning, Jul 2022 to Jun 2024. Attackers favour stablecoins.<br><span class="mono" style="font-size:17px;opacity:.7">Tsuchiya et al., USENIX Security 2025</span>',{big:1,h:470})}${gap}
+${plain('$55.5B','Reported exposed to business email compromise, Oct 2013 to Dec 2023. "Please pay our new account."<br><span class="mono" style="font-size:17px;opacity:.7">FBI IC3 PSA I-091124-PSA</span>',{big:1,h:470})}${gap}
+${plain('2025','Euro-area banks have had to verify the payee since 9 Oct 2025. Stablecoin payments have no equivalent check.<br><span class="mono" style="font-size:17px;opacity:.7">ECB, Instant Payments Regulation</span>',{big:1,h:470,bg:'#f5c518'})}
+</div></div>${foot('02')}</body>`;
+S['04-safety']=`<body><div class="pad">
+<div class="k">Safety and controls</div>
+<h2 style="font-size:84px;max-width:1600px">The agent can read anything. It can only spend what you signed.</h2>
+<div style="display:flex;margin-top:56px">
+${plain('Caps and expiry','1,000 per invoice, 2,500 per day in the demo. Enforced by the contract.',{h:430})}${gap}
+${plain('Pause and revoke','One tap. Takes effect on-chain at once.',{h:430})}${gap}
+${plain('Hold rules','Wallet changed, wallet differs, recovery pending, new payee, over limit: held for you.',{h:430,bg:'#111',fg:'#fff'})}${gap}
+${plain('Prompt injection','A fake invoice email cannot raise a limit or swap a wallet.',{h:430})}
+</div></div>${foot('04')}</body>`;
+S['05-pq']=`<body style="background:#111;color:#fff"><div class="pad">
+<div class="k" style="color:#9a9a94">Quantum-safe payee proof</div>
+<h2 style="font-size:84px;max-width:1650px">The supplier proves where to be paid, with a post-quantum signature.</h2>
+<div style="display:flex;margin-top:44px">
+${card('success-registered.png','ML-DSA-65','NIST FIPS 204 signature. The supplier signs the wallet they want to be paid at.',{h:500,ah:190,bg:'#1d1d1d',fg:'#fff'})}${gap}
+${plain('Rust → WASM','Signed and verified in the browser. No server holds the key.',{h:500,bg:'#1d1d1d',fg:'#fff'})}${gap}
+${plain('PayeeProofs','Contract written and tested. Not deployed; the demo simulates the anchor.',{h:500,bg:'#f5c518'})}
+</div>
+<p style="font-size:28px;color:#cfcfca;margin-top:30px">Funds still move under ECDSA. Quantum-safe applies to the payee's proof.</p>
+</div><div class="foot" style="border-color:#333"><span>LANNER</span><span>05 / 09</span></div></body>`;
+S['06-architecture']=S['06-architecture'].replace(/<img src="\$\{ART\}empty-no-payees\.png" style="height:96px">/,'').replace(/padding:18px 24px 22px;display:flex;align-items:center;gap:18px/,'padding:28px 24px;display:flex;align-items:center');
+S['07-onchain']=S['07-onchain'].replace(/<img src="\$\{ART\}\$\{img\}" style="height:120px;flex:none">/,'');
+S['08-business']=`<body><div class="pad">
+<div class="k">Business, distribution, roadmap</div>
+<h2 style="font-size:92px">Payees free. Owners pay.</h2>
+<div style="display:flex;margin-top:50px">
+${plain('Who pays','SMB accounts-payable teams, agencies paying freelancers, marketplaces paying sellers.<br><br><b>Pricing, untested:</b> per-invoice fee or monthly seat; agent runs metered per owner.',{h:520,fs:29})}${gap}
+${plain('Distribution','Wallets: registry check at send time.<br>Accounting tools: invoice import.<br>Hardware wallets: ERC-7730 clear signing.',{h:520,fs:29})}${gap}
+${plain('To mainnet','1. QDay mainnet when live<br>2. ML-DSA on-chain via precompile<br>3. Router v2: pay by payee id<br>4. KMS-backed agent signer<br>5. External audits before real funds',{h:520,fs:29,bg:'#111',fg:'#fff'})}
 </div></div>${foot('08')}</body>`;
 (async()=>{const {chromium}=require(process.env.PW||'playwright');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
 for(const [k,v] of Object.entries(S)){const f=path.join(__dirname,k+'.html');fs.writeFileSync(f,`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head>${v}</html>`);
