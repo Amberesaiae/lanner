@@ -2,6 +2,10 @@
 
 **Stablecoin payables an AI agent can run, and a scammer can't redirect.**
 
+[![MIT](https://img.shields.io/badge/license-MIT-f5c518)](LICENSE) ![Solidity 0.8.24](https://img.shields.io/badge/solidity-0.8.24-111) ![Rust](https://img.shields.io/badge/rust-policy%20engine-111) ![Aevum 44005](https://img.shields.io/badge/aevum-testnet%2044005-f5c518) ![Contracts verified](https://img.shields.io/badge/contracts-verified-111)
+
+**[Live demo](https://lanner.nora-gh.workers.dev)** · **[Demo script](docs/demo-script.md)** · **[On-chain proof](docs/aevum-proof.tsv)** · **[Submission answers](docs/submission.md)**
+
 Built for the Aevum Builder Challenge #1 (QDay × PQA Labs) on QDay Aevum Testnet (EVM, chain `44005`), paying in the challenge's test stablecoin tUSD8 (6 decimals).
 
 - Live demo: https://lanner.nora-gh.workers.dev (demo mode: simulated wallet and chain; add `?scenario=busy` for a populated dashboard)
@@ -22,7 +26,7 @@ flowchart LR
         UI["Lanner app<br/>React + viem"]
     end
     subgraph Cloudflare["Cloudflare Worker (lanner)"]
-        API["/api/decide, /api/router-guard<br/>hold rules (Rust → WASM)"]
+        API["/api/decide, /api/router-guard<br/>hold rules (TypeScript, parity-tested against the Rust engine)"]
         Intake["/api/intake<br/>email → invoice draft"]
         D1[("D1<br/>hash-chained audit log")]
     end
