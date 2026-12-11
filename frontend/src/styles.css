@@ -51,12 +51,15 @@ a { color: inherit; text-decoration: none; }
 .ib.yellow { background: var(--yellow); box-shadow: none; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 56px; border-radius: 999px; font: 700 16px var(--f-app); letter-spacing: -0.01em; transition: transform 0.12s, opacity 0.12s; }
 .btn:active { transform: scale(0.985); }
-.btn[disabled] { background: var(--paper-2); color: var(--fg3); cursor: not-allowed; }
 .btn.yellow { background: var(--yellow); color: var(--ink); }
 .btn.ink { background: var(--solid); color: var(--on-solid); }
 .btn.sand { background: var(--paper-2); color: var(--ink); }
 .btn.line { background: var(--white); border: 1.5px solid var(--line-strong); }
 .btn.ghost { background: none; color: var(--ink); }
+/* Disabled must win over every variant above (same specificity, so it
+   has to come last): a disabled primary used to stay full yellow and
+   look tappable. Muted sand + quiet text in both schemes. */
+.btn[disabled] { background: var(--paper-2); color: var(--fg3); border-color: var(--line); box-shadow: none; cursor: not-allowed; }
 .btn.md { height: 44px; font-size: 14px; }
 .btn.sm { height: 44px; font-size: 13px; padding: 0 18px; width: auto; }
 .btn .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
@@ -223,17 +226,24 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* ── Welcome ──────────────────────────────────────── */
-.welcome { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto auto; padding: calc(var(--safe-t) + 16px) 0 calc(var(--safe-b) + 22px); background-size: cover; background-position: center; color: #fff; }
+/* Six children, six rows: chip, dots, hero, claim, actions, alt link.
+   (The alt link used to fall into an implicit row.) One horizontal
+   inset — 20px — for claim, actions and alt alike. */
+.welcome { position: absolute; inset: 0; display: grid; grid-template-rows: auto auto 1fr auto auto auto; padding: calc(var(--safe-t) + 16px) 0 calc(var(--safe-b) + 20px); background-size: cover; background-position: center; color: #fff; }
 .welcome .dots i { background: rgba(255,255,255,.45); }
 .welcome .dots i.on { background: var(--yellow); }
+/* The chip is paper-2 in the light scheme but dark olive in dark mode,
+   while .welcome forces its text to #111 — dark-on-dark (1.25:1).
+   Pin it to the light pill in both schemes. */
+.welcome .chip { background: #f7e7ae; color: #111; }
 .welcome .claim h1 { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
 .welcome .alt { color: #fff; }
 .welcome .hero { display: grid; place-items: center; padding: 8px 0; min-height: 0; }
 .welcome .hero img { max-height: 100%; max-width: 86%; }
-.welcome .claim { text-align: center; padding: 0 24px 22px; display: grid; gap: 12px; }
+.welcome .claim { text-align: center; padding: 0 20px 20px; display: grid; gap: 12px; }
 .welcome .claim p { font: 400 15px/1.45 var(--f-app); color: rgba(255,255,255,.88); margin: 0; }
 .welcome .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px; }
-.welcome .alt { text-align: center; font: 600 13px var(--f-app); text-decoration: underline; padding: 14px 0 0; }
+.welcome .alt { text-align: center; font: 600 13px var(--f-app); text-decoration: underline; padding: 16px 0 0; }
 .splash { position: absolute; inset: 0; background: var(--page); color: var(--ink); display: grid; place-items: center; animation: fade 0.3s; }
 .splash .nm { position: absolute; bottom: 64px; text-align: center; }
 

@@ -56,7 +56,7 @@ export function Invoices() {
             <Art name="empty-no-invoices" width={210} float />
             <h2>No invoices yet</h2>
             <p>Send a payee a link. They sign their wallet once, and Lanner AI takes it from there.</p>
-            <button className="ls-pill ls-pill-wide" onClick={() => setReq(true)}>Request your first invoice</button>
+            <button className="ls-pill ls-pill-wide yellow" onClick={() => setReq(true)}>Request your first invoice</button>
           </div>
           <div className="ls-hint"><span className="ls-q" aria-hidden>?</span><span>Each payee gets their own face once they sign, so you’ll know them at a glance.</span></div>
         </>

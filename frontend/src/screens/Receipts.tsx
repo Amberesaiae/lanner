@@ -55,7 +55,7 @@ export function Receipts() {
           <Art name="empty-no-payments" width={230} float />
           <h2>No receipts yet</h2>
           <p>Each payment shows up here with proof anyone can check.</p>
-          <button className="ls-pill ls-pill-wide" onClick={() => setReq(true)}>Request your first invoice</button>
+          <button className="ls-pill ls-pill-wide yellow" onClick={() => setReq(true)}>Request your first invoice</button>
         </div>
       ) : (
         <>

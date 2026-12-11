@@ -177,7 +177,7 @@ function PendingChange({ invite, status, identity }: { invite: Invite; status: R
         <div><b>Someone asked to move your payout wallet</b><span>To {short(r.newWallet)}. {ready ? 'The waiting period is over.' : `It takes effect in ${fmt.countdown(r.executableAt)}.`} Not you? Stop it with your current wallet.</span></div>
         <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
           <Button size="sm" variant="ink" loading={busy} onClick={async () => { const x = await run(() => actions.vetoRecovery(identity)); if (x.ok) { toast.say('Stopped'); status.reload(); } }}>That wasn’t me, stop it</Button>
-          {ready && <Button size="sm" variant="sand" loading={busy} onClick={async () => { const x = await run(() => actions.finalizeRecovery(identity)); if (x.ok) status.reload(); }}>Finish the change</Button>}
+          {ready && <Button size="sm" loading={busy} onClick={async () => { const x = await run(() => actions.finalizeRecovery(identity)); if (x.ok) status.reload(); }}>Finish the change</Button>}
         </div>
         {error && <p className="inline-err">{error}</p>}
       </div>

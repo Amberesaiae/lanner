@@ -54,7 +54,7 @@ export function Agent() {
       </div>
       {snapshot.agentAddress && <div className="pad" style={{ marginTop: 12 }}><WalletChip label="Agent wallet" address={snapshot.agentAddress} display={short(snapshot.agentAddress, 8, 6)} /></div>}
       {view.agentId === null && services.agent && (
-        <div className="pad" style={{ marginTop: 10 }}><Button variant="sand" size="md" onClick={() => run(actions.registerAgentIdentity, 'Agent identity registered')}>Register the agent’s identity</Button></div>
+        <div className="pad" style={{ marginTop: 10 }}><Button size="md" onClick={() => run(actions.registerAgentIdentity, 'Agent identity registered')}>Register the agent’s identity</Button></div>
       )}
       <div className="pad" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
         <div className="card" style={{ padding: '16px 18px' }}><div className="t-lbl">Paid this week</div><div className="num" style={{ font: '800 34px/1 var(--f-disp)', letterSpacing: '-.03em', marginTop: 8 }}>{paidThisWeek(snapshot, now)}</div></div>

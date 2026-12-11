@@ -118,7 +118,7 @@ export function ConfirmSheet({ title, body, action, onConfirm, onClose }: { titl
       {error && <p className="inline-err" role="alert">{error}</p>}
       <div className="stack" style={{ marginTop: 20 }}>
         <Button variant="ink" loading={busy} onClick={async () => { const r = await run(async () => onConfirm()); if (r.ok) onClose(); }}>{action}</Button>
-        <Button variant="sand" onClick={onClose}>Cancel</Button>
+        <Button variant="line" onClick={onClose}>Cancel</Button>
       </div>
     </Sheet>
   );

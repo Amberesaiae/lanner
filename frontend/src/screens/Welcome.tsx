@@ -34,7 +34,7 @@ export function Welcome() {
       <div className="splash" role="img" aria-label="Lanner">
         <img src="/art/lanner-logo.webp" alt="" width={200} />
         {SLIDES.map((x) => <link key={x.scenery} rel="preload" as="image" href={x.scenery} />)}
-        <div className="nm"><div style={{ font: '800 20px var(--f-disp)' }}>Lanner</div><div style={{ fontSize: 12, color: 'var(--sand)', marginTop: 4 }}>Invoices that can’t be redirected</div></div>
+        <div className="nm"><div style={{ font: '800 20px var(--f-disp)' }}>Lanner</div><div style={{ fontSize: 12, color: 'var(--fg2)', marginTop: 4 }}>Invoices that can’t be redirected</div></div>
       </div>
     );
 
