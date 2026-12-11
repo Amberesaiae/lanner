@@ -11,7 +11,7 @@ import type { Db } from './db';
 import type { Invoice, Snapshot } from '../src/domain/types';
 
 process.env.SESSION_SECRET = 'x'.repeat(40);
-const DOMAIN = 'app.spritepay.test', CHAIN = 44005;
+const DOMAIN = 'app.lanner.test', CHAIN = 44005;
 // Offline EOA check with the same semantics as the RPC-backed verifySiweMessage.
 const client = { verifySiweMessage: async ({ message, signature }: { message: string; signature: `0x${string}` }) => verifyMessage({ address: parseSiweMessage(message).address!, message, signature }) } as never;
 

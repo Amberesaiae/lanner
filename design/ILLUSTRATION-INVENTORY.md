@@ -174,8 +174,8 @@ Line boy states (5) and folio boy states (5) — listed under Archive.
 | coin-back | svg-coins/ | Coin back / striped edge |
 | coin-defs | svg-coins/ | Shared SVG definitions |
 | coin-flip / coin-flip-cream | svg-coins/ (+ copies in app-art/) | Self-animating flipping coin |
-| spritepay-coin-lime / -cream | svg-coins/ | Static vector coin |
-| spritepay-coins-animated | svg-coins/ | Animated SVG coin set |
+| lanner-coin-lime / -cream | svg-coins/ | Static vector coin |
+| lanner-coins-animated | svg-coins/ | Animated SVG coin set |
 | coin-flip.gif / coins-animated.gif | svg-coins/ | GIF exports of the flip |
 | Coin.svelte | svg-coins/ | Reusable coin component |
 

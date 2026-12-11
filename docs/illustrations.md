@@ -25,7 +25,7 @@ The 13 pieces in `frontend/public/art/` were downsized to **420 px on the long e
 | `hourglass` | 64 wide (tracker) | **200 px** wide | 237 × 420 |
 | `logo-mark` | 104 wide (splash) | **320 px** wide | 282 × 420 |
 
-**Action:** re-export all of them from the original sources (the 2.2–4 MB renders in `spritepay-assets.zip → 02-illustrations-v3-transparent/`, or the layered files) at the widths above. Keep the aspect ratio. Target ≤ 150 KB each; WebP or AVIF is fine, tell us and we switch the `Art` component's extension.
+**Action:** re-export all of them from the original sources (the 2.2–4 MB renders in the original asset pack → `02-illustrations-v3-transparent/`, or the layered files) at the widths above. Keep the aspect ratio. Target ≤ 150 KB each; WebP or AVIF is fine, tell us and we switch the `Art` component's extension.
 
 `coin-flight` and `raised-hand` are in the folder but **not used by any screen**. Keep them, or tell us where they should go (see §4, "veto hand").
 
