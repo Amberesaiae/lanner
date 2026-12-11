@@ -122,7 +122,11 @@ impl Net {
     fn balance(&self, who: &str) -> u128 {
         let v = cast(&self.rpc, &["call", &self.token, "balanceOf(address)(uint256)", who]);
         let s = v.as_array().map(|a| a[0].clone()).unwrap_or(v);
-        s.as_str().unwrap().split_whitespace().next().unwrap().parse().unwrap()
+        // Older cast prints "123 [1.23e2]" strings; cast 1.5+ prints plain JSON numbers.
+        match s.as_str() {
+            Some(t) => t.split_whitespace().next().unwrap().parse().unwrap(),
+            None => s.as_u64().map(u128::from).or_else(|| s.to_string().parse().ok()).unwrap(),
+        }
     }
 
     fn snapshot(&self, invoices: &[(&str, u128)]) -> PathBuf {

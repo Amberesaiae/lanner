@@ -107,6 +107,10 @@ async fn axum_matches_the_worker_on_every_fixture_and_the_audit_chain() {
                 (400, r#"{"error":"invalid input"}"#),
                 "{name}"
             );
+            // Since the Worker runs the Rust policy as WASM it rejects these too: the gap is closed, not changed.
+            if (w_status, w_text) == (status, text.as_str()) {
+                continue;
+            }
             assert_eq!(w_status, 200, "{name}: worker behavior changed");
             diverged.push(format!(
                 "{name}: worker {w_status} {w_text} | axum {status} {text}"
@@ -168,6 +172,7 @@ async fn axum_matches_the_worker_on_every_fixture_and_the_audit_chain() {
     for d in &diverged {
         println!("deliberate divergence: {d}");
     }
-    assert_eq!(diverged.len(), 4);
+    // The Worker now runs the same Rust policy (WASM), so the four inputs the old TS policy accepted are rejected by both.
+    assert!(diverged.is_empty(), "worker and axum diverge: {diverged:?}");
     let _ = StatusCode::OK;
 }
