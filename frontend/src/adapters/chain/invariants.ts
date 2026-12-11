@@ -13,7 +13,7 @@ function rng(seed: number) {
 }
 
 /**
- * Randomised operation sequences with the properties SpritePay promises, checked after every step:
+ * Randomised operation sequences with the properties Lanner promises, checked after every step:
  *  1. Money leaves the owner only to a wallet that payee had REGISTERED at that moment.
  *  2. No invoice is paid twice.
  *  3. The agent never spends more than its per-invoice cap or its daily cap.

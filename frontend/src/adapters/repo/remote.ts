@@ -3,7 +3,7 @@ import { emptySnapshot, type Repository } from '../../ports/repository';
 import { decodeSnapshot, encodeSnapshot } from './codec';
 
 /**
- * The business's data on the SpritePay backend (`/api/business`), behind the same port as localStorage.
+ * The business's data on the Lanner backend (`/api/business`), behind the same port as localStorage.
  * Sign-in is Sign-In with Ethereum: the owner's wallet signs a one-time message; the server sets an
  * HttpOnly session cookie. Saves carry a version, so a second device can't silently overwrite the first.
  */
@@ -35,7 +35,7 @@ export class RemoteRepository implements Repository {
     if (!body.nonce) throw new Error(body.error ?? 'Could not start sign-in');
     const message = createSiweMessage({
       address, chainId: this.chainId, domain: location.host, nonce: body.nonce, uri: location.origin, version: '1',
-      statement: 'Sign in to SpritePay. This does not move funds or approve anything.',
+      statement: 'Sign in to Lanner. This does not move funds or approve anything.',
     });
     const signature = await signMessage(message);
     const r = await this.call<{ error?: string }>('/auth/verify', { method: 'POST', body: JSON.stringify({ message, signature }) });

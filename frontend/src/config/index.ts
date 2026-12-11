@@ -31,7 +31,7 @@ export interface AppConfig {
   walletUi: 'connectkit' | 'injected';
   /** Optional: enables WalletConnect (mobile wallets) in the ConnectKit picker. */
   walletConnectProjectId: string | null;
-  /** Chain mode: where the business's data lives. "local" = this browser; "remote" = the SpritePay backend (/api). */
+  /** Chain mode: where the business's data lives. "local" = this browser; "remote" = the Lanner backend (/api). */
   dataStore: 'local' | 'remote';
   /** Optional endpoint that reads pasted emails with a model. Rules-only when unset. */
   intakeApi: string | null;
@@ -159,8 +159,28 @@ export function parseConfig(env: Env): AppConfig {
     pollMs: num('VITE_POLL_SECONDS', DEFAULTS.pollSeconds, 0) * 1000,
     demoLatencyMs: num('VITE_DEMO_LATENCY_MS', DEFAULTS.demoLatencyMs, 0),
     demoToken: { symbol: get('VITE_TOKEN_SYMBOL') ?? DEFAULTS.demoToken.symbol, decimals: num('VITE_TOKEN_DECIMALS', DEFAULTS.demoToken.decimals, 0) },
-    storageKey: get('VITE_STORAGE_KEY') ?? `spritepay.${source}.${chainId}`,
+    storageKey: get('VITE_STORAGE_KEY') ?? `lanner.${source}.${chainId}`,
   };
+}
+
+/**
+ * Storage namespace moved from `spritepay.*` to `lanner.*` in the 2026-12-11 rebrand.
+ * Migration note: browsers that already hold demo/live data under the old keys get it
+ * copied forward once — the new key wins if it already exists, and the old keys are
+ * left in place (harmless) so the rename never loses data.
+ */
+const LEGACY_STORAGE_PREFIX = 'spritepay.';
+const STORAGE_SUFFIXES = ['snapshot', 'agentKey', 'ledger', 'scenario'] as const;
+export function migrateLegacyStorageKey(storage: Storage, storageKey: string) {
+  if (!storageKey.startsWith('lanner.')) return;
+  const rest = storageKey.slice('lanner.'.length);
+  for (const suffix of STORAGE_SUFFIXES) {
+    const next = `${storageKey}.${suffix}`;
+    const prev = `${LEGACY_STORAGE_PREFIX}${rest}.${suffix}`;
+    try {
+      if (storage.getItem(next) === null && storage.getItem(prev) !== null) storage.setItem(next, storage.getItem(prev)!);
+    } catch { /* private mode or quota: the app keeps working in memory for this session */ }
+  }
 }
 
 export const explorerTx = (c: AppConfig, hash: string) => (c.network.explorerUrl ? `${c.network.explorerUrl}/tx/${hash}` : null);

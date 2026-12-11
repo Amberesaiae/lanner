@@ -32,7 +32,7 @@ export interface IntakeDraft {
 }
 
 export const FLAG_COPY: Record<IntakeFlag, { title: string; body: string }> = {
-  'payment-change': { title: 'Says their payment details changed', body: 'This is how invoice fraud starts. SpritePay ignores it: only a change the payee signs on-chain counts.' },
+  'payment-change': { title: 'Says their payment details changed', body: 'This is how invoice fraud starts. Lanner ignores it: only a change the payee signs on-chain counts.' },
   urgency: { title: 'Pushes you to pay fast', body: 'Pressure to skip checks. Your agent’s limits and holds still apply.' },
   secrecy: { title: 'Asks you to keep it quiet', body: 'Legitimate suppliers don’t ask you to avoid checking.' },
   instructions: { title: 'Contains instructions for an AI or a system', body: 'Text that tries to steer an assistant. It was treated as plain text and nothing in it was followed.' },

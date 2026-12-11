@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import App from './App';
-import { ConfigError, parseConfig } from './config';
+import { ConfigError, migrateLegacyStorageKey, parseConfig } from './config';
 import { createServices, type Services } from './services';
 import { ErrorState } from './ui/shell';
 
@@ -11,6 +11,7 @@ export function Boot() {
     setState({});
     try {
       const config = parseConfig(import.meta.env as Record<string, string | undefined>);
+      migrateLegacyStorageKey(localStorage, config.storageKey);
       setState({ services: await createServices(config) });
     } catch (e) {
       setState({ error: e instanceof Error ? e : new Error(String(e)) });

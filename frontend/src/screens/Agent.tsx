@@ -34,7 +34,7 @@ export function Agent() {
   const run = async (f: () => Promise<unknown>, ok: string) => { try { await f(); toast.say(ok); } catch (e) { toast.fail(e); } };
 
   return (
-    <div className="screen has-foot" style={{ paddingBottom: 'calc(var(--tab-h) + 150px)' }}>
+    <div className="screen has-foot" style={{ paddingBottom: 'var(--tab-h)' }}>
       <div className="pad" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 className="t-title">Lanner AI</h1>
         <IconButton icon="bell" label="Notifications" onClick={() => toast.say(held ? `${held} payment${held > 1 ? 's' : ''} held for you` : 'No alerts')} />
@@ -71,7 +71,8 @@ export function Agent() {
         {i ? `Lanner AI can pay up to ${fmt.whole(i.maxPerInvoice)} per invoice and ${fmt.whole(i.maxPerDay)} per day. The allowance (${fmt.whole(view.allowance)} left) is the most it can ever draw from your wallet, and it can only pay signed wallets.` : 'Sign limits to let Lanner AI pay routine invoices. Until then, every payment needs you.'} Changes are signed by your wallet.
       </p>
       <ThemeToggle />
-      <div className="foot" style={{ bottom: 'var(--tab-h)', gridTemplateColumns: '1fr 1fr', paddingBottom: 14 }}>
+      <div className="foot" style={{ position: 'sticky', bottom: 0, gridTemplateColumns: '1fr 1fr', paddingBottom: 14 }}>
+        {/* Sticky, not absolute: the absolute foot rides up with the scroll and covers the paragraph above it. Sticky bottom is measured from the scrollport's content-box bottom edge, so with paddingBottom = tab height the offset is 0 and the foot rests directly above the tab bar. */}
         {!i ? (
           <Button style={{ gridColumn: '1 / -1' }} onClick={() => setLimits('limits')}>Sign new limits</Button>
         ) : (

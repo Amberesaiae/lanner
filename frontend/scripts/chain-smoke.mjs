@@ -81,7 +81,7 @@ await page.addInitScript(() => {
   const l = {};
   window.ethereum = { request: ({ method, params }) => window.__eth(method, params), on: (e, f) => { (l[e] ??= []).push(f); }, removeListener() {}, emit: (e, ...a) => (l[e] ?? []).forEach((f) => f(...a)) };
   // Announce it the way real wallets do (EIP-6963), so wallet pickers list it by name.
-  const info = { uuid: '7f1c2a4e-0000-4000-8000-000000000001', name: 'Test Wallet', rdns: 'dev.spritepay.testwallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 1%22%3E%3Crect width=%221%22 height=%221%22 fill=%22%2391FF2C%22/%3E%3C/svg%3E' };
+  const info = { uuid: '7f1c2a4e-0000-4000-8000-000000000001', name: 'Test Wallet', rdns: 'dev.lanner.testwallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1 1%22%3E%3Crect width=%221%22 height=%221%22 fill=%22%23F5C518%22/%3E%3C/svg%3E' };
   const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ info, provider: window.ethereum }) }));
   window.addEventListener('eip6963:requestProvider', announce); announce();
 });

@@ -173,7 +173,7 @@ a { color: inherit; text-decoration: none; }
 .unsigned .wc-foot { border-top: 1.5px dashed var(--amber-line); color: var(--amber-ink); }
 .wchip { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 20px; background: var(--black); color: var(--on-band); width: 100%; text-align: left; }
 .wchip .ico { width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; flex: none; }
-.wchip .tx { flex: 1; min-width: 0; }
+.wchip .tx { flex: 1; min-width: 0; display: block; /* the generic .tx row (styles.css:255) would lay label + address side-by-side and ellipsize both */ }
 .wchip .k2 { font: 700 10.5px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sand); }
 .wchip .ad { font: 500 14.5px var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wchip .k2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -201,7 +201,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ── Sheets / toast / forms ───────────────────────── */
 .dim { position: absolute; inset: 0; background: var(--scrim); z-index: 20; animation: fade 0.2s; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--paper); border-radius: 32px 32px 0 0; padding: 14px 20px calc(var(--safe-b) + 28px); max-height: 92%; overflow-y: auto; animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--paper); color: var(--ink); border-radius: 32px 32px 0 0; padding: 14px 20px calc(var(--safe-b) + 28px); max-height: 92%; overflow-y: auto; animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 0 auto 16px; }
 .sheet-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .x { width: 44px; height: 44px; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; color: var(--ink); flex: none; }

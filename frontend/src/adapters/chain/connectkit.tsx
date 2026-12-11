@@ -90,11 +90,11 @@ export class WagmiWallet implements WalletAccess {
   }
 }
 
-/** Our tokens, mapped onto ConnectKit's theme variables. Lime is the action colour; no red anywhere. */
+/** Our tokens, mapped onto ConnectKit's theme variables. Yellow is the action colour; no red anywhere. */
 const theme = {
   '--ck-font-family': "'Instrument Sans', system-ui, sans-serif",
   '--ck-border-radius': '24px',
-  '--ck-overlay-background': 'rgba(10, 42, 36, 0.45)',
+  '--ck-overlay-background': 'rgba(17, 17, 17, 0.45)',
   '--ck-body-background': '#FAFAF9',
   '--ck-body-background-secondary': '#ECEEEC',
   '--ck-body-background-tertiary': '#F5F6F4',
@@ -103,15 +103,15 @@ const theme = {
   '--ck-body-color-muted-hover': '#111413',
   '--ck-body-divider': '#E6E8E6',
   '--ck-accent-color': '#111413',
-  '--ck-accent-text-color': '#91FF2C',
+  '--ck-accent-text-color': '#F5C518',
   '--ck-primary-button-background': '#FFFFFF',
   '--ck-primary-button-color': '#0D0F0E',
   '--ck-primary-button-border-radius': '18px',
-  '--ck-primary-button-hover-background': '#E9FFD4',
-  '--ck-secondary-button-background': '#91FF2C',
+  '--ck-primary-button-hover-background': '#FFF1C2',
+  '--ck-secondary-button-background': '#F5C518',
   '--ck-secondary-button-color': '#0D0F0E',
-  '--ck-secondary-button-hover-background': '#A6FF55',
-  '--ck-focus-color': '#91FF2C',
+  '--ck-secondary-button-hover-background': '#F7D154',
+  '--ck-focus-color': '#F5C518',
   '--ck-body-color-danger': '#0D0F0E',
   '--ck-body-color-valid': '#111413',
   '--ck-qr-dot-color': '#0D0F0E',
@@ -152,10 +152,10 @@ function Bridge({ wallet }: { wallet: WagmiWallet }) {
 export function createConnectKit(network: Network, opts: { walletConnectProjectId?: string; appUrl?: string }) {
   const chain = toViemChain(network);
   const config = createConfig(getDefaultConfig({
-    appName: 'SpritePay',
+    appName: 'Lanner',
     appDescription: 'Payables your agent can’t misdirect.',
     appUrl: opts.appUrl,
-    appIcon: opts.appUrl ? `${opts.appUrl}/art/logo-mark.png` : undefined,
+    appIcon: opts.appUrl ? `${opts.appUrl}/art/lanner-logo.webp` : undefined,
     walletConnectProjectId: opts.walletConnectProjectId ?? '',
     enableAaveAccount: false,
     chains: [chain],
@@ -168,7 +168,7 @@ export function createConnectKit(network: Network, opts: { walletConnectProjectI
     return (
       <WagmiProvider config={config} reconnectOnMount={false}>
         <QueryClientProvider client={queryClient}>
-          <ConnectKitProvider mode="light" customTheme={theme} options={{ initialChainId: chain.id, hideNoWalletCTA: false, enforceSupportedChains: true, disclaimer: 'SpritePay never asks for your seed phrase. Payments only reach wallets payees registered themselves.' }}>
+          <ConnectKitProvider mode="light" customTheme={theme} options={{ initialChainId: chain.id, hideNoWalletCTA: false, enforceSupportedChains: true, disclaimer: 'Lanner never asks for your seed phrase. Payments only reach wallets payees registered themselves.' }}>
             <Bridge wallet={wallet} />
             {children}
           </ConnectKitProvider>

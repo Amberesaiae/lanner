@@ -36,7 +36,7 @@ export function Setup() {
         <IconButton icon="back" label="Back" onClick={() => (step > 1 ? setStep((step - 1) as 1 | 2) : nav('/welcome'))} />
         <Chip>Step {step} of 3</Chip>
       </div>
-      <div className="pad" style={{ marginTop: 18 }}><Art name="wallet" width={104} /></div>
+      <div className="pad" style={{ marginTop: 18 }}><Art name="empty-no-payments" width={104} /></div>
       <div className="pad" style={{ marginTop: 14 }}>
         <h1 className="t-title">Set up safe payouts</h1>
         <p className="t-body" style={{ marginTop: 8 }}>Three short steps. You can pause everything later.</p>

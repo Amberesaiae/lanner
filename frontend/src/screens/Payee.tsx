@@ -33,7 +33,6 @@ export function PayEntry() {
   return (
     <div className="screen" style={{ background: '#fff1c2' }}>
       <div className="pad"><IconButton icon="back" label="Back" onClick={() => nav('/welcome')} /></div>
-      <div className="pad" style={{ marginTop: 18 }}><Art name="signature-pen" width={110} /></div>
       <form className="pad stack" style={{ marginTop: 14 }} onSubmit={go}>
         <h1 className="t-title">Get paid</h1>
         <p className="t-body">Paste the invoice link you were sent. You’ll register your wallet once, and only that wallet can be paid.</p>

@@ -101,7 +101,7 @@ export function InviteLinkSheet({ id, title, body, onClose }: { id: string; titl
 export function CustodySheet({ wallet, onClose }: { wallet?: string | null; onClose: () => void }) {
   return (
     <Sheet onClose={onClose}>
-      <div style={{ background: 'var(--black)', borderRadius: 24, display: 'grid', placeItems: 'center', padding: 16, marginTop: 4 }}><Art name="linked-rings" width={150} /></div>
+      <div style={{ background: 'var(--black)', borderRadius: 24, display: 'grid', placeItems: 'center', padding: 16, marginTop: 4 }}><Art name="empty-no-payees" width={150} /></div>
       <h2 className="t-h2" style={{ marginTop: 18 }}>Only the payee can change where they’re paid</h2>
       <p className="t-body" style={{ marginTop: 8 }}>The payment contract has no destination field. It sends money to the wallet the payee registered, and changing that wallet needs their current wallet’s signature. An email can’t do it, and neither can your agent.</p>
       {wallet && <div style={{ marginTop: 16 }}><WalletChip label="Money goes here" address={wallet} display={short(wallet, 8, 6)} /></div>}

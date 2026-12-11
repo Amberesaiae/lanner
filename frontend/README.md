@@ -1,6 +1,6 @@
 # Lanner web
 
-The Lanner app: React 18 + TypeScript + Vite, Hugeicons, one stylesheet. Built from `design/canvas/spritepay-canvas.html`.
+The Lanner app: React 18 + TypeScript + Vite, Hugeicons, one stylesheet. Built from `design/canvas/lanner-canvas.html`.
 
 ```bash
 cd frontend
