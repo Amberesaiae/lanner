@@ -39,7 +39,9 @@ contract PayeeProofs {
         if (!registry.isRegistered(msg.sender)) revert PayeeNotRegistered();
         if (pqKeyHash == bytes32(0) || statementHash == bytes32(0)) revert ZeroHash();
         uint64 index = _latest[msg.sender].index + 1;
-        _latest[msg.sender] = Anchor({pqKeyHash: pqKeyHash, statementHash: statementHash, anchoredAt: uint64(block.timestamp), index: index});
+        _latest[msg.sender] = Anchor({
+            pqKeyHash: pqKeyHash, statementHash: statementHash, anchoredAt: uint64(block.timestamp), index: index
+        });
         emit ProofAnchored(msg.sender, pqKeyHash, statementHash, index);
     }
 

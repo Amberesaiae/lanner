@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit -p .
+      - run: npx vitest run
+
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+      - run: test -d lib/forge-std || forge install foundry-rs/forge-std --no-git
+      - run: forge build
+      - run: forge test
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # Anvil for the chain tests; the tests also read contracts/out.
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build contracts
+        working-directory: contracts
+        run: |
+          test -d lib/forge-std || forge install foundry-rs/forge-std --no-git
+          forge build
+      - name: Install parity reference deps
+        run: |
+          for d in crates/lanner-auth/tests/ref crates/lanner-store/tests/ref crates/lanner-chain/parity crates/lanner-domain/parity crates/lanner-server/parity; do
+            if [ -f "$d/package.json" ]; then (cd "$d" && if [ -f package-lock.json ]; then npm ci; else npm install; fi); fi
+          done
+      - run: cargo test --workspace
+
+  wasm-size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p lanner-policy-wasm --release --target wasm32-unknown-unknown
+      - name: Report wasm size
+        run: ls -l target/wasm32-unknown-unknown/release/*.wasm | tee -a "$GITHUB_STEP_SUMMARY"
