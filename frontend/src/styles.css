@@ -24,9 +24,9 @@ a { color: inherit; text-decoration: none; }
 .rail { display: none; }
 .device { position: fixed; inset: 0; background: var(--canvas); overflow: hidden; }
 @media (min-width: 900px) {
-  .stage { grid-template-columns: 300px 390px; justify-content: center; align-items: center; padding: 0 24px; gap: 56px; max-width: 900px; margin: 0 auto; min-height: 100vh; }
+  .stage { grid-template-columns: 300px calc(390px * var(--k, 1)); justify-content: center; align-items: center; padding: 0 24px; gap: 56px; max-width: 900px; margin: 0 auto; min-height: 100vh; }
   .rail { display: block; }
-  .device { position: relative; inset: auto; width: 390px; height: min(844px, calc(100vh - 48px)); border-radius: 44px; box-shadow: 0 0 0 1px var(--device-ring), 0 40px 80px -36px var(--shadow); }
+  .device { position: relative; inset: auto; width: 390px; height: 844px; zoom: var(--k, 1); border-radius: 44px; box-shadow: 0 0 0 1px var(--device-ring), 0 40px 80px -36px var(--shadow); }
 }
 .screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: calc(var(--safe-t) + 14px) 0 32px; scrollbar-width: none; }
 .screen::-webkit-scrollbar { display: none; }
@@ -250,8 +250,8 @@ a { color: inherit; text-decoration: none; }
 
 /* ── Demo rail (desktop only) ─────────────────────── */
 .rail h1 { font: 800 28px/1 var(--f-disp); letter-spacing: -0.03em; margin: 0 0 4px; }
-.rail p { color: var(--fg2); font-size: 13px; line-height: 1.5; margin: 0 0 22px; }
-.rail h4 { font: 700 11px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg2); margin: 18px 0 6px; }
+.rail p { color: #2b2b27; font-size: 13px; line-height: 1.5; margin: 0 0 22px; }
+.rail h4 { font: 700 11px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: #2b2b27; margin: 18px 0 6px; }
 .rail a, .rail button.lk { display: block; width: 100%; text-align: left; padding: 7px 10px; margin: 0 -10px; border-radius: 10px; font: 500 14px var(--f-app); }
 .rail a:hover, .rail button.lk:hover { background: var(--paper-2); }
 .rail a.on { background: var(--white); font-weight: 700; box-shadow: 0 0 0 1px var(--line); }
@@ -276,7 +276,7 @@ a { color: inherit; text-decoration: none; }
 select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); padding: 0 10px; font: 500 13px var(--f-app); width: 100%; }
 .rail .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
 .rail .mini { padding: 9px 10px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); font: 600 12px var(--f-app); text-align: center; }
-.rail small { display: block; color: var(--fg2); font-size: 12px; line-height: 1.4; margin-top: 6px; }
+.rail small { display: block; color: #2b2b27; font-size: 12px; line-height: 1.4; margin-top: 6px; }
 .mono-in { font-family: var(--f-mono) !important; font-size: 13px !important; letter-spacing: -0.02em; }
 
 /* Centre tab: Lanner AI */

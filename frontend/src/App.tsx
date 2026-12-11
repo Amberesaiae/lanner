@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { Contracts } from './screens/Contracts';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider, useApp } from './state/app';
@@ -58,6 +58,13 @@ export function Routing() {
 }
 
 export default function App({ services }: { services: Services }) {
+  // Desktop only: the phone keeps its 390x844 shape and shrinks to fit short windows.
+  useEffect(() => {
+    const fit = () => document.documentElement.style.setProperty('--k', String(Math.min(1, Math.max(0.5, (window.innerHeight - 40) / 844))));
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
   return (
     <AppProvider services={services}>
       <div className="stage">
