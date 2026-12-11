@@ -8,7 +8,7 @@ const issues = (env: Record<string, string>) => { try { parseConfig(env); return
 describe('parseConfig', () => {
   it('needs nothing in demo mode', () => {
     const c = parseConfig({});
-    expect(c).toMatchObject({ source: 'demo', scenario: 'fresh', network: { chainId: DEFAULTS.network.chainId, name: DEFAULTS.network.name } });
+    expect(c).toMatchObject({ source: 'demo', scenario: 'busy', network: { chainId: DEFAULTS.network.chainId, name: DEFAULTS.network.name } });
     expect(c.defaults).toMatchObject({ perInvoice: '500', perDay: '2000', limitDays: 30, allowanceDays: 7 });
     expect(c.rules.recentChangeMs).toBe(72 * 3_600_000);
   });

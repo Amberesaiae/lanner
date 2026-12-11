@@ -72,7 +72,7 @@ export function parseConfig(env: Env): AppConfig {
   const source = (get('VITE_DATA_SOURCE') ?? 'demo') as DataSource;
   if (source !== 'demo' && source !== 'chain') issues.push(`VITE_DATA_SOURCE must be "demo" or "chain" (got "${source}")`);
 
-  const scenario = (get('VITE_DEMO_SCENARIO') ?? 'fresh') as ScenarioId;
+  const scenario = (get('VITE_DEMO_SCENARIO') ?? 'busy') as ScenarioId;
   if (!SCENARIO_IDS.includes(scenario)) issues.push(`VITE_DEMO_SCENARIO must be one of ${SCENARIO_IDS.join(', ')} (got "${scenario}")`);
 
   const num = (k: string, d: number, min = 0): number => {
