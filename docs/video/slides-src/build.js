@@ -30,7 +30,7 @@ S['02-problem']=`<body><div class="pad">
  <div style="flex:1;border-top:6px solid #f5c518;padding-top:28px"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:110px;letter-spacing:-.04em">0</div><p style="font-size:28px;color:#444;margin-top:12px;line-height:1.35">payee checks for stablecoin payments. Banks in the EU must verify the payee since Oct 2025.</p></div>
 </div>
 <p class="lead" style="margin-top:70px">Small businesses still pay bills by hand. Giving an AI agent the wallet sounds faster, and scarier.</p>
-</div>${foot('02')}</body>`;
+</div><img src="${ART}empty-held-payment.png" style="position:absolute;right:150px;bottom:100px;height:200px">${foot('02')}</body>`;
 const box=(t,s,dark)=>`<div style="flex:1;background:${dark?'#111':'#f3f3f0'};color:${dark?'#fff':'#111'};border-radius:28px;padding:40px 36px;height:330px;display:flex;flex-direction:column;justify-content:space-between"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:48px;letter-spacing:-.03em;line-height:1">${t}</div><div style="font-size:25px;line-height:1.35;opacity:.8">${s}</div></div>`;
 const arr=`<div style="width:70px;display:flex;align-items:center;justify-content:center"><svg width="56" height="24"><path d="M0 12h46M36 2l12 10-12 10" stroke="#111" stroke-width="4" fill="none"/></svg></div>`;
 S['03-how']=`<body><div class="pad">
@@ -43,7 +43,7 @@ ${box('3&nbsp;Agent pays','Routine invoices go through. Anything odd is held for
 ${box('4&nbsp;Public receipt','Every payment links to the block explorer.')}
 </div>
 <div style="display:flex;margin-top:28px;font-family:'Geist Mono';font-size:22px;color:#6b6b66"><div style="flex:1">SpritePayRouter</div><div style="width:70px"></div><div style="flex:1">PayeeRegistry</div><div style="width:70px"></div><div style="flex:1">IdentityRegistry &middot; agent</div><div style="width:70px"></div><div style="flex:1">explorer-test.qday.info</div></div>
-</div>${foot('03')}</body>`;
+</div><img src="${ART}success-agent-approved.png" style="position:absolute;right:150px;top:40px;height:310px">${foot('03')}</body>`;
 const row=(a,b)=>`<div style="display:flex;border-top:2px solid #e6e6e1;padding:18px 0"><div style="width:440px;font-family:'Bricolage Grotesque';font-weight:800;font-size:40px;letter-spacing:-.03em">${a}</div><div style="flex:1;font-size:30px;color:#333;line-height:1.35">${b}</div></div>`;
 S['04-safety']=`<body><div class="pad" style="right:760px">
 <div class="k">Safety and controls</div>
@@ -65,7 +65,7 @@ S['05-pq']=`<body style="background:#111;color:#fff"><div class="pad">
 <div style="flex:1;border-top:4px solid #fff;padding-top:24px"><div class="mono" style="font-size:44px">PayeeProofs</div><p style="font-size:28px;opacity:.75;margin-top:14px">Contract written and tested. Not deployed; the demo simulates the anchor.</p></div>
 </div>
 <p class="lead" style="color:#cfcfca;margin-top:80px">Funds still move under ECDSA. Quantum-safe applies to the payee's proof.</p>
-</div><div class="foot" style="border-color:#333"><span>LANNER</span><span>05 / 09</span></div></body>`;
+</div><img src="${ART}success-registered.png" style="position:absolute;right:140px;top:110px;height:340px"><div class="foot" style="border-color:#333"><span>LANNER</span><span>05 / 09</span></div></body>`;
 const stat=(n,l)=>`<div style="flex:1"><div style="font-family:'Bricolage Grotesque';font-weight:800;font-size:150px;letter-spacing:-.05em;line-height:1">${n}</div><div style="font-size:28px;color:#444;margin-top:10px">${l}</div></div>`;
 S['06-architecture']=`<body><div class="pad">
 <div class="k">Architecture</div>
@@ -94,7 +94,7 @@ S['08-business']=`<body><div class="pad">
 <div class="mono" style="font-size:22px;color:#6b6b66;margin:40px 0 18px">PRICING (UNTESTED)</div><p style="font-size:30px;line-height:1.5">Per-invoice fee or monthly seat.<br>Agent runs metered per owner.</p></div>
 <div style="flex:1"><div class="mono" style="font-size:22px;color:#6b6b66;margin-bottom:18px">DISTRIBUTION</div><p style="font-size:30px;line-height:1.5">Wallets: registry check at send time<br>Accounting tools: invoice import<br>Hardware wallets: ERC-7730 clear signing</p></div>
 <div style="flex:1;background:#111;color:#fff;border-radius:28px;padding:40px"><div class="mono" style="font-size:22px;color:#f5c518;margin-bottom:18px">TO MAINNET</div><ol style="font-size:27px;line-height:1.45;padding-left:30px"><li>QDay mainnet when live</li><li>ML-DSA on-chain via precompile</li><li>Router v2: pay by payee id</li><li>KMS-backed agent signer</li><li>External audits before real funds</li></ol></div>
-</div></div>${foot('08')}</body>`;
+</div></div><img src="${ART}success-paid.png" style="position:absolute;right:150px;top:30px;height:250px">${foot('08')}</body>`;
 S['09-close']=`<body class="y"><div class="pad">
 <div class="k" style="color:#111">Try it now &middot; no login &middot; simulated wallet</div>
 <h1 style="font-size:150px;max-width:1150px">Your agent pays. You stay in charge.</h1>
