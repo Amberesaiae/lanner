@@ -1,5 +1,5 @@
-SpritePay
-Copyright (c) 2026 The SpritePay authors. Licensed under the MIT License (see LICENSE).
+Lanner (formerly SpritePay)
+Copyright (c) 2026 The Lanner authors. Licensed under the MIT License (see LICENSE).
 
 This product uses third-party software. No third-party source code is copied into
 this repository; dependencies are installed from npm and keep their own licences.
@@ -28,8 +28,8 @@ Contracts (contracts/)
   forge-std (Foundry test helpers, installed with `forge install`) ... MIT OR Apache-2.0
 
 Artwork
-  The illustrations in frontend/public/art and the SpritePay mark are original
-  SpritePay artwork made for this project.
+  The illustrations in frontend/public/art and the Lanner mark are original
+  Lanner artwork made for this project.
 
 Design reference
   The Accrue app screenshots in design/ui-references are third-party material kept
@@ -40,3 +40,9 @@ Added for wallet signposts, intake and wallet picking:
 - @web3icons/react (MIT) - wallet brand marks (MetaMask, Rabby, Coinbase Wallet, Rainbow, WalletConnect). Marks remain their owners' trademarks; used only to say which wallets work.
 - @anthropic-ai/sdk (MIT) and zod (MIT) - optional server-side email intake (frontend/api/intake.ts)
 - wagmi / @wagmi/core (MIT), connectkit (BSD-2-Clause) - wallet picker in chain mode
+
+Added with the Rust engine (crates/, worker/):
+- alloy (MIT OR Apache-2.0), axum and tokio (MIT), serde and serde_json (MIT OR Apache-2.0), k256 (Apache-2.0 OR MIT), rusqlite (MIT; bundles SQLite, public domain), proptest (MIT OR Apache-2.0)
+- ml-dsa 0.1.3, RustCrate's ML-DSA (FIPS 204) implementation (Apache-2.0 OR MIT). Pinned exactly; it has not had an independent audit.
+- blobatar and @blobatar/react (MIT) - the wallet faces. Faces are generated from an address; nothing is uploaded.
+- Run `cargo tree --workspace --edges normal` and `cargo deny check licenses` for the complete Rust list.

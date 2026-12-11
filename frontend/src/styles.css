@@ -174,13 +174,13 @@ a { color: inherit; text-decoration: none; }
 .wc-foot { margin-top: 12px; padding-top: 11px; display: flex; align-items: center; gap: 7px; font: 600 12px var(--f-app); }
 .signed .wc-foot { border-top: 1px solid rgba(255, 255, 255, 0.16); color: var(--yellow); }
 .unsigned .wc-foot { border-top: 1.5px dashed var(--amber-line); color: var(--amber-ink); }
-.wchip { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 20px; background: var(--black); color: var(--on-band); width: 100%; text-align: left; }
+.wchip { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 16px; background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong); width: 100%; text-align: left; }
 .wchip .ico { width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; flex: none; }
 .wchip .tx { flex: 1; min-width: 0; display: block; /* the generic .tx row (styles.css:255) would lay label + address side-by-side and ellipsize both */ }
-.wchip .k2 { font: 700 10.5px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-band-quiet); }
-.wchip .ad { color: var(--on-band); font: 500 14.5px var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wchip .k2 { font: 700 10.5px var(--f-app); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg2); }
+.wchip .ad { color: var(--ink); font: 500 14.5px var(--f-mono); letter-spacing: -0.02em; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wchip .k2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wchip .cp { color: var(--sand); }
+.wchip .cp { color: var(--ink); }
 .wchip.unsigned { background: var(--amber-bg); color: var(--ink); border: 1.5px dashed var(--amber-line); padding: 8.5px 12.5px 8.5px 8.5px; }
 .wchip.unsigned .ico { background: var(--warn); }
 .wchip.unsigned .k2, .wchip.unsigned .cp { color: var(--amber-ink); }
