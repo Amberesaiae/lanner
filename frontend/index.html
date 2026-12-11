@@ -9,7 +9,7 @@
         var m = localStorage.getItem('lanner.theme');
         var d = m === 'dark' || (m !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-theme', m);
-        document.querySelector('meta[name="theme-color"]').content = d ? '#15130d' : '#F5C518';
+        document.querySelector('meta[name="theme-color"]').content = d ? '#0e0f11' : '#F5C518';
       } catch (e) {}
     </script>
     <title>Lanner</title>

@@ -1,6 +1,6 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 const KEY = 'lanner.theme';
-const META = { light: '#F5C518', dark: '#15130d' } as const;
+const META = { light: '#F5C518', dark: '#0e0f11' } as const;
 const mq = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
 
 export function getThemeMode(): ThemeMode {

@@ -1,18 +1,18 @@
 /* Lanner role tokens. Light is the default; dark applies via data-theme or, for System, prefers-color-scheme. */
 :root {
   color-scheme: light;
-  --page: #fff6d6;
-  --paper: #fffdf4;
-  --paper-2: #f7e7ae;
+  --page: #ffffff;
+  --paper: #ffffff;
+  --paper-2: #f3f3f0;
   --ink: #111111;
-  --quiet: #5c5546;
-  --quiet-2: #6f6757;
-  --line: #ead9a0;
-  --line-strong: #a8964a;
+  --quiet: #55554f;
+  --quiet-2: #66665f;
+  --line: #e6e6e1;
+  --line-strong: #8f8f86;
   --yellow: #f5c518;
   --on-yellow: #111111;
   --amber: #e07b00;
-  --amber-bg: #fff1c2;
+  --amber-bg: #fff6d9;
   --amber-line: #d9a400;
   --amber-ink: #7a5200;
   --deep: #3d3300;
@@ -25,58 +25,58 @@
   --focus: #111111;
   --scrim: rgba(17, 17, 17, 0.45);
   --shadow: rgba(17, 17, 17, 0.25);
-  --glass: rgba(255, 253, 244, 0.92);
-  --board-bg: #f7d154;
+  --glass: rgba(255, 255, 255, 0.92);
+  --board-bg: #ececE8;
   --dot: rgba(17, 17, 17, 0.2);
-  --device-ring: #e3c766;
-  --used: #d9d0b8;
+  --device-ring: #d8d8d2;
+  --used: #deded8;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #15130d;
-  --paper: #1f1c13;
-  --paper-2: #2a2619;
-  --ink: #f6efd9;
-  --quiet: #b9ae8f;
-  --quiet-2: #a69d7e;
-  --line: #34301f;
-  --line-strong: #6d6445;
-  --on-yellow: #15130d;
+  --page: #0e0f11;
+  --paper: #17181b;
+  --paper-2: #202226;
+  --ink: #f2f2ee;
+  --quiet: #a7a7a0;
+  --quiet-2: #9a9a93;
+  --line: #2a2c30;
+  --line-strong: #585a60;
+  --on-yellow: #0e0f11;
   --amber: #f0a030;
-  --amber-bg: #3a2f0c;
+  --amber-bg: #2b2410;
   --amber-line: #d9a400;
   --amber-ink: #f0c14a;
-  --deep: #e9dfb8;
-  --solid: #f6efd9;
-  --on-solid: #15130d;
-  --band: #2c2819;
-  --band-2: #3d3825;
-  --on-band: #f6efd9;
-  --on-band-quiet: #cdbf8c;
-  --focus: #f6efd9;
+  --deep: #e6e6df;
+  --solid: #f2f2ee;
+  --on-solid: #0e0f11;
+  --band: #1d1f23;
+  --band-2: #2b2d32;
+  --on-band: #f2f2ee;
+  --on-band-quiet: #c9c9c2;
+  --focus: #f2f2ee;
   --scrim: rgba(0, 0, 0, 0.6);
   --shadow: rgba(0, 0, 0, 0.5);
-  --glass: rgba(31, 28, 19, 0.92);
-  --board-bg: #0d0c08;
-  --dot: rgba(246, 239, 217, 0.25);
-  --device-ring: #34301f;
-  --used: #4a4430;
+  --glass: rgba(23, 24, 27, 0.92);
+  --board-bg: #08090a;
+  --dot: rgba(242, 242, 238, 0.25);
+  --device-ring: #2a2c30;
+  --used: #3a3c41;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) {
     color-scheme: dark;
-    --page: #15130d; --paper: #1f1c13; --paper-2: #2a2619; --ink: #f6efd9; --quiet: #b9ae8f; --quiet-2: #a69d7e;
-    --line: #34301f; --line-strong: #6d6445; --on-yellow: #15130d; --amber: #f0a030; --amber-bg: #3a2f0c;
-    --amber-line: #d9a400; --amber-ink: #f0c14a; --deep: #e9dfb8; --solid: #f6efd9;
-    --on-solid: #15130d; --band: #2c2819; --band-2: #3d3825; --on-band: #f6efd9; --on-band-quiet: #cdbf8c; --focus: #f6efd9;
-    --scrim: rgba(0, 0, 0, 0.6); --shadow: rgba(0, 0, 0, 0.5); --glass: rgba(31, 28, 19, 0.92);
-    --board-bg: #0d0c08; --dot: rgba(246, 239, 217, 0.25); --device-ring: #34301f; --used: #4a4430;
+    --page: #0e0f11; --paper: #17181b; --paper-2: #202226; --ink: #f2f2ee; --quiet: #a7a7a0; --quiet-2: #9a9a93;
+    --line: #2a2c30; --line-strong: #585a60; --on-yellow: #0e0f11; --amber: #f0a030; --amber-bg: #2b2410;
+    --amber-line: #d9a400; --amber-ink: #f0c14a; --deep: #e6e6df; --solid: #f2f2ee;
+    --on-solid: #0e0f11; --band: #1d1f23; --band-2: #2b2d32; --on-band: #f2f2ee; --on-band-quiet: #c9c9c2; --focus: #f2f2ee;
+    --scrim: rgba(0, 0, 0, 0.6); --shadow: rgba(0, 0, 0, 0.5); --glass: rgba(23, 24, 27, 0.92);
+    --board-bg: #08090a; --dot: rgba(242, 242, 238, 0.25); --device-ring: #2a2c30; --used: #3a3c41;
   }
 }
 /* Surfaces that are always yellow or photographic keep the light palette. */
 .sent, .welcome {
-  --ink: #111111; --solid: #111111; --on-solid: #ffffff; --band: #111111; --on-band: #ffffff; --on-band-quiet: #f5d76e; --quiet: #5c5546; --shadow: rgba(17, 17, 17, 0.25);
-  --paper: #fffdf4; --line: #ead9a0; --focus: #111111; --amber-ink: #7a5200; --deep: #3d3300;
+  --ink: #111111; --solid: #111111; --on-solid: #ffffff; --band: #111111; --on-band: #ffffff; --on-band-quiet: #f5d76e; --quiet: #55554f; --shadow: rgba(17, 17, 17, 0.25);
+  --paper: #ffffff; --line: #e6e6e1; --focus: #111111; --amber-ink: #7a5200; --deep: #3d3300;
 }
 /* Legacy names kept as aliases so older markup follows the roles. */
 :root {
@@ -91,7 +91,7 @@
   --fg3: var(--quiet-2);
   --board: var(--board-bg);
 }
-.sent, .welcome { --sand: #f5d76e; --black: #111111; --white: #fffdf4; }
+.sent, .welcome { --sand: #f5d76e; --black: #111111; --white: #ffffff; }
 /* Yellow surfaces keep dark text in both schemes. */
 .btn.yellow, .chip.yellow, .seg em, .qa.main b, .vb, .tab.on .pillico, .signed .wc-tag, .unsigned .wc-tag,
 .wchip .ico, .sd.done, .ls-sum, .ls-rsum, .py-sign, .py-chip, .py-paid, .pr-hero, .ib.yellow, .sent {

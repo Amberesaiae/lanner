@@ -235,7 +235,7 @@ a { color: inherit; text-decoration: none; }
 /* The chip is paper-2 in the light scheme but dark olive in dark mode,
    while .welcome forces its text to #111 — dark-on-dark (1.25:1).
    Pin it to the light pill in both schemes. */
-.welcome .chip { background: #f7e7ae; color: #111; }
+.welcome .chip { background: #ffffff; color: #111; }
 .welcome .claim h1 { color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
 .welcome .btn.ink { background: var(--paper); color: #111111; }
 .welcome .alt { color: #fff; }

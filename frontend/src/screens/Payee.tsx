@@ -31,7 +31,7 @@ export function PayEntry() {
     setErr('That doesn’t look like an invoice link from Lanner.');
   };
   return (
-    <div className="screen" style={{ background: '#fff1c2' }}>
+    <div className="screen" style={{ background: 'var(--page)' }}>
       <div className="pad"><IconButton icon="back" label="Back" onClick={() => nav('/welcome')} /></div>
       <form className="pad stack" style={{ marginTop: 14 }} onSubmit={go}>
         <h1 className="t-title">Get paid</h1>
