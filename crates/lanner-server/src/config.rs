@@ -4,12 +4,13 @@
 use std::fmt;
 use std::net::SocketAddr;
 
-const KNOWN: [&str; 5] = [
+const KNOWN: [&str; 6] = [
     "LANNER_BIND",
     "LANNER_BODY_LIMIT_BYTES",
     "LANNER_RATE_LIMIT",
     "LANNER_RATE_WINDOW_MS",
     "LANNER_TRUST_PROXY",
+    "LANNER_DB",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,6 +24,8 @@ pub struct Config {
     pub rate_window_ms: u64,
     /// Trust `x-forwarded-for` / `x-forwarded-proto` (only behind a proxy you control).
     pub trust_proxy: bool,
+    /// SQLite file for the audit log and the agent's tables. Unset: in memory, lost on restart.
+    pub db: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -113,6 +116,13 @@ impl Config {
                 }
             })?,
             rate_window_ms: num("LANNER_RATE_WINDOW_MS", 60_000)?,
+            db: match get("LANNER_DB") {
+                None => None,
+                Some("") => {
+                    return Err(ConfigError::Invalid { var: "LANNER_DB", value: String::new(), expected: "a SQLite file path" })
+                }
+                Some(v) => Some(v.to_string()),
+            },
             trust_proxy,
         })
     }

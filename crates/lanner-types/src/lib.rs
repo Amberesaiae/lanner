@@ -5,7 +5,7 @@ mod address;
 mod amount;
 mod model;
 
-pub use address::{Address, Hex, InvoiceRef, ParseError};
+pub use address::{Address, Hex, InvoiceRef, ParseError, TxHash};
 pub use amount::Amount;
 pub use model::*;
 

@@ -85,3 +85,34 @@ proptest! {
         prop_assert_eq!(serde_json::from_str::<Amount>(&j).unwrap(), Amount(v));
     }
 }
+
+#[test]
+fn every_revert_maps_to_its_code_and_back() {
+    use lanner_types::{Amount, Revert, RevertCode};
+    let with_args = [
+        Revert::ExceedsPerInvoiceCap { amount: Amount(2), cap: Amount(1) },
+        Revert::ExceedsDailyCap { amount: Amount(2), remaining: Amount(1) },
+        Revert::RecoveryTooEarly { executable_at: 5 },
+    ];
+    for name in RevertCode::KNOWN {
+        let code = RevertCode::from_name(name);
+        match Revert::bare(&code) {
+            Some(r) => assert_eq!((r.name(), RevertCode::from(r)), (name, code)),
+            None => assert!(with_args.iter().any(|r| r.name() == name), "{name}"),
+        }
+    }
+    assert_eq!(Revert::bare(&RevertCode::from_name("Reentrancy")), None);
+}
+
+#[test]
+fn tx_hashes_and_invoice_refs_round_trip_as_lower_hex() {
+    use lanner_types::{Hex, InvoiceRef, TxHash};
+    let h: TxHash = format!("0x{}", "AB".repeat(32)).parse().unwrap();
+    assert_eq!(h.to_string(), format!("0x{}", "ab".repeat(32)));
+    assert_eq!(serde_json::to_string(&h).unwrap(), format!("\"0x{}\"", "ab".repeat(32)));
+    assert_eq!(Hex::from(h).as_str(), h.to_string());
+    assert!("0x01".parse::<TxHash>().is_err());
+    assert_eq!(InvoiceRef::from_id("INV-1").unwrap().to_string(), format!("0x494e562d31{}", "0".repeat(54)));
+    assert!(InvoiceRef::from_id(&"x".repeat(32)).is_some());
+    assert!(InvoiceRef::from_id(&"x".repeat(33)).is_none());
+}

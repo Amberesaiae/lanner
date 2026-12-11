@@ -1,4 +1,4 @@
-use crate::{Address, Amount, Hex};
+use crate::{Address, Amount, Hex, InvoiceRef, TxHash};
 use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
 
 /// Times are milliseconds of chain time.
@@ -20,7 +20,7 @@ pub struct TokenInfo {
 }
 
 /// What the owner signs for their agent (`SpritePayRouter.setIntent`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Intent {
     pub agent: Address,
@@ -29,7 +29,7 @@ pub struct Intent {
     pub expiry: Millis,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RecoveryRequest {
     pub new_wallet: Address,
@@ -37,7 +37,7 @@ pub struct RecoveryRequest {
 }
 
 /// PayeeRegistry state for one payee identity.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PayeeChain {
     pub registered: bool,
@@ -48,6 +48,21 @@ pub struct PayeeChain {
     pub recovery: Option<RecoveryRequest>,
 }
 
+impl PayeeChain {
+    /// An identity the registry has never seen.
+    pub const UNREGISTERED: PayeeChain =
+        PayeeChain { registered: false, payout_wallet: None, last_changed_at: None, nonce: 0, recovery: None };
+
+    /// The wallet a payment would reach right now: `None` unless registered.
+    pub fn wallet(&self) -> Option<Address> {
+        if self.registered {
+            self.payout_wallet
+        } else {
+            None
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum WalletEventKind {
@@ -56,29 +71,29 @@ pub enum WalletEventKind {
     Recovered,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct WalletEvent {
     pub kind: WalletEventKind,
     pub wallet: Address,
     pub previous: Option<Address>,
     pub at: Millis,
-    pub tx_hash: Hex,
+    pub tx_hash: TxHash,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TxResult {
-    pub hash: Hex,
+    pub hash: TxHash,
     pub at: Millis,
 }
 
 /// A payment read back from the chain: what a public receipt shows.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PaymentReceipt {
-    pub tx_hash: Hex,
-    pub invoice_ref: Hex,
+    pub tx_hash: TxHash,
+    pub invoice_ref: InvoiceRef,
     pub payee: Address,
     /// The wallet that actually received the money.
     pub wallet: Address,
@@ -286,6 +301,104 @@ impl Serialize for RevertCode {
 impl<'de> Deserialize<'de> for RevertCode {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         Ok(RevertCode::from_name(&<std::borrow::Cow<'de, str>>::deserialize(d)?))
+    }
+}
+
+/// A contract revert with the contracts' own arguments: what a chain adapter returns when the chain
+/// refuses a call. [`RevertCode`] is its wire name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Revert {
+    IntentNotFound,
+    IntentExpired,
+    NotAuthorized,
+    OwnerPaused,
+    PayeeNotRegistered,
+    ZeroAmount,
+    ExceedsPerInvoiceCap { amount: Amount, cap: Amount },
+    ExceedsDailyCap { amount: Amount, remaining: Amount },
+    InvoiceAlreadyPaid,
+    TransferFailed,
+    ZeroAddress,
+    AlreadyRegistered,
+    NotRegistered,
+    InvalidSignature,
+    NoPendingRecovery,
+    RecoveryTooEarly { executable_at: Millis },
+    NotCurrentWallet,
+    AgentNotFound,
+    PayeeNotApproved,
+    NotPayee,
+    RecoveryPending,
+    InsufficientAllowance,
+    InsufficientBalance,
+}
+
+impl Revert {
+    /// The `RevertCode` name, e.g. `"ExceedsDailyCap"`.
+    pub fn name(&self) -> &'static str {
+        use Revert::*;
+        match self {
+            IntentNotFound => "IntentNotFound",
+            IntentExpired => "IntentExpired",
+            NotAuthorized => "NotAuthorized",
+            OwnerPaused => "OwnerPaused",
+            PayeeNotRegistered => "PayeeNotRegistered",
+            ZeroAmount => "ZeroAmount",
+            ExceedsPerInvoiceCap { .. } => "ExceedsPerInvoiceCap",
+            ExceedsDailyCap { .. } => "ExceedsDailyCap",
+            InvoiceAlreadyPaid => "InvoiceAlreadyPaid",
+            TransferFailed => "TransferFailed",
+            ZeroAddress => "ZeroAddress",
+            AlreadyRegistered => "AlreadyRegistered",
+            NotRegistered => "NotRegistered",
+            InvalidSignature => "InvalidSignature",
+            NoPendingRecovery => "NoPendingRecovery",
+            RecoveryTooEarly { .. } => "RecoveryTooEarly",
+            NotCurrentWallet => "NotCurrentWallet",
+            AgentNotFound => "AgentNotFound",
+            PayeeNotApproved => "PayeeNotApproved",
+            NotPayee => "NotPayee",
+            RecoveryPending => "RecoveryPending",
+            InsufficientAllowance => "InsufficientAllowance",
+            InsufficientBalance => "InsufficientBalance",
+        }
+    }
+
+    /// The argument-free revert for a known code: `None` for the three that carry arguments
+    /// (they need them) and for `Unknown`.
+    pub fn bare(code: &RevertCode) -> Option<Revert> {
+        use Revert::*;
+        Some(match code {
+            RevertCode::IntentNotFound => IntentNotFound,
+            RevertCode::IntentExpired => IntentExpired,
+            RevertCode::NotAuthorized => NotAuthorized,
+            RevertCode::OwnerPaused => OwnerPaused,
+            RevertCode::PayeeNotRegistered => PayeeNotRegistered,
+            RevertCode::ZeroAmount => ZeroAmount,
+            RevertCode::InvoiceAlreadyPaid => InvoiceAlreadyPaid,
+            RevertCode::TransferFailed => TransferFailed,
+            RevertCode::ZeroAddress => ZeroAddress,
+            RevertCode::AlreadyRegistered => AlreadyRegistered,
+            RevertCode::NotRegistered => NotRegistered,
+            RevertCode::InvalidSignature => InvalidSignature,
+            RevertCode::NoPendingRecovery => NoPendingRecovery,
+            RevertCode::NotCurrentWallet => NotCurrentWallet,
+            RevertCode::AgentNotFound => AgentNotFound,
+            RevertCode::PayeeNotApproved => PayeeNotApproved,
+            RevertCode::NotPayee => NotPayee,
+            RevertCode::RecoveryPending => RecoveryPending,
+            RevertCode::InsufficientAllowance => InsufficientAllowance,
+            RevertCode::InsufficientBalance => InsufficientBalance,
+            RevertCode::ExceedsPerInvoiceCap | RevertCode::ExceedsDailyCap | RevertCode::RecoveryTooEarly | RevertCode::Unknown(_) => {
+                return None
+            }
+        })
+    }
+}
+
+impl From<Revert> for RevertCode {
+    fn from(r: Revert) -> RevertCode {
+        RevertCode::from_name(r.name())
     }
 }
 

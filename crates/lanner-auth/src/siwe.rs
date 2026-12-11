@@ -35,7 +35,8 @@ const HEADER_TAIL: &str = " wants you to sign in with your Ethereum account:";
 
 fn keccak(b: &[u8]) -> [u8; 32] { Keccak256::digest(b).into() }
 
-fn hex_nibbles(s: &str) -> Option<Vec<u8>> {
+/// Even-length hex (no `0x`) to bytes.
+pub fn hex_bytes(s: &str) -> Option<Vec<u8>> {
     if s.len() % 2 != 0 { return None; }
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok()).collect()
 }
@@ -55,7 +56,7 @@ pub fn checksum_address(bytes: &[u8; 20]) -> String {
 /// A 0x address; if it has both cases it must carry a valid EIP-55 checksum.
 fn valid_address(a: &str) -> bool {
     let Some(h) = a.strip_prefix("0x") else { return false };
-    let Some(b) = hex_nibbles(h).filter(|b| b.len() == 20) else { return false };
+    let Some(b) = hex_bytes(h).filter(|b| b.len() == 20) else { return false };
     let mixed = h.bytes().any(|c| c.is_ascii_lowercase() && c.is_ascii_alphabetic()) && h.bytes().any(|c| c.is_ascii_uppercase());
     !mixed || checksum_address(b.as_slice().try_into().unwrap()) == a
 }
@@ -182,7 +183,7 @@ pub fn personal_hash(message: &str) -> [u8; 32] {
 
 /// Address (lower-case `0x…`) that produced a 65-byte `r‖s‖v` signature over `message`. `v` is 27/28 or 0/1.
 pub fn recover_personal(message: &str, signature_hex: &str) -> Option<String> {
-    let raw = hex_nibbles(signature_hex.strip_prefix("0x")?)?;
+    let raw = hex_bytes(signature_hex.strip_prefix("0x")?)?;
     if raw.len() != 65 { return None; }
     let rid = RecoveryId::from_byte(match raw[64] { 27 | 28 => raw[64] - 27, v @ (0 | 1) => v, _ => return None })?;
     let sig = Signature::from_slice(&raw[..64]).ok()?;
@@ -235,4 +236,9 @@ pub fn parse_time_ms(s: &str) -> Option<i64> {
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
     let days = era * 146097 + doe - 719468;
     Some(((days * 24 + h) * 60 + mi - offset) * 60_000 + sec * 1000 + ms)
+}
+
+/// `0x` + 40 hex characters, any case, to the 20 address bytes.
+pub fn parse_address(s: &str) -> Option<[u8; 20]> {
+    hex_bytes(s.strip_prefix("0x")?)?.try_into().ok()
 }

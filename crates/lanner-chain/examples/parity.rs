@@ -10,7 +10,7 @@ use pollster::block_on;
 use serde_json::{json, Value};
 
 const N: usize = 6;
-const T0: Ms = 1_765_000_000_000;
+const T0: Millis = 1_765_000_000_000;
 const INVOICES: u64 = 12;
 
 fn addr(i: usize) -> Address {
@@ -19,8 +19,9 @@ fn addr(i: usize) -> Address {
 fn inv(k: u64) -> InvoiceRef {
     InvoiceRef::from_id(&format!("INV-{k}")).unwrap()
 }
+/// The trace's text form: lower-case hex for addresses and hashes (as the TS trace prints them).
 fn s<T: ToString>(x: T) -> Value {
-    Value::String(x.to_string())
+    Value::String(x.to_string().to_lowercase())
 }
 
 fn main() {
@@ -109,13 +110,13 @@ fn run(ops: &[Value]) -> Value {
             }
         });
         let r = r.unwrap_or_else(|e| {
-            format!("revert:{}", e.revert().expect("ledger only reverts").code())
+            format!("revert:{}", e.revert().expect("ledger only reverts").name())
         });
         let mut step = json!({ "r": r });
         if o["op"] == "pay" && r.starts_with("0x") {
-            let rc = base.ledger().receipt(TxHash::parse(&r).unwrap()).unwrap();
+            let rc = base.ledger().receipt(r.parse::<TxHash>().unwrap()).unwrap();
             step["receipt"] = json!([
-                s(rc.invoice),
+                s(rc.invoice_ref),
                 s(rc.payee),
                 s(rc.wallet),
                 s(rc.amount),
@@ -136,7 +137,7 @@ fn snapshot(l: &Ledger) -> Value {
             let p = l.payee(a);
             json!({
                 "balance": s(l.balance_of(a)), "allowance": s(l.allowance_of(a)), "native": s(l.native_balance_of(a)),
-                "payee": [p.registered(), p.wallet().map(s), p.payout.map(|x| x.last_changed_at), s(p.nonce),
+                "payee": [p.registered, p.wallet().map(s), p.last_changed_at, s(p.nonce),
                           p.recovery.map(|r| json!([s(r.new_wallet), r.executable_at]))],
                 "intent": l.intent_of(a).map(|it| json!([s(it.agent), s(it.max_per_invoice), s(it.max_per_day), it.expiry])),
                 "paused": l.is_paused(a), "spentToday": s(l.spent_today(a)), "agentId": l.agent_id_of(a).map(s),

@@ -1,4 +1,12 @@
 **/target
 **/.git
+**/node_modules
 **/parity/gen
-**/parity/node_modules
+crates/*/parity/node_modules
+contracts
+frontend
+worker
+docs
+design
+parity
+spritepay-assets.zip

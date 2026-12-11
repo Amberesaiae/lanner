@@ -5,6 +5,7 @@
 pub mod audit;
 pub mod config;
 pub mod http;
+pub mod intake;
 pub mod routes;
 
 use std::sync::Arc;

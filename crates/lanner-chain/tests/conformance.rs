@@ -8,7 +8,7 @@ use common::*;
 use lanner_chain::*;
 use Who::*;
 
-const DAY: Ms = 86_400_000;
+const DAY: Millis = 86_400_000;
 
 async fn setup<H: Harness>(h: H) -> H {
     let owner = h.as_(Owner);
@@ -75,7 +75,7 @@ async fn registers_a_payout_wallet_and_records_history<H: Harness>(h: H) {
 async fn reports_an_unregistered_payee<H: Harness>(h: H) {
     let h = setup(h).await;
     let s = h.as_(Owner).payee(h.addr(Stranger)).await.unwrap();
-    assert!(!s.registered() && s.wallet().is_none());
+    assert!(!s.registered && s.wallet().is_none());
 }
 
 async fn refuses_a_second_registration_and_a_zero_wallet<H: Harness>(h: H) {
@@ -126,9 +126,8 @@ async fn a_wallet_change_bumps_last_changed_at<H: Harness>(h: H) {
         .payee(h.addr(Payee))
         .await
         .unwrap()
-        .payout
-        .unwrap()
-        .last_changed_at;
+        .last_changed_at
+        .unwrap();
     h.advance(3_600_000).await;
     let tx = h
         .as_(Payee)
@@ -140,9 +139,8 @@ async fn a_wallet_change_bumps_last_changed_at<H: Harness>(h: H) {
         .payee(h.addr(Payee))
         .await
         .unwrap()
-        .payout
-        .unwrap()
-        .last_changed_at;
+        .last_changed_at
+        .unwrap();
     assert!(at1 >= at0 + 3_600_000);
     assert_eq!(at1, tx.at);
 }
@@ -306,13 +304,13 @@ async fn pays_the_registered_wallet_once_and_leaves_a_readable_receipt<H: Harnes
     let tx = pay(&h, Agent, "INV-1", 200).await.unwrap();
     let o = h.as_(Stranger);
     assert_eq!(bal(&h, Wallet1).await, u(200));
-    assert_eq!(bal(&h, Attacker).await, 0);
+    assert_eq!(bal(&h, Attacker).await, Amount(0));
     assert_eq!(bal(&h, Owner).await, u(100_000 - 200));
     assert_eq!(o.spent_today(h.addr(Owner)).await.unwrap(), u(200));
     assert!(o.is_paid(h.addr(Owner), inv("INV-1")).await.unwrap());
     let r = o.receipt(tx.hash).await.unwrap().unwrap();
     assert_eq!(
-        (r.invoice, r.payee, r.wallet, r.amount, r.paid_by, r.owner),
+        (r.invoice_ref, r.payee, r.wallet, r.amount, r.paid_by, r.owner),
         (
             inv("INV-1"),
             h.addr(Payee),
@@ -360,7 +358,7 @@ async fn follows_a_rotation<H: Harness>(h: H) {
         .await
         .unwrap();
     pay(&h, Agent, "INV-3", 50).await.unwrap();
-    assert_eq!((bal(&h, Wallet2).await, bal(&h, Wallet1).await), (u(50), 0));
+    assert_eq!((bal(&h, Wallet2).await, bal(&h, Wallet1).await), (u(50), u(0)));
 }
 
 async fn enforces_every_guard_with_the_contracts_own_error<H: Harness>(h: H) {
@@ -416,7 +414,7 @@ async fn a_short_balance_reverts_after_the_allowance_check<H: Harness>(h: H) {
         agent: h.addr(Agent),
         max_per_invoice: u(500),
         max_per_day: u(1_000),
-        expiry: Ms::MAX,
+        expiry: Millis::MAX,
     })
     .await
     .unwrap();
@@ -444,7 +442,7 @@ async fn the_agent_cant_pay_a_payee_nobody_approved<H: Harness>(h: H) {
         .is_approved_payee(h.addr(Owner), h.addr(Attacker))
         .await
         .unwrap());
-    assert_eq!(bal(&h, Attacker).await, 0);
+    assert_eq!(bal(&h, Attacker).await, Amount(0));
 }
 
 async fn the_owner_paying_a_payee_once_approves_them<H: Harness>(h: H) {
@@ -503,7 +501,7 @@ async fn check<H: Harness>(
     h.as_(Stranger)
         .simulate_pay(h.addr(who), args(h, id, u(n), payee))
         .await
-        .map_err(|e| e.revert().unwrap().code())
+        .map_err(|e| e.revert().unwrap().name())
 }
 
 async fn simulate_reports_the_exact_wallet_and_changes_nothing<H: Harness>(h: H) {
@@ -517,8 +515,8 @@ async fn simulate_reports_the_exact_wallet_and_changes_nothing<H: Harness>(h: H)
         .is_paid(h.addr(Owner), inv("P1"))
         .await
         .unwrap());
-    assert_eq!(bal(&h, Wallet1).await, 0);
-    assert_eq!(h.as_(Stranger).spent_today(h.addr(Owner)).await.unwrap(), 0);
+    assert_eq!(bal(&h, Wallet1).await, Amount(0));
+    assert_eq!(h.as_(Stranger).spent_today(h.addr(Owner)).await.unwrap(), Amount(0));
 }
 
 async fn simulate_follows_a_rotation_before_anything_is_sent<H: Harness>(h: H) {
@@ -560,11 +558,11 @@ async fn simulate_returns_the_same_revert_the_payment_would_hit<H: Harness>(h: H
 
 async fn reads_and_sends_the_native_balance<H: Harness>(h: H) {
     let h = setup(h).await;
-    const E18: Amount = 1_000_000_000_000_000_000;
-    h.fund_native(h.addr(Owner), 5 * E18).await;
-    h.fund_native(h.addr(Agent), 0).await;
+    const E18: u128 = 1_000_000_000_000_000_000;
+    h.fund_native(h.addr(Owner), Amount(5 * E18)).await;
+    h.fund_native(h.addr(Agent), Amount(0)).await;
     h.as_(Owner)
-        .send_native(h.addr(Agent), E18 / 10)
+        .send_native(h.addr(Agent), Amount(E18 / 10))
         .await
         .unwrap();
     assert_eq!(
@@ -572,17 +570,17 @@ async fn reads_and_sends_the_native_balance<H: Harness>(h: H) {
             .native_balance_of(h.addr(Agent))
             .await
             .unwrap(),
-        E18 / 10
+        Amount(E18 / 10)
     );
     assert!(
         h.as_(Stranger)
             .native_balance_of(h.addr(Owner))
             .await
             .unwrap()
-            < 5 * E18 - E18 / 10 + 1
+            < Amount(5 * E18 - E18 / 10 + 1)
     );
     rejects(
-        h.as_(Agent).send_native(h.addr(Owner), E18).await,
+        h.as_(Agent).send_native(h.addr(Owner), Amount(E18)).await,
         "InsufficientBalance",
     );
 }
@@ -653,8 +651,8 @@ pub async fn random_sequence<H: Harness>(h: H, seed: u32, steps: usize) {
     let mut approved = false;
     let mut registered = Wallet1;
     let mut paid = std::collections::BTreeSet::new();
-    let mut spent_by_day = std::collections::BTreeMap::<Ms, Amount>::new();
-    let mut total = 0;
+    let mut spent_by_day = std::collections::BTreeMap::<Millis, u128>::new();
+    let mut total: u128 = 0;
     let start = bal(&h, Owner).await;
     let watch = [Wallet1, Wallet2, Recovered, Attacker, Stranger];
     let mut before = Vec::new();
@@ -716,15 +714,15 @@ pub async fn random_sequence<H: Harness>(h: H, seed: u32, steps: usize) {
                         );
                         assert!(amount <= cap_inv, "per-invoice cap");
                         let d = spent_by_day.entry(day).or_default();
-                        *d += amount;
-                        assert!(*d <= cap_day, "daily cap");
-                        total += amount;
+                        *d += amount.0;
+                        assert!(*d <= cap_day.0, "daily cap");
+                        total += amount.0;
                         assert_eq!(
                             bal(&h, registered).await,
-                            dest_before + amount,
+                            Amount(dest_before.0 + amount.0),
                             "money reached the registered wallet"
                         );
-                        assert_eq!(bal(&h, Owner).await, owner_before - amount);
+                        assert_eq!(bal(&h, Owner).await, Amount(owner_before.0 - amount.0));
                     }
                     Err(e) => {
                         assert!(e.revert().is_some(), "step {step}: {e:?}");
@@ -762,20 +760,20 @@ pub async fn random_sequence<H: Harness>(h: H, seed: u32, steps: usize) {
                 h.as_(Owner).approve_payee(h.addr(Payee)).await.unwrap();
                 approved = true;
             }
-            Time => h.advance((r.next() * 30.0) as Ms * 3_600_000).await,
+            Time => h.advance((r.next() * 30.0) as Millis * 3_600_000).await,
         }
     }
 
-    assert_eq!(bal(&h, Owner).await, start - total);
+    assert_eq!(bal(&h, Owner).await, Amount(start.0 - total));
     assert_eq!(
         bal(&h, Attacker).await,
         before[3],
         "the attacker received nothing"
     );
     assert_eq!(bal(&h, Stranger).await, before[4]);
-    let mut received = 0;
+    let mut received: u128 = 0;
     for (i, w) in [Wallet1, Wallet2, Recovered].into_iter().enumerate() {
-        received += bal(&h, w).await - before[i];
+        received += bal(&h, w).await.0 - before[i].0;
     }
     assert_eq!(received, total, "every paid unit is in a registered wallet");
 }
@@ -823,6 +821,54 @@ mod ledger {
     fn random_sequences_hold_the_promises() {
         for seed in 1..=8 {
             pollster::block_on(super::random_sequence(LedgerHarness::fresh(), seed, 120));
+        }
+    }
+}
+
+/// The same cases on a fresh Anvil per test, through `EvmChain` (alloy, signed raw legacy txs).
+macro_rules! conformance_evm {
+    ($($case:ident),* $(,)?) => {
+        $( #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+           async fn $case() { super::$case(AnvilHarness::fresh().await).await } )*
+    };
+}
+
+mod evm {
+    use super::common::anvil::AnvilHarness;
+    conformance_evm!(
+        reads_balances_and_allowance,
+        registers_a_payout_wallet_and_records_history,
+        reports_an_unregistered_payee,
+        refuses_a_second_registration_and_a_zero_wallet,
+        rotates_only_with_the_current_wallets_signature_and_burns_the_nonce,
+        a_wallet_change_bumps_last_changed_at,
+        cannot_rotate_an_unregistered_payee,
+        only_the_payee_requests_and_a_pending_recovery_cant_be_replaced,
+        only_the_current_wallet_vetoes,
+        finalises_only_after_the_delay_then_pays_the_new_wallet,
+        cannot_open_a_recovery_for_an_unregistered_payee,
+        stores_and_clears_the_intent,
+        pauses_and_resumes,
+        pays_the_registered_wallet_once_and_leaves_a_readable_receipt,
+        lets_the_owner_pay_directly,
+        follows_a_rotation,
+        enforces_every_guard_with_the_contracts_own_error,
+        stops_at_expiry_and_when_the_allowance_or_balance_is_short,
+        a_short_balance_reverts_after_the_allowance_check,
+        the_agent_cant_pay_a_payee_nobody_approved,
+        the_owner_paying_a_payee_once_approves_them,
+        the_owner_can_revoke_and_approval_is_per_owner,
+        simulate_reports_the_exact_wallet_and_changes_nothing,
+        simulate_follows_a_rotation_before_anything_is_sent,
+        simulate_returns_the_same_revert_the_payment_would_hit,
+        reads_and_sends_the_native_balance,
+        registers_an_incrementing_id_bound_to_the_registering_wallet,
+    );
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn random_sequences_hold_the_promises() {
+        for seed in 1..=3 {
+            super::random_sequence(AnvilHarness::fresh().await, seed, 60).await;
         }
     }
 }

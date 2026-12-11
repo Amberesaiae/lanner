@@ -11,26 +11,12 @@ use std::sync::Arc;
 use axum::body::Body;
 use axum::http::{Method, Request, StatusCode};
 use http_body_util::BodyExt;
-use lanner_server::audit::{AuditRow, AuditStore, MemoryAuditStore, NewRow, StoreError};
+use lanner_server::audit::SqliteStore;
+use lanner_store::AuditLog as _;
 use lanner_server::config::Config;
 use lanner_server::routes::app;
 use serde_json::Value;
 use tower::ServiceExt;
-
-/// Lets the test read the store the server writes to.
-struct Shared(Arc<MemoryAuditStore>);
-
-impl AuditStore for Shared {
-    async fn last_hash(&self) -> Result<Option<String>, StoreError> {
-        self.0.last_hash().await
-    }
-    async fn append(&self, row: NewRow) -> Result<AuditRow, StoreError> {
-        self.0.append(row).await
-    }
-    async fn recent(&self, limit: u32) -> Result<Vec<AuditRow>, StoreError> {
-        self.0.recent(limit).await
-    }
-}
 
 fn run_worker() -> Value {
     let dir = format!("{}/parity", env!("CARGO_MANIFEST_DIR"));
@@ -67,7 +53,7 @@ async fn axum_matches_the_worker_on_every_fixture_and_the_audit_chain() {
     let trace = worker["trace"].as_array().unwrap();
     let worker_rows = worker["rows"].as_array().unwrap();
 
-    let store = Arc::new(MemoryAuditStore::default());
+    let store = Arc::new(SqliteStore::open_in_memory().unwrap());
     let clock_cell = Arc::new(AtomicU64::new(0));
     let cell = clock_cell.clone();
     let cfg = Config::from_pairs([
@@ -77,7 +63,7 @@ async fn axum_matches_the_worker_on_every_fixture_and_the_audit_chain() {
     .unwrap();
     let app = app(
         &cfg,
-        Shared(store.clone()),
+        store.clone(),
         Arc::new(move || cell.load(Ordering::SeqCst)),
     );
 
@@ -158,13 +144,15 @@ async fn axum_matches_the_worker_on_every_fixture_and_the_audit_chain() {
 
     // The whole chain: id, kind, body, hash, prev_hash identical; created_at within the Worker's own second.
     let mine = {
-        let mut r = store.recent(u32::MAX).await.unwrap();
+        let mut r = store.recent(u32::MAX).unwrap();
         r.reverse();
         r
+
+
     };
     assert_eq!(mine.len(), audited, "row count");
     for (m, w) in mine.iter().zip(worker_rows) {
-        let m = m.to_json();
+        let m = lanner_server::audit::row_json(m);
         for k in ["id", "kind", "body", "hash", "prev_hash"] {
             assert_eq!(m[k], w[k], "row {} field {k}", w["id"]);
         }
@@ -174,7 +162,7 @@ async fn axum_matches_the_worker_on_every_fixture_and_the_audit_chain() {
             .abs_diff(w["created_at"].as_u64().unwrap());
         assert!(d <= 1000, "row {} created_at differs by {d} ms", w["id"]);
     }
-    assert_eq!(mine[0].row.prev_hash, "genesis");
+    assert_eq!(mine[0].prev_hash, "genesis");
     assert!(fixtures >= 348, "only {fixtures} fixture requests compared");
     println!("parity: {compared} requests compared ({fixtures} fixtures), {} audit rows identical (id, kind, body, hash, prev_hash)", mine.len());
     for d in &diverged {

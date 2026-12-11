@@ -28,3 +28,15 @@ fn router_matches_fixtures() {
         assert_eq!(got, c["expected"], "case: {}", c["name"]);
     }
 }
+
+#[test]
+fn evaluate_answers_every_fixture_in_one_batch_and_one_at_a_time() {
+    for (file, router) in [("decide.json", false), ("router.json", true)] {
+        let cases = load(file);
+        let inputs: Vec<Value> = cases.iter().map(|c| c["input"].clone()).collect();
+        let expected: Vec<Value> = cases.iter().map(|c| c["expected"].clone()).collect();
+        assert_eq!(evaluate(Value::Array(inputs), router).unwrap(), Value::Array(expected));
+        assert_eq!(evaluate(cases[0]["input"].clone(), router).unwrap(), cases[0]["expected"]);
+    }
+    assert!(evaluate(serde_json::json!([{"now": "not a number"}]), false).is_err());
+}

@@ -33,7 +33,8 @@ pub enum ChainBreak {
     HashMismatch { id: i64 },
 }
 
-pub(crate) fn link_hash(prev_hash: &str, body: &str) -> String {
+/// One link of the chain: `sha256(prev_hash + body)` as lower-case hex.
+pub fn link_hash(prev_hash: &str, body: &str) -> String {
     let mut h = Sha256::new();
     h.update(prev_hash.as_bytes());
     h.update(body.as_bytes());

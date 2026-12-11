@@ -6,18 +6,21 @@
 //!   (`hash = sha256(prev_hash + body)`, `body = JSON.stringify({kind, input, output, at})`).
 //! * Backends: [`MemStore`] and [`SqliteStore`] (SQLite is what D1 is).
 //!
-//! Local types: [`Owner`], [`Version`], [`Rev`], [`Snapshot`], [`Invoice`]. They are
-//! deliberately thin so they can be swapped for `lanner-types` later.
+//! * Server-agent bookkeeping on [`SqliteStore`]: leases, `agent_runs` (`start_run`, `reap_stuck_runs`),
+//!   and business audit rows on the same hash chain (`save_audited`, `record_audit`).
+//!
+//! [`Snapshot`] and [`Invoice`] here are the TS storage form (amounts as `{"$big": "..."}`), validated
+//! with the TS messages. `lanner_agent::db` maps them onto `lanner-types` for the worker.
 
 mod audit;
 mod mem;
 mod model;
 mod sqlite;
 
-pub use audit::{js_json, verify_chain, AuditRow, ChainBreak, GENESIS};
+pub use audit::{js_json, link_hash, verify_chain, AuditRow, ChainBreak, GENESIS};
 pub use mem::MemStore;
 pub use model::{Invoice, Owner, Rev, Snapshot, Version};
-pub use sqlite::SqliteStore;
+pub use sqlite::{PendingPayment, PendingStatus, SqliteStore};
 
 use serde_json::Value;
 

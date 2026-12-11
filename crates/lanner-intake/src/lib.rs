@@ -21,10 +21,8 @@ pub const INTAKE_MAX_BYTES: usize = 64_000;
 pub const MAX_EMAIL_CHARS: usize = 20_000;
 /// Production model on Groq that supports strict json_schema.
 pub const DEFAULT_GROQ_MODEL: &str = "openai/gpt-oss-120b";
-pub const GROQ_URL: &str = "https://api.groq.com/openai/v1/chat/completions";
 /// Fallback model: native generateContent with responseJsonSchema.
 pub const DEFAULT_GEMINI_MODEL: &str = "gemini-3.5-flash-lite";
-pub const GEMINI_BASE: &str = "https://generativelanguage.googleapis.com/v1beta/models";
 /// The browser gives up at 20 s, so Groq + Gemini must fit well inside it.
 pub const GROQ_TIMEOUT: Duration = Duration::from_millis(6_000);
 pub const GEMINI_TIMEOUT: Duration = Duration::from_millis(8_000);
@@ -199,12 +197,16 @@ pub struct IntakeEnv {
     pub groq_model: Option<String>,
     pub gemini_api_key: Option<String>,
     pub gemini_model: Option<String>,
+    /// Groq chat-completions endpoint (`GROQ_URL`). No default: unset means no Groq.
+    pub groq_url: Option<String>,
+    /// Gemini models base, `…/v1beta/models` (`GEMINI_URL`). No default: unset means no Gemini.
+    pub gemini_url: Option<String>,
 }
 
 impl IntakeEnv {
     pub fn from_env() -> Self {
         let get = |k: &str| std::env::var(k).ok();
-        Self { groq_api_key: get("GROQ_API_KEY"), groq_model: get("GROQ_MODEL"), gemini_api_key: get("GEMINI_API_KEY"), gemini_model: get("GEMINI_MODEL") }
+        Self { groq_api_key: get("GROQ_API_KEY"), groq_model: get("GROQ_MODEL"), gemini_api_key: get("GEMINI_API_KEY"), gemini_model: get("GEMINI_MODEL"), groq_url: get("GROQ_URL"), gemini_url: get("GEMINI_URL") }
     }
 }
 
@@ -226,13 +228,14 @@ pub struct Intake {
 impl Intake {
     pub fn new(env: &IntakeEnv) -> Self {
         let mut chain = Vec::new();
-        if let Some(key) = set(&env.groq_api_key) {
+        // A provider runs only when both its key and its endpoint are configured.
+        if let (Some(key), Some(url)) = (set(&env.groq_api_key), set(&env.groq_url)) {
             let model = set(&env.groq_model).unwrap_or(DEFAULT_GROQ_MODEL);
-            chain.push(Provider { kind: ProviderKind::Groq, key: key.into(), model: model.into(), url: GROQ_URL.into(), timeout: GROQ_TIMEOUT });
+            chain.push(Provider { kind: ProviderKind::Groq, key: key.into(), model: model.into(), url: url.into(), timeout: GROQ_TIMEOUT });
         }
-        if let Some(key) = set(&env.gemini_api_key) {
+        if let (Some(key), Some(url)) = (set(&env.gemini_api_key), set(&env.gemini_url)) {
             let model = set(&env.gemini_model).unwrap_or(DEFAULT_GEMINI_MODEL);
-            chain.push(Provider { kind: ProviderKind::Gemini, key: key.into(), model: model.into(), url: GEMINI_BASE.into(), timeout: GEMINI_TIMEOUT });
+            chain.push(Provider { kind: ProviderKind::Gemini, key: key.into(), model: model.into(), url: url.into(), timeout: GEMINI_TIMEOUT });
         }
         Self { chain, http: reqwest::Client::new(), log: Arc::new(|line| println!("{line}")) }
     }
@@ -307,7 +310,7 @@ impl Intake {
         result
     }
 
-    /// `Err(status)` is a transport failure (status 0, or the status if the body read failed).
+    /// `Err(0)` is a transport failure: no response at all.
     async fn call(&self, p: &Provider, text: &str) -> Result<(u16, Result<Draft, Failure>, Option<Value>), u16> {
         let email = format!("<email>\n{text}\n</email>");
         let req = match p.kind {
@@ -329,7 +332,9 @@ impl Intake {
         };
         let res = req.send().await.map_err(|_| 0u16)?;
         let status = res.status().as_u16();
-        let body = res.bytes().await.map_err(|_| status)?;
+        let Ok(body) = res.bytes().await else {
+            return Ok((status, Err(Failure::Service), None));
+        };
         if status == 429 {
             return Ok((status, Err(Failure::Rate), None));
         }

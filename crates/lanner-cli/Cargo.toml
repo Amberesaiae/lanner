@@ -1,0 +1,25 @@
+[package]
+name = "lanner-cli"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "The `lanner` command: evaluate, reconcile, verify receipts/contracts/audit, and post-quantum payee proofs."
+license = "MIT"
+
+[[bin]]
+name = "lanner"
+path = "src/main.rs"
+
+[dependencies]
+lanner-types = { path = "../lanner-types" }
+lanner-policy = { path = "../lanner-policy" }
+lanner-domain = { path = "../lanner-domain" }
+lanner-pq = { path = "../lanner-pq" }
+lanner-verify = { path = "../lanner-verify" }
+lanner-agent = { path = "../lanner-agent" }
+lanner-store = { path = "../lanner-store" }
+lanner-chain = { path = "../lanner-chain", features = ["evm"] }
+tokio = { version = "1", features = ["rt", "time"] }
+serde_json = "1"
+hex = "0.4"
+getrandom = "0.3"

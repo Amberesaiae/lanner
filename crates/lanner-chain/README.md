@@ -6,13 +6,13 @@ The chain port and the in-memory ledger for Lanner (plan: `docs/plan/RUST-ENGINE
 - `ledger::Ledger` (`src/ledger/mod.rs`): sync, deterministic port of `adapters/chain/ledger.ts`, following `contracts/src`. The pay guards come from `lanner-policy::router_guard`, the code the Worker runs.
 - `ledger::LedgerChain` (`src/ledger/adapter.rs`): the port over a shared ledger (`DemoChain`).
 - `Ledger::check_invariants` (`src/ledger/invariants.rs`): replays the event log against state.
-- `evm::EvmReader` (feature `evm`): read-only alloy client that refuses a node not on chain 44005.
+- `evm::EvmChain` (feature `evm`): `ChainRead` + `ChainWrite` over the deployed contracts with alloy. See `EVM_WRITE_READY.md` at the repo root.
 
 ## Checks
 
 ```sh
 cargo test --release                                   # conformance, proptest state machine
-cargo test --features evm --test evm_live -- --ignored # live read-only RPC to rpc-test.qday.info
+LANNER_DEPLOYMENT=…/44005.json cargo test --test evm_live -- --ignored  # live read-only RPC
 parity/parity.sh 1000 44005                            # TS SimulatedLedger vs Rust, same scenarios
 ```
 

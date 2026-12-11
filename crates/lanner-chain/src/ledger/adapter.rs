@@ -40,7 +40,7 @@ impl LedgerChain {
 }
 
 impl ChainRead for LedgerChain {
-    async fn now(&self) -> ChainResult<Ms> {
+    async fn now(&self) -> ChainResult<Millis> {
         self.read(|l| l.now())
     }
     async fn balance_of(&self, a: Address) -> ChainResult<Amount> {
@@ -76,7 +76,7 @@ impl ChainRead for LedgerChain {
     async fn agent_id_of(&self, w: Address) -> ChainResult<Option<u64>> {
         self.read(|l| l.agent_id_of(w))
     }
-    async fn recovery_delay_ms(&self) -> ChainResult<Ms> {
+    async fn recovery_delay_ms(&self) -> ChainResult<Millis> {
         self.read(|l| l.recovery_delay())
     }
     async fn receipt(&self, tx: TxHash) -> ChainResult<Option<PaymentReceipt>> {

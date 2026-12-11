@@ -6,7 +6,7 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::Router;
 use http_body_util::BodyExt;
-use lanner_server::audit::{sha256_hex, MemoryAuditStore};
+use lanner_server::audit::{sha256_hex, SqliteStore};
 use lanner_server::config::Config;
 use lanner_server::routes::app;
 use serde_json::Value;
@@ -22,7 +22,7 @@ fn cfg(extra: &[(&str, &str)]) -> Config {
 
 /// Frozen clock: layers read it too, so a ticking clock would make `at` depend on layer count.
 fn server(extra: &[(&str, &str)]) -> Router {
-    app(&cfg(extra), MemoryAuditStore::default(), Arc::new(|| T0))
+    app(&cfg(extra), Arc::new(SqliteStore::open_in_memory().unwrap()), Arc::new(|| T0))
 }
 
 async fn call(app: &Router, req: Request<Body>) -> (StatusCode, String) {
@@ -359,4 +359,36 @@ async fn responses_carry_security_headers() {
     assert_eq!(h["content-type"], "application/json");
     assert_eq!(h["cache-control"], "no-store");
     assert_eq!(h["x-content-type-options"], "nosniff");
+}
+
+/// The audit row is in SQLite itself, survives closing the database, and is chained by lanner-store.
+#[tokio::test]
+async fn an_audit_row_lands_in_sqlite_and_survives_a_reopen() {
+    use lanner_store::AuditLog as _;
+    let dir = tempfile_dir();
+    let path = format!("{dir}/audit.sqlite");
+    let store = Arc::new(SqliteStore::open(&path).unwrap());
+    let app = app(&cfg(&[]), store.clone(), Arc::new(|| T0));
+    let a = fixtures("decide.json")[0]["input"].clone();
+    let (status, _) = call(&app, post("/api/decide", a.to_string())).await;
+    assert_eq!(status, StatusCode::OK);
+    let business = store
+        .record_audit(&lanner_store::Owner::parse("0x00000000000000000000000000000000000000a1").unwrap(), "agent:x", "payment", &serde_json::json!({ "invoice": "A" }), T0)
+        .unwrap();
+    drop(app);
+    drop(store);
+
+    let reopened = SqliteStore::open(&path).unwrap();
+    let rows = reopened.recent(10).unwrap();
+    assert_eq!(rows.iter().map(|r| r.kind.as_str()).collect::<Vec<_>>(), ["payment", "decide"]);
+    assert_eq!(rows[0].hash, business.hash);
+    assert_eq!(rows[1].created_at, T0 as i64);
+    assert_eq!(reopened.verify().unwrap(), Ok(2));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+fn tempfile_dir() -> String {
+    let dir = std::env::temp_dir().join(format!("lanner-server-audit-{}-{}", std::process::id(), T0));
+    std::fs::create_dir_all(&dir).unwrap();
+    dir.to_string_lossy().into_owned()
 }

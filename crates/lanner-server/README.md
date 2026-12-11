@@ -8,4 +8,4 @@ Run: `LANNER_BIND=127.0.0.1:8787 cargo run`. Settings (`src/config.rs`): `LANNER
 
 Test: `cargo test`. The parity test needs `node` and `parity/node_modules` (`npm install` in `parity/`, or symlink an install that has miniflare and esbuild). It runs the unmodified Worker locally and diffs every response and the audit chain.
 
-Docker: `docker build -f lanner-server/Dockerfile -t lanner-server crates/` (context is `crates/`).
+Docker: `docker build -f crates/lanner-server/Dockerfile -t lanner-server .` from the workspace root (the server is a workspace member).

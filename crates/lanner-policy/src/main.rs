@@ -1,4 +1,4 @@
-use lanner_policy::{decide, router_guard, DecideInput, RouterInput};
+use lanner_policy::evaluate;
 use std::process::exit;
 
 const USAGE: &str = "usage: lanner-policy evaluate --file <input.json> [--router]\n  input: one JSON object, or an array of them (decide input, or router input with --router)";
@@ -22,28 +22,11 @@ fn main() {
         eprintln!("invalid JSON: {e}");
         exit(2)
     });
-    let (items, single) = match v {
-        serde_json::Value::Array(a) => (a, false),
-        o => (vec![o], true),
-    };
-    let mut out = Vec::new();
-    for it in items {
-        let r = if router {
-            serde_json::from_value::<RouterInput>(it).map(|i| match router_guard(&i) {
-                Ok(()) => serde_json::json!({"ok": true}),
-                Err(e) => serde_json::json!({"ok": false, "error": e}),
-            })
-        } else {
-            serde_json::from_value::<DecideInput>(it).map(|i| serde_json::to_value(decide(&i)).unwrap())
-        };
-        match r {
-            Ok(v) => out.push(v),
-            Err(e) => {
-                eprintln!("invalid input: {e}");
-                exit(2)
-            }
+    match evaluate(v, router) {
+        Ok(out) => println!("{out}"),
+        Err(e) => {
+            eprintln!("invalid input: {e}");
+            exit(2)
         }
     }
-    let res = if single { out.remove(0) } else { serde_json::Value::Array(out) };
-    println!("{res}");
 }

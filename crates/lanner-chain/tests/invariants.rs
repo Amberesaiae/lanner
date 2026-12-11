@@ -6,7 +6,7 @@ use lanner_chain::*;
 use proptest::prelude::*;
 
 const N: usize = 6; // actors; index N is the zero address
-const HOUR: Ms = 3_600_000;
+const HOUR: Millis = 3_600_000;
 const INVOICES: u8 = 40;
 
 fn who(i: usize) -> Address {
@@ -26,7 +26,7 @@ enum Op {
         agent: usize,
         per_invoice: Amount,
         per_day: Amount,
-        expires_in: Ms,
+        expires_in: Millis,
     },
     ClearIntent(usize),
     Pause(usize, bool),
@@ -53,7 +53,7 @@ enum Op {
         payee: usize,
         amount: Amount,
     },
-    Advance(Ms),
+    Advance(Millis),
     SendNative(usize, usize, Amount),
     RegisterAgent(usize),
 }
@@ -64,10 +64,10 @@ fn actor() -> impl Strategy<Value = usize> {
 
 fn op() -> impl Strategy<Value = Op> {
     prop_oneof![
-        2 => (actor(), 0..5_000u128).prop_map(|(a, n)| Op::Mint(a, n)),
-        2 => (actor(), 0..5_000u128).prop_map(|(a, n)| Op::Approve(a, n)),
+        2 => (actor(), 0..5_000u128).prop_map(|(a, n)| Op::Mint(a, Amount(n))),
+        2 => (actor(), 0..5_000u128).prop_map(|(a, n)| Op::Approve(a, Amount(n))),
         2 => (actor(), actor(), 0..=500u128, 0..=1_500u128, 0..240 * HOUR)
-            .prop_map(|(owner, agent, per_invoice, per_day, expires_in)| Op::SetIntent { owner, agent, per_invoice, per_day, expires_in }),
+            .prop_map(|(owner, agent, per_invoice, per_day, expires_in)| Op::SetIntent { owner, agent, per_invoice: Amount(per_invoice), per_day: Amount(per_day), expires_in }),
         1 => actor().prop_map(Op::ClearIntent),
         1 => (actor(), any::<bool>()).prop_map(|(a, p)| Op::Pause(a, p)),
         2 => (actor(), actor()).prop_map(|(a, b)| Op::ApprovePayee(a, b)),
@@ -79,15 +79,15 @@ fn op() -> impl Strategy<Value = Op> {
         1 => (actor(), actor()).prop_map(|(a, b)| Op::Veto(a, b)),
         1 => (actor(), actor()).prop_map(|(a, b)| Op::Finalize(a, b)),
         3 => (actor(), actor(), 0..INVOICES, actor(), 0..=600u128)
-            .prop_map(|(sender, owner, invoice, payee, amount)| Op::Pay { sender, owner, invoice, payee, amount }),
+            .prop_map(|(sender, owner, invoice, payee, amount)| Op::Pay { sender, owner, invoice, payee, amount: Amount(amount) }),
         // Plausible payments: an owner or the usual agent (5), paying a likely payee.
         9 => (prop_oneof![Just(0usize), Just(1), Just(5), Just(5)], 0..3usize, 0..INVOICES, 3..5usize, 1..=300u128)
-            .prop_map(|(s, owner, invoice, payee, amount)| Op::Pay { sender: if s == 5 { 5 } else { owner }, owner, invoice, payee, amount }),
+            .prop_map(|(s, owner, invoice, payee, amount)| Op::Pay { sender: if s == 5 { 5 } else { owner }, owner, invoice, payee, amount: Amount(amount) }),
         2 => (0..80 * HOUR).prop_map(Op::Advance),
         // Land near the recovery deadline and day boundaries, where off-by-one bugs live.
         1 => (RECOVERY_DELAY_MS - 2_000..RECOVERY_DELAY_MS + 2_000).prop_map(Op::Advance),
-        1 => (0..2_000 as Ms).prop_map(Op::Advance),
-        1 => (actor(), actor(), 0..100u128).prop_map(|(a, b, n)| Op::SendNative(a, b, n)),
+        1 => (0..2_000 as Millis).prop_map(Op::Advance),
+        1 => (actor(), actor(), 0..100u128).prop_map(|(a, b, n)| Op::SendNative(a, b, Amount(n))),
         1 => actor().prop_map(Op::RegisterAgent),
     ]
 }
@@ -144,7 +144,7 @@ fn apply(l: &mut Ledger, op: &Op) -> Result<(), Revert> {
             signer,
             stale,
         } => {
-            let nonce = l.payee(who(payee)).nonce + stale as u64;
+            let nonce = l.payee(who(payee)).nonce + u128::from(stale);
             l.rotate(who(payee), who(new), who(signer), nonce)?;
         }
         Op::RequestRecovery { sender, payee, new } => {
@@ -200,7 +200,7 @@ fn step(l: &mut Ledger, op: &Op) -> Result<(), TestCaseError> {
             (Err(a), Err(b)) => prop_assert_eq!(a, b),
             (Ok(wallet), Ok(())) => {
                 if wallet != who(*owner) {
-                    prop_assert_eq!(l.balance_of(wallet), before.balance_of(wallet) + amount);
+                    prop_assert_eq!(l.balance_of(wallet), Amount(before.balance_of(wallet).0 + amount.0));
                 }
             }
             (pre, res) => prop_assert!(false, "dry run said {:?}, pay said {:?}", pre, res),
@@ -216,15 +216,15 @@ fn step(l: &mut Ledger, op: &Op) -> Result<(), TestCaseError> {
         // lastChangedAt to now and burns exactly one nonce; nothing else touches either.
         let (p0, p1) = (before.payee(a), l.payee(a));
         prop_assert!(
-            p0.registered() <= p1.registered(),
+            p0.registered <= p1.registered,
             "a payee was unregistered"
         );
-        if let (Some(x), Some(y)) = (p0.payout, p1.payout) {
+        if p0.registered && p1.registered {
             if p1.nonce != p0.nonce {
                 prop_assert_eq!(p1.nonce, p0.nonce + 1);
-                prop_assert_eq!(y.last_changed_at, l.now());
+                prop_assert_eq!(p1.last_changed_at, Some(l.now()));
             } else {
-                prop_assert_eq!(x, y);
+                prop_assert_eq!((p0.payout_wallet, p0.last_changed_at), (p1.payout_wallet, p1.last_changed_at));
             }
         }
     }
@@ -246,14 +246,14 @@ proptest! {
 fn funded_world() -> Ledger {
     let mut l = Ledger::new(1_765_000_000_000);
     for o in 0..3 {
-        l.mint(who(o), 1_000_000);
-        l.approve(who(o), 1_000_000);
+        l.mint(who(o), Amount(1_000_000));
+        l.approve(who(o), Amount(1_000_000));
         l.set_intent(
             who(o),
             Intent {
                 agent: who(5),
-                max_per_invoice: 400,
-                max_per_day: 1_000,
+                max_per_invoice: Amount(400),
+                max_per_day: Amount(1_000),
                 expiry: l.now() + 200 * HOUR,
             },
         )

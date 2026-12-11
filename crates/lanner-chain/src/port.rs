@@ -9,7 +9,7 @@ use crate::types::*;
 /// Reads anyone may make, for any owner. No key needed.
 pub trait ChainRead {
     /// Chain time.
-    fn now(&self) -> impl Future<Output = ChainResult<Ms>> + Send;
+    fn now(&self) -> impl Future<Output = ChainResult<Millis>> + Send;
     fn balance_of(&self, a: Address) -> impl Future<Output = ChainResult<Amount>> + Send;
     /// Gas balance (tQDAY on Aevum).
     fn native_balance_of(&self, a: Address) -> impl Future<Output = ChainResult<Amount>> + Send;
@@ -36,7 +36,7 @@ pub trait ChainRead {
     ) -> impl Future<Output = ChainResult<Vec<WalletEvent>>> + Send;
     fn agent_id_of(&self, wallet: Address)
         -> impl Future<Output = ChainResult<Option<u64>>> + Send;
-    fn recovery_delay_ms(&self) -> impl Future<Output = ChainResult<Ms>> + Send;
+    fn recovery_delay_ms(&self) -> impl Future<Output = ChainResult<Millis>> + Send;
     fn receipt(
         &self,
         tx: TxHash,

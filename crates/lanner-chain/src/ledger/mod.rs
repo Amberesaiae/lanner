@@ -43,7 +43,7 @@ pub enum Event {
     RecoveryRequested {
         payee: Address,
         new_wallet: Address,
-        executable_at: Ms,
+        executable_at: Millis,
     },
     Vetoed {
         payee: Address,
@@ -79,29 +79,31 @@ pub enum Event {
 pub struct Log {
     pub event: Event,
     pub tx: TxHash,
-    pub at: Ms,
+    pub at: Millis,
     pub sender: Address,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct PayeeRec {
-    payout: Payout,
-    nonce: u64,
+    wallet: Address,
+    last_changed_at: Millis,
+    nonce: u128,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ledger {
-    now: Ms,
-    recovery_delay: Ms,
+    now: Millis,
+    recovery_delay: Millis,
     tx_counter: u64,
     next_agent_id: u64,
     logs: Vec<Log>,
-    minted: Amount,
-    balances: BTreeMap<Address, Amount>,
-    native_minted: Amount,
-    native: BTreeMap<Address, Amount>,
+    // Raw u128 inside; the API speaks `Amount`.
+    minted: u128,
+    balances: BTreeMap<Address, u128>,
+    native_minted: u128,
+    native: BTreeMap<Address, u128>,
     /// owner -> allowance to the router
-    allowances: BTreeMap<Address, Amount>,
+    allowances: BTreeMap<Address, u128>,
     /// Registered payees only.
     payees: BTreeMap<Address, PayeeRec>,
     recoveries: BTreeMap<Address, RecoveryRequest>,
@@ -110,14 +112,14 @@ pub struct Ledger {
     paid: BTreeSet<(Address, InvoiceRef)>,
     approved: BTreeSet<(Address, Address)>,
     /// (owner, day index) -> spent
-    spent: BTreeMap<(Address, u64), Amount>,
+    spent: BTreeMap<(Address, u64), u128>,
     agent_by_wallet: BTreeMap<Address, u64>,
 }
 
 /// `keccak256("tx:<n>:<sender lowercase>")`, the same fake hash the TS ledger makes.
 fn tx_hash(n: u64, sender: Address) -> TxHash {
     let mut k = Keccak::v256();
-    k.update(format!("tx:{n}:{sender}").as_bytes());
+    k.update(format!("tx:{n}:{}", sender.to_lower_hex()).as_bytes());
     let mut out = [0u8; 32];
     k.finalize(&mut out);
     TxHash(out)
@@ -133,11 +135,11 @@ fn nonzero(a: Address) -> Result<Address, Revert> {
 
 impl Ledger {
     /// A fresh chain at time `now` with the contract's 72-hour recovery delay.
-    pub fn new(now: Ms) -> Self {
+    pub fn new(now: Millis) -> Self {
         Self::with_recovery_delay(now, RECOVERY_DELAY_MS)
     }
 
-    pub fn with_recovery_delay(now: Ms, recovery_delay: Ms) -> Self {
+    pub fn with_recovery_delay(now: Millis, recovery_delay: Millis) -> Self {
         Ledger {
             now,
             recovery_delay,
@@ -160,13 +162,13 @@ impl Ledger {
         }
     }
 
-    pub fn now(&self) -> Ms {
+    pub fn now(&self) -> Millis {
         self.now
     }
-    pub fn advance(&mut self, ms: Ms) {
+    pub fn advance(&mut self, ms: Millis) {
         self.now = self.now.saturating_add(ms);
     }
-    pub fn recovery_delay(&self) -> Ms {
+    pub fn recovery_delay(&self) -> Millis {
         self.recovery_delay
     }
     pub fn logs(&self) -> &[Log] {
@@ -193,28 +195,28 @@ impl Ledger {
 
     /// Test helper: no transaction, like the TS ledger.
     pub fn mint(&mut self, to: Address, amount: Amount) {
-        self.minted += amount;
-        *self.balances.entry(to).or_default() += amount;
+        self.minted += amount.0;
+        *self.balances.entry(to).or_default() += amount.0;
     }
     pub fn balance_of(&self, a: Address) -> Amount {
-        self.balances.get(&a).copied().unwrap_or(0)
+        Amount(self.balances.get(&a).copied().unwrap_or(0))
     }
     pub fn allowance_of(&self, owner: Address) -> Amount {
-        self.allowances.get(&owner).copied().unwrap_or(0)
+        Amount(self.allowances.get(&owner).copied().unwrap_or(0))
     }
     pub fn approve(&mut self, sender: Address, amount: Amount) -> TxHash {
-        self.allowances.insert(sender, amount);
+        self.allowances.insert(sender, amount.0);
         self.tx(sender, vec![])
     }
 
     /* ── gas ── */
 
     pub fn mint_native(&mut self, to: Address, amount: Amount) {
-        self.native_minted += amount;
-        *self.native.entry(to).or_default() += amount;
+        self.native_minted += amount.0;
+        *self.native.entry(to).or_default() += amount.0;
     }
     pub fn native_balance_of(&self, a: Address) -> Amount {
-        self.native.get(&a).copied().unwrap_or(0)
+        Amount(self.native.get(&a).copied().unwrap_or(0))
     }
     pub fn send_native(
         &mut self,
@@ -227,8 +229,8 @@ impl Ledger {
         if from_bal < amount {
             return Err(Revert::InsufficientBalance);
         }
-        self.native.insert(sender, from_bal - amount);
-        *self.native.entry(to).or_default() += amount;
+        self.native.insert(sender, from_bal.0 - amount.0);
+        *self.native.entry(to).or_default() += amount.0;
         Ok(self.tx(sender, vec![]))
     }
 
@@ -237,7 +239,9 @@ impl Ledger {
     pub fn payee(&self, identity: Address) -> PayeeChain {
         let rec = self.payees.get(&identity);
         PayeeChain {
-            payout: rec.map(|r| r.payout),
+            registered: rec.is_some(),
+            payout_wallet: rec.map(|r| r.wallet),
+            last_changed_at: rec.map(|r| r.last_changed_at),
             nonce: rec.map_or(0, |r| r.nonce),
             recovery: self.recoveries.get(&identity).copied(),
         }
@@ -248,11 +252,7 @@ impl Ledger {
         if self.payees.contains_key(&sender) {
             return Err(Revert::AlreadyRegistered);
         }
-        let payout = Payout {
-            wallet,
-            last_changed_at: self.now,
-        };
-        self.payees.insert(sender, PayeeRec { payout, nonce: 0 });
+        self.payees.insert(sender, PayeeRec { wallet, last_changed_at: self.now, nonce: 0 });
         Ok(self.tx(
             sender,
             vec![Event::Registered {
@@ -268,19 +268,17 @@ impl Ledger {
         sender: Address,
         new_wallet: Address,
         signer: Address,
-        nonce: u64,
+        nonce: u128,
     ) -> Result<TxHash, Revert> {
         nonzero(new_wallet)?;
         let now = self.now;
         let rec = self.payees.get_mut(&sender).ok_or(Revert::NotRegistered)?;
-        if nonce != rec.nonce || signer != rec.payout.wallet {
+        if nonce != rec.nonce || signer != rec.wallet {
             return Err(Revert::InvalidSignature);
         }
-        let old_wallet = rec.payout.wallet;
-        rec.payout = Payout {
-            wallet: new_wallet,
-            last_changed_at: now,
-        };
+        let old_wallet = rec.wallet;
+        rec.wallet = new_wallet;
+        rec.last_changed_at = now;
         rec.nonce += 1; // burn the signature: replay reverts
         Ok(self.tx(
             sender,
@@ -354,10 +352,8 @@ impl Ledger {
             .get_mut(&payee)
             .expect("a recovery exists only for a registered payee");
         self.recoveries.remove(&payee);
-        p.payout = Payout {
-            wallet: rec.new_wallet,
-            last_changed_at: now,
-        };
+        p.wallet = rec.new_wallet;
+        p.last_changed_at = now;
         p.nonce += 1; // invalidate outstanding rotation signatures
         Ok(self.tx(
             sender,
@@ -435,7 +431,7 @@ impl Ledger {
         self.paid.contains(&(owner, invoice))
     }
     pub fn spent_today(&self, owner: Address) -> Amount {
-        self.spent.get(&(owner, self.day())).copied().unwrap_or(0)
+        Amount(self.spent.get(&(owner, self.day())).copied().unwrap_or(0))
     }
 
     /// Every check `pay` makes, in the contract's order, changing nothing. Returns the
@@ -452,18 +448,18 @@ impl Ledger {
                 _ => Caller::Other,
             },
             intent: intent.map(|i| lanner_policy::Intent {
-                max_per_invoice: i.max_per_invoice,
-                max_per_day: i.max_per_day,
+                max_per_invoice: i.max_per_invoice.0,
+                max_per_day: i.max_per_day.0,
                 expiry: i.expiry,
             }),
             paused: self.is_paused(p.owner),
-            amount: p.amount,
+            amount: p.amount.0,
             payee_registered: self.payees.contains_key(&p.payee),
             payee_approved: self.is_approved_payee(p.owner, p.payee),
             invoice_paid: self.is_paid(p.owner, p.invoice),
-            spent_today: spent,
+            spent_today: spent.0,
         };
-        let (cap, day_cap) = intent.map_or((0, 0), |i| (i.max_per_invoice, i.max_per_day));
+        let (cap, day_cap) = intent.map_or((Amount::ZERO, Amount::ZERO), |i| (i.max_per_invoice, i.max_per_day));
         router_guard(&input).map_err(|e| match e {
             RouterError::IntentNotFound => Revert::IntentNotFound,
             RouterError::NotAuthorized => Revert::NotAuthorized,
@@ -479,7 +475,7 @@ impl Ledger {
             RouterError::InvoiceAlreadyPaid => Revert::InvoiceAlreadyPaid,
             RouterError::ExceedsDailyCap => Revert::ExceedsDailyCap {
                 amount: p.amount,
-                remaining: day_cap.saturating_sub(spent),
+                remaining: Amount(day_cap.0.saturating_sub(spent.0)),
             },
         })?;
         // MockERC20.transferFrom: allowance first, then balance.
@@ -489,7 +485,7 @@ impl Ledger {
         if self.balance_of(p.owner) < p.amount {
             return Err(Revert::InsufficientBalance);
         }
-        Ok(self.payees[&p.payee].payout.wallet)
+        Ok(self.payees[&p.payee].wallet)
     }
 
     pub fn pay(&mut self, sender: Address, p: PayArgs) -> Result<TxHash, Revert> {
@@ -504,10 +500,10 @@ impl Ledger {
             });
         }
         self.paid.insert((p.owner, p.invoice));
-        *self.spent.entry((p.owner, self.day())).or_default() += p.amount;
-        *self.allowances.get_mut(&p.owner).expect("checked") -= p.amount;
-        *self.balances.get_mut(&p.owner).expect("checked") -= p.amount;
-        *self.balances.entry(wallet).or_default() += p.amount;
+        *self.spent.entry((p.owner, self.day())).or_default() += p.amount.0;
+        *self.allowances.get_mut(&p.owner).expect("checked") -= p.amount.0;
+        *self.balances.get_mut(&p.owner).expect("checked") -= p.amount.0;
+        *self.balances.entry(wallet).or_default() += p.amount.0;
         // The contract's order: Paid is emitted, then the token's Transfer.
         events.push(Event::Paid {
             invoice: p.invoice,
@@ -594,7 +590,7 @@ impl Ledger {
         });
         Some(PaymentReceipt {
             tx_hash: tx,
-            invoice,
+            invoice_ref: invoice,
             payee,
             wallet,
             amount,

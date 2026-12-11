@@ -19,3 +19,14 @@ hmac = "0.12"
 sha2 = "0.10"
 base64 = "0.22"
 getrandom = "0.3"
+lanner-chain = { path = "../lanner-chain", optional = true }
+
+[features]
+# `ContractWallets` for lanner-chain's EvmChain (ERC-1271 over RPC).
+evm = ["dep:lanner-chain", "lanner-chain/evm"]
+
+[dev-dependencies]
+lanner-auth = { path = ".", features = ["evm"] }
+lanner-chain = { path = "../lanner-chain", features = ["evm"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+alloy = { version = "1", default-features = false, features = ["node-bindings", "provider-http", "reqwest", "signer-local", "rpc-types", "network"] }

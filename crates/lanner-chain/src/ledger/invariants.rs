@@ -10,7 +10,7 @@ use crate::types::*;
 impl Ledger {
     /// `Ok` when every invariant holds; otherwise the first broken one, in words.
     pub fn check_invariants(&self) -> Result<(), String> {
-        let sum = |m: &BTreeMap<Address, Amount>| m.values().sum::<Amount>();
+        let sum = |m: &BTreeMap<Address, u128>| m.values().sum::<u128>();
         if sum(&self.balances) != self.minted {
             return Err(format!(
                 "token not conserved: balances {} != minted {}",
@@ -23,11 +23,11 @@ impl Ledger {
         }
 
         let mut wallet: BTreeMap<Address, Address> = BTreeMap::new();
-        let mut changes: BTreeMap<Address, (u64, Ms)> = BTreeMap::new(); // payee -> (wallet changes, last change)
+        let mut changes: BTreeMap<Address, (u64, Millis)> = BTreeMap::new(); // payee -> (wallet changes, last change)
         let mut requested: BTreeMap<Address, RecoveryRequest> = BTreeMap::new();
         let mut intent: BTreeMap<Address, Intent> = BTreeMap::new();
         let mut paid: BTreeSet<(Address, InvoiceRef)> = BTreeSet::new();
-        let mut spent: BTreeMap<(Address, u64), Amount> = BTreeMap::new();
+        let mut spent: BTreeMap<(Address, u64), u128> = BTreeMap::new();
 
         for (i, l) in self.logs.iter().enumerate() {
             match l.event {
@@ -114,13 +114,13 @@ impl Ledger {
                     }
                     let cap = intent.get(&owner).ok_or("paid with no intent")?;
                     let day = spent.entry((owner, l.at / DAY_MS)).or_default();
-                    *day += amount;
-                    if amount == 0
+                    *day += amount.0;
+                    if amount == Amount::ZERO
                         || amount > cap.max_per_invoice
-                        || *day > cap.max_per_day
+                        || *day > cap.max_per_day.0
                         || l.at > cap.expiry
                     {
-                        return Err(format!("payment of {amount} broke the intent {cap:?}"));
+                        return Err(format!("payment of {} broke the intent {cap:?}", amount.0));
                     }
                 }
                 _ => {}
@@ -141,9 +141,9 @@ impl Ledger {
         }
         for (payee, rec) in &self.payees {
             let (n, at) = changes[payee];
-            if rec.payout.wallet != wallet[payee]
-                || rec.nonce != n
-                || rec.payout.last_changed_at != at
+            if rec.wallet != wallet[payee]
+                || rec.nonce != u128::from(n)
+                || rec.last_changed_at != at
             {
                 return Err(format!(
                     "{payee}: wallet, nonce or lastChangedAt disagrees with its history"

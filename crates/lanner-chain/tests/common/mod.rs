@@ -1,6 +1,8 @@
 //! What a chain adapter must provide for the conformance suite (`Harness` in conformance.ts).
 #![allow(dead_code, async_fn_in_trait)]
 
+pub mod anvil;
+
 use std::sync::{Arc, Mutex};
 
 use lanner_chain::ledger::{Ledger, LedgerChain};
@@ -37,18 +39,18 @@ pub trait Harness {
     /// Set an account's gas balance.
     async fn fund_native(&self, to: Address, amount: Amount);
     /// Move chain time forward (Anvil: evm_increaseTime).
-    async fn advance(&self, ms: Ms);
+    async fn advance(&self, ms: Millis);
 }
 
 /// 6-decimal test token.
 pub const fn u(n: u128) -> Amount {
-    n * 1_000_000
+    Amount(n * 1_000_000)
 }
 pub fn inv(id: &str) -> InvoiceRef {
     InvoiceRef::from_id(id).unwrap()
 }
 
-pub const T0: Ms = 1_765_000_000_000;
+pub const T0: Millis = 1_765_000_000_000;
 
 pub struct LedgerHarness {
     pub base: LedgerChain,
@@ -85,9 +87,9 @@ impl Harness for LedgerHarness {
         let mut l = self.base.ledger();
         let have = l.native_balance_of(to);
         assert!(amount >= have, "the ledger only adds gas");
-        l.mint_native(to, amount - have)
+        l.mint_native(to, Amount(amount.0 - have.0))
     }
-    async fn advance(&self, ms: Ms) {
+    async fn advance(&self, ms: Millis) {
         self.base.ledger().advance(ms)
     }
 }
@@ -96,7 +98,7 @@ impl Harness for LedgerHarness {
 pub fn rejects<T: std::fmt::Debug>(r: ChainResult<T>, code: &str) {
     match r {
         Err(e) => assert_eq!(
-            e.revert().map(|r| r.code()),
+            e.revert().map(|r| r.name()),
             Some(code),
             "expected revert {code}, got {e:?}"
         ),

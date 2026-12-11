@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, RawQuery, State};
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
 use axum::middleware::from_fn_with_state;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{any, get, post};
@@ -16,22 +16,36 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use tower_http::catch_panic::CatchPanicLayer;
 
-use crate::audit::{AuditLog, AuditStore};
+use crate::audit::{AuditLog, SqliteStore};
 use crate::config::Config;
+use crate::intake::IntakeRoute;
 use crate::http::{self, json_response, ApiError, OriginPolicy, RateLimiter, NOT_FOUND};
 use crate::Clock;
 
-struct Ctx<S> {
-    audit: AuditLog<S>,
+struct Ctx {
+    audit: AuditLog,
     clock: Clock,
+    intake: Option<IntakeRoute>,
 }
 
-type SharedCtx<S> = State<Arc<Ctx<S>>>;
+type SharedCtx = State<Arc<Ctx>>;
 
-pub fn app<S: AuditStore>(cfg: &Config, store: S, clock: Clock) -> Router {
+pub fn app(cfg: &Config, store: Arc<SqliteStore>, clock: Clock) -> Router {
+    app_with_intake(cfg, store, clock, None)
+}
+
+/// [`app`] plus `POST /api/intake` when `intake` is given (404 otherwise).
+pub fn app_with_intake(
+    cfg: &Config,
+    store: Arc<SqliteStore>,
+    clock: Clock,
+    intake: Option<IntakeRoute>,
+) -> Router {
+    let intake_on = intake.is_some();
     let ctx = Arc::new(Ctx {
         audit: AuditLog::new(store, clock.clone()),
         clock: clock.clone(),
+        intake,
     });
     let limiter = Arc::new(RateLimiter::new(
         cfg.rate_limit,
@@ -41,10 +55,14 @@ pub fn app<S: AuditStore>(cfg: &Config, store: S, clock: Clock) -> Router {
     ));
 
     // Layers run outermost first: same-origin, rate limit, body cap, then the handler.
-    let guarded = Router::new()
-        .route("/api/decide", post(decide::<S>))
-        .route("/api/router-guard", post(router_guard::<S>))
-        .route("/api/audit", get(audit::<S>))
+    let mut guarded = Router::new()
+        .route("/api/decide", post(decide))
+        .route("/api/router-guard", post(router_guard))
+        .route("/api/audit", get(audit));
+    if intake_on {
+        guarded = guarded.route("/api/intake", post(intake_route));
+    }
+    let guarded = guarded
         .layer(from_fn_with_state(cfg.body_limit, http::body_cap))
         .layer(from_fn_with_state(limiter, http::rate_limit))
         .layer(from_fn_with_state(
@@ -56,7 +74,7 @@ pub fn app<S: AuditStore>(cfg: &Config, store: S, clock: Clock) -> Router {
         .layer(DefaultBodyLimit::disable());
 
     Router::new()
-        .route("/api/healthz", any(healthz::<S>))
+        .route("/api/healthz", any(healthz))
         .merge(guarded)
         .method_not_allowed_fallback(not_found)
         .fallback(not_found)
@@ -65,11 +83,16 @@ pub fn app<S: AuditStore>(cfg: &Config, store: S, clock: Clock) -> Router {
         .with_state(ctx)
 }
 
+async fn intake_route(State(c): SharedCtx, headers: HeaderMap, body: Bytes) -> Response {
+    let route = c.intake.as_ref().expect("route is mounted only with intake");
+    route.handle(&headers, &body, (c.clock)()).await
+}
+
 async fn not_found() -> Response {
     NOT_FOUND.into_response()
 }
 
-async fn healthz<S: AuditStore>(State(c): SharedCtx<S>) -> Response {
+async fn healthz(State(c): SharedCtx) -> Response {
     json_response(
         StatusCode::OK,
         &json!({ "ok": true, "service": "lanner", "time": http::iso((c.clock)()) }),
@@ -77,14 +100,13 @@ async fn healthz<S: AuditStore>(State(c): SharedCtx<S>) -> Response {
 }
 
 /// Worker order: parse JSON ("invalid JSON"), run the policy ("invalid input"), audit, reply.
-async fn run_policy<S, I>(
-    c: &Ctx<S>,
+async fn run_policy<I>(
+    c: &Ctx,
     kind: &str,
     body: &Bytes,
     f: impl FnOnce(&I) -> Value,
 ) -> Response
 where
-    S: AuditStore,
     I: DeserializeOwned,
 {
     let input: Value = match serde_json::from_slice(body) {
@@ -99,7 +121,7 @@ where
     json_response(StatusCode::OK, &output)
 }
 
-async fn decide<S: AuditStore>(State(c): SharedCtx<S>, body: Bytes) -> Response {
+async fn decide(State(c): SharedCtx, body: Bytes) -> Response {
     run_policy(&c, "decide", &body, |i: &DecideInput| {
         to_value(&lanner_policy::decide(i))
     })
@@ -114,7 +136,7 @@ enum Guard {
     Err { ok: bool, error: RouterError },
 }
 
-async fn router_guard<S: AuditStore>(State(c): SharedCtx<S>, body: Bytes) -> Response {
+async fn router_guard(State(c): SharedCtx, body: Bytes) -> Response {
     run_policy(&c, "router-guard", &body, |i: &RouterInput| {
         to_value(&match lanner_policy::router_guard(i) {
             Ok(()) => Guard::Ok { ok: true },
@@ -176,7 +198,7 @@ fn js_number(s: &str) -> f64 {
     }
 }
 
-async fn audit<S: AuditStore>(State(c): SharedCtx<S>, RawQuery(raw): RawQuery) -> Response {
+async fn audit(State(c): SharedCtx, RawQuery(raw): RawQuery) -> Response {
     let raw = raw.unwrap_or_default();
     let limit = form_urlencoded::parse(raw.as_bytes())
         .find(|(k, _)| k == "limit")
@@ -188,7 +210,7 @@ async fn audit<S: AuditStore>(State(c): SharedCtx<S>, RawQuery(raw): RawQuery) -
     match c.audit.recent(limit).await {
         Ok(rows) => json_response(
             StatusCode::OK,
-            &json!({ "rows": rows.iter().map(|r| r.to_json()).collect::<Vec<_>>() }),
+            &json!({ "rows": rows.iter().map(crate::audit::row_json).collect::<Vec<_>>() }),
         ),
         Err(_) => http::INTERNAL.into_response(),
     }

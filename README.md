@@ -72,7 +72,7 @@ flowchart LR
 | `lanner-agent` | One agent pass: read the chain, record outside payments, re-judge, dry-run, pay; the agent signer signs only `pay` and its own identity registration |
 | `lanner-intake` | The `/api/intake` model step: Groq first, one Gemini retry, typed status mapping |
 
-`cargo test --workspace` passes 309+ tests.
+`cargo test --workspace` passes 312 tests.
 
 | `docs/` | Architecture, threat model, deploy guide, audit scope, demo script |
 

@@ -1,5 +1,5 @@
 use lanner_pq::*;
-use ml_dsa::{signature::Keypair, EncodedVerifyingKey, KeyGen, MlDsa65};
+use ml_dsa::{EncodedVerifyingKey, MlDsa65};
 use proptest::prelude::*;
 
 fn addr(b: u8) -> lanner_types::Address {
@@ -56,21 +56,21 @@ fn known_answer_fixed_seed_gives_fixed_public_key() {
     let (_, again) = SigningKey::from_seed(&Seed(SEED));
     assert_eq!(pk, again);
 }
-const KAT_PK_KECCAK: &str = include_str!("kat_pk_keccak.txt");
+const KAT_PK_KECCAK: &str = "be210bfd8691cea81a1f3960179ba192743fa6b40eb9052fce6038472d762282";
 
 #[test]
 fn cross_implementation_public_key_matches_rustcrypto_ml_dsa() {
     let (_, pk) = SigningKey::from_seed(&Seed(SEED));
-    let theirs = MlDsa65::from_seed(&SEED.into());
-    assert_eq!(theirs.verifying_key().encode().as_slice(), &pk.0[..]);
+    let theirs = ml_dsa::SigningKey::<MlDsa65>::from_seed(&SEED.into());
+    assert_eq!(theirs.expanded_key().verifying_key().encode().as_slice(), &pk.0[..]);
 }
 
 #[test]
 fn cross_implementation_signatures_are_identical_and_verify_both_ways() {
     let p = proof();
     let msg = p.statement.to_bytes();
-    let theirs = MlDsa65::from_seed(&SEED.into());
-    let their_sig = theirs.signing_key().sign_deterministic(&msg, b"").unwrap();
+    let theirs = ml_dsa::SigningKey::<MlDsa65>::from_seed(&SEED.into());
+    let their_sig = theirs.expanded_key().sign_deterministic(&msg, b"").unwrap();
     assert_eq!(their_sig.encode().as_slice(), &p.signature.0[..]);
     let vk = ml_dsa::VerifyingKey::<MlDsa65>::decode(&EncodedVerifyingKey::<MlDsa65>::try_from(&p.public_key.0[..]).unwrap());
     assert!(vk.verify_with_context(&msg, b"", &ml_dsa::Signature::<MlDsa65>::decode(&their_sig.encode()).unwrap()));

@@ -6,13 +6,7 @@ pub struct IdTooLong;
 /// Consensus-critical: the bytes32 key the router marks paid. UTF-8 bytes of the id, right-padded
 /// with zeros. Ids over 32 bytes are rejected, never truncated.
 pub fn to_invoice_ref(id: &str) -> Result<InvoiceRef, IdTooLong> {
-    let b = id.as_bytes();
-    if b.len() > 32 {
-        return Err(IdTooLong);
-    }
-    let mut r = [0u8; 32];
-    r[..b.len()].copy_from_slice(b);
-    Ok(InvoiceRef(r))
+    InvoiceRef::from_id(id).ok_or(IdTooLong)
 }
 
 /// Inverse of `to_invoice_ref`: trailing zero bytes dropped, invalid UTF-8 replaced with U+FFFD.

@@ -7,6 +7,7 @@ pub enum ParseError {
     Address,
     Hex,
     InvoiceRef,
+    TxHash,
     Amount,
 }
 
@@ -16,6 +17,7 @@ impl fmt::Display for ParseError {
             ParseError::Address => "an address (0x + 40 hex digits)",
             ParseError::Hex => "hex (0x + hex digits)",
             ParseError::InvoiceRef => "an invoice ref (0x + 64 hex digits)",
+            ParseError::TxHash => "a transaction hash (0x + 64 hex digits)",
             ParseError::Amount => "an amount (a decimal string of base units)",
         };
         write!(f, "expected {what}")
@@ -69,10 +71,12 @@ macro_rules! string_serde {
 }
 
 /// A 20-byte account. Parses any hex case; displays EIP-55 checksummed. Equality is on bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct Address(pub [u8; 20]);
 
 impl Address {
+    pub const ZERO: Address = Address([0; 20]);
+
     pub fn to_lower_hex(&self) -> String {
         lower_hex(&self.0)
     }
@@ -130,8 +134,19 @@ impl fmt::Display for Hex {
 string_serde!(Hex);
 
 /// The bytes32 key the contracts use for an invoice. JSON: `0x` + 64 lower-case hex digits.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct InvoiceRef(pub [u8; 32]);
+
+impl InvoiceRef {
+    /// `toInvoiceRef`: the id's UTF-8 bytes, right-padded with zeros to 32. `None` past 32 bytes:
+    /// a longer id has no on-chain key, so it is refused rather than truncated.
+    pub fn from_id(id: &str) -> Option<InvoiceRef> {
+        let b = id.as_bytes();
+        let mut out = [0u8; 32];
+        out.get_mut(..b.len())?.copy_from_slice(b);
+        Some(InvoiceRef(out))
+    }
+}
 
 impl std::str::FromStr for InvoiceRef {
     type Err = ParseError;
@@ -146,3 +161,27 @@ impl fmt::Display for InvoiceRef {
     }
 }
 string_serde!(InvoiceRef);
+
+/// A 32-byte transaction hash. JSON: `0x` + 64 lower-case hex digits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
+pub struct TxHash(pub [u8; 32]);
+
+impl std::str::FromStr for TxHash {
+    type Err = ParseError;
+    fn from_str(s: &str) -> Result<Self, ParseError> {
+        parse_fixed(s).map(TxHash).ok_or(ParseError::TxHash)
+    }
+}
+
+impl fmt::Display for TxHash {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&lower_hex(&self.0))
+    }
+}
+string_serde!(TxHash);
+
+impl From<TxHash> for Hex {
+    fn from(h: TxHash) -> Hex {
+        Hex(lower_hex(&h.0))
+    }
+}

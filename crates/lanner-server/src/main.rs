@@ -1,4 +1,5 @@
-use lanner_server::audit::MemoryAuditStore;
+use std::sync::Arc;
+use lanner_server::audit::SqliteStore;
 use lanner_server::config::Config;
 use lanner_server::{routes, system_clock};
 
@@ -11,7 +12,25 @@ async fn main() {
             std::process::exit(2);
         }
     };
-    let app = routes::app(&cfg, MemoryAuditStore::default(), system_clock());
+    let clock = system_clock();
+    let intake = match lanner_server::intake::from_env(clock.clone()) {
+        Ok(i) => i,
+        Err(e) => {
+            eprintln!("lanner-server: {e}");
+            std::process::exit(2);
+        }
+    };
+    println!("{}", serde_json::json!({ "event": "intake", "enabled": intake.is_some() }));
+    let store = match &cfg.db {
+        Some(path) => SqliteStore::open(path),
+        None => SqliteStore::open_in_memory(),
+    };
+    let store = Arc::new(store.unwrap_or_else(|e| {
+        eprintln!("lanner-server: cannot open the database: {e}");
+        std::process::exit(1);
+    }));
+    println!("{}", serde_json::json!({ "event": "store", "db": cfg.db.as_deref().unwrap_or(":memory:") }));
+    let app = routes::app_with_intake(&cfg, store, clock, intake);
     let listener = match tokio::net::TcpListener::bind(cfg.bind).await {
         Ok(l) => l,
         Err(e) => {
