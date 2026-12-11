@@ -1,0 +1,27 @@
+# Lanner on Cloudflare (menamber25 account: 1b4bfa61b77648c5bb6ad2dfc6f29b69)
+# Worker `lanner` -> https://lanner.nora-gh.workers.dev
+# No custom domain: this account has no zones; workers.dev is the route.
+name = "lanner"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Static UI: Vite build output. Upload with the assets deploy step
+# (docs/cloudflare.md) — `wrangler deploy` or the Workers API assets flow.
+[assets]
+directory = "../frontend/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lanner"
+database_id = "bb111dff-6742-4916-a1b0-9b2fa727fd3e"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lanner-media"
+
+# Secrets (set via API, never in this file):
+#   SESSION_SECRET, ANTHROPIC_API_KEY (intake only)
+# Never set here: AGENT_PRIVATE_KEY — the Worker never signs.
