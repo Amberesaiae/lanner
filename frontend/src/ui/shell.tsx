@@ -148,6 +148,20 @@ export function Rail() {
     ...(paid?.paid ? [{ group: 'Public', items: [[`/receipt/${paid.paid.txHash}`, `Receipt: ${paid.id}`] as [string, string]] }] : []),
   ];
   void invoiceById;
+  // Presenter controls are for whoever records or demos: open with ?presenter=1 (remembered), close with ?presenter=0.
+  const q = new URLSearchParams(window.location.search).get('presenter');
+  if (q === '1') localStorage.setItem('lanner.presenter', '1');
+  if (q === '0') localStorage.removeItem('lanner.presenter');
+  const presenter = localStorage.getItem('lanner.presenter') === '1';
+  if (!presenter) {
+    return (
+      <aside className="rail rail-min">
+        <h1>Lanner</h1>
+        <p>{demo ? 'Try it: every screen works. Nothing here moves real money.' : `Connected to ${app.services.config.network.name}.`}</p>
+        <p className="rail-live">Contracts are live and verified on Aevum testnet. <Link to="/contracts" style={{ textDecoration: 'underline' }}>See them</Link></p>
+      </aside>
+    );
+  }
   return (
     <aside className="rail">
       <h1>Lanner</h1>

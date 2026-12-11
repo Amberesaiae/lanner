@@ -88,3 +88,5 @@ Each shot holds still about 1 second before and after every click, so the voiceo
 | 12 | 2:35–2:45 | Back to light Home | vault card + mascot, end on still frame 3 s |
 
 Setup: Chrome, window 430×932 (or device toolbar "iPhone 14 Pro"), zoom 100%, 60 fps, hide bookmarks and extensions, clear localStorage before take 1 so the demo starts fresh. Shots 8–10 need the latest branch deployed (or a local `npx vite` build).
+
+Presenter controls (scenario picker, time travel, screen jumps) are hidden by default. Open `?presenter=1` once to show them (remembered), `?presenter=0` to hide. Use them off-camera to reach the "held invoice" state; keep the video on the clean phone view.
