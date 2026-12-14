@@ -1,7 +1,7 @@
 import type { ChainView } from '../state/app';
 
 export interface Notice {
-  id: 'agent-gas' | 'paused' | 'no-limits' | 'expired' | 'expiring' | 'allowance' | 'balance';
+  id: 'agent-gas' | 'agent-elsewhere' | 'paused' | 'no-limits' | 'expired' | 'expiring' | 'allowance' | 'balance';
   tone: 'hold' | 'info';
   title: string;
   body: string;
@@ -26,6 +26,9 @@ export function deriveNotices(v: ChainView | null, fmt: { amount(u: bigint): str
   if (!v.intent) {
     out.push({ id: 'no-limits', tone: 'hold', title: 'Your agent has no limits', body: 'Sign spending limits so it can pay routine invoices.', action: act });
     return out;
+  }
+  if (!v.agentHere) {
+    out.push({ id: 'agent-elsewhere', tone: 'hold', title: 'Your agent is not in this browser', body: 'The authorised agent key lives elsewhere, so payments wait. Open the agent screen to sign limits for this browser’s agent.', action: act });
   }
   if (v.agentGas !== null && o.agentGasMin != null && v.agentGas < o.agentGasMin) {
     out.push({ id: 'agent-gas', tone: 'hold', title: 'Your agent is out of gas', body: `It has ${ether(v.agentGas)} ${o.nativeSymbol ?? ''} for fees, so payments wait for you. Top it up from the agent screen.`.replace(' ,', ','), action: { label: 'Top up', to: '/agent' } });

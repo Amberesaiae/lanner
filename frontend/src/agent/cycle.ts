@@ -68,9 +68,13 @@ export async function readView(d: CycleDeps, s: Snapshot): Promise<ChainView | n
   const [chainNow, balance, allowance, intent, paused, spentToday, recoveryDelayMs] = await Promise.all([
     chain.now(), chain.balanceOf(owner), chain.allowanceOf(owner), chain.intentOf(owner), chain.isPaused(owner), chain.spentToday(owner), chain.recoveryDelayMs(),
   ]);
-  const agentId = s.agentAddress ? await chain.agentIdOf(s.agentAddress) : null;
-  const agentHere = !!agent && !!s.agentAddress && sameAddress(agent.account(), s.agentAddress);
-  const agentGas = agentHere && d.gasMin !== null ? await chain.nativeBalanceOf(s.agentAddress!) : null;
+  // The authorised agent is on-chain in the intent; the snapshot copy can be lost
+  // (storage cleared, new sign-in) while this browser still holds the agent key.
+  // Trust the chain, or the agent silently never runs again.
+  const authorisedAgent = intent?.agent ?? s.agentAddress;
+  const agentId = authorisedAgent ? await chain.agentIdOf(authorisedAgent) : null;
+  const agentHere = !!agent && !!authorisedAgent && sameAddress(agent.account(), authorisedAgent);
+  const agentGas = agentHere && d.gasMin !== null ? await chain.nativeBalanceOf(authorisedAgent!) : null;
   const entries = await Promise.all(identities.map(async (a) => {
     const addr = s.invoices.find((i) => i.payee?.toLowerCase() === a)!.payee!;
     const [c, approved] = await Promise.all([chain.payee(addr), chain.isApprovedPayee(owner, addr)]);

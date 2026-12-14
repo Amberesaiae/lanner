@@ -12,7 +12,7 @@
 // on "total" followed by a long run of spaces. The 20,000-character cap below is kept unchanged; it
 // bounds but does not remove that cost. Fix it in TS and Rust together, not here.
 
-import { readCookie, verifySession, type SessionEnv } from "./intake-session";
+import { readCookie, verifySession, type SessionEnv } from "./intake-session.js";
 
 export interface IntakeEnv extends SessionEnv {
   GROQ_API_KEY?: string;
@@ -22,6 +22,7 @@ export interface IntakeEnv extends SessionEnv {
   GEMINI_MODEL?: string;
   GEMINI_BASE_URL?: string;
   INTAKE_PER_MIN?: string;
+  INTAKE_ANON_PER_MIN?: string;
 }
 
 export const INTAKE_ROUTE = "/api/intake";
@@ -302,14 +303,26 @@ async function extractDraft(text: unknown, env: IntakeEnv): Promise<DraftOut> {
   throw new HttpError(...FAIL.service);
 }
 
-/** POST /api/intake. Never throws: every failure becomes the same JSON error the Vercel route sends. */
+/**
+ * POST /api/intake. Never throws: every failure becomes the same JSON error the Vercel route sends.
+ *
+ * Open to everyone, signed in or not: the Worker mints no sessions (there is no auth route here),
+ * so requiring one made intake unreachable for every user of the live app — demo and real-wallet
+ * alike. A signed-in caller is rate-limited per address; anyone else per IP, tighter
+ * (INTAKE_ANON_PER_MIN, default 5). The model only extracts a draft; it can never move money,
+ * and the browser merges the draft under its own rules (flags are never removed).
+ */
 export async function handleIntake(request: Request, env: IntakeEnv): Promise<Response> {
   try {
     const origin = request.headers.get("origin");
     if (origin && origin !== new URL(request.url).origin) throw new HttpError(403, "Cross-site request refused.");
-    const s = await verifySession(readCookie(request.headers.get("cookie")), env);
-    if (!s) throw new HttpError(401, "Sign in first.");
-    rateLimit(`intake:${s.address}`, Number(env.INTAKE_PER_MIN ?? 10), 60_000);
+    const s = env.SESSION_SECRET ? await verifySession(readCookie(request.headers.get("cookie")), env).catch(() => null) : null;
+    if (s) {
+      rateLimit(`intake:${s.address}`, Number(env.INTAKE_PER_MIN ?? 10), 60_000);
+    } else {
+      const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+      rateLimit(`intake-ip:${ip}`, Number(env.INTAKE_ANON_PER_MIN ?? 5), 60_000);
+    }
     if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) throw new HttpError(503, "Email reading by model is not configured on this deployment.");
     const body = await readJson<{ text?: unknown }>(request, INTAKE_MAX_BYTES);
     return json(await extractDraft(body.text, env));

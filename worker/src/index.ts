@@ -1,5 +1,7 @@
 // Lanner Worker (menamber25 Cloudflare account).
 // - Serves the Vite SPA from Static Assets (ASSETS binding) with SPA fallback.
+// - POST /api/intake        -> model reads a pasted invoice email (Groq, then Gemini; see intake.ts)
+// - GET  /api/agent/status  -> which agent pieces are live here (names/booleans only, never secrets)
 // - POST /api/decide        -> deterministic policy decision (see policy.ts)
 // - POST /api/router-guard  -> on-chain router guard mirror (read-only check)
 // - GET  /api/audit?limit=  -> recent audit-log rows (hash-chained)
@@ -9,6 +11,7 @@
 // (ConnectKit/wallet); this Worker never signs and never holds AGENT_PRIVATE_KEY.
 
 import { decide, routerGuard, type DecideInput, type RouterInput } from "./policy.js";
+import { handleIntake, INTAKE_ROUTE, type IntakeEnv } from "./intake.js";
 
 // Minimal Workers runtime shapes (no @cloudflare/workers-types dependency).
 interface D1Prepared {
@@ -28,7 +31,7 @@ interface R2Bucket {
   put(key: string, value: unknown): Promise<unknown>;
 }
 
-interface Env {
+interface Env extends IntakeEnv {
   DB: D1Database;
   MEDIA: R2Bucket;
   ASSETS: Fetcher;
@@ -64,6 +67,24 @@ export default {
 
     if (url.pathname === "/api/healthz") {
       return json({ ok: true, service: "lanner", time: new Date().toISOString() });
+    }
+
+    if (url.pathname === INTAKE_ROUTE && request.method === "POST") {
+      return handleIntake(request, env);
+    }
+
+    if (url.pathname === "/api/agent/status" && request.method === "GET") {
+      // Plain state for the agent screen: what runs where. The paying agent is
+      // the browser key the owner authorised on-chain; this Worker never signs.
+      return json({
+        ok: true,
+        payingAgent: "browser",
+        serverAgent: false,
+        intake: {
+          configured: Boolean(env.GROQ_API_KEY || env.GEMINI_API_KEY),
+          providers: [env.GROQ_API_KEY ? "groq" : null, env.GEMINI_API_KEY ? "gemini" : null].filter(Boolean),
+        },
+      });
     }
 
     if (url.pathname === "/api/decide" && request.method === "POST") {

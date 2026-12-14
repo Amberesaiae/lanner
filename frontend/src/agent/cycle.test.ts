@@ -37,3 +37,19 @@ describe('readView history (B4)', () => {
     expect(reads).toBe(1);
   });
 });
+
+describe('agentHere from the on-chain intent', () => {
+  it('still runs when the snapshot lost agentAddress but this browser holds the authorised key', async () => {
+    const ledger = new SimulatedLedger();
+    const base = new DemoChain({ ledger, network: { chainId: 1, name: 't', nativeSymbol: 'X' }, token: { address: deriveAddress('t'), symbol: 'T', decimals: 6 }, latencyMs: 0 });
+    const [owner, agentAddr] = ['owner2', 'agent2'].map(deriveAddress) as [`0x${string}`, `0x${string}`];
+    ledger.mint(owner, U(1000));
+    ledger.approve(owner, U(1000));
+    ledger.setIntent(owner, { agent: agentAddr, maxPerInvoice: U(100), maxPerDay: U(500), expiry: ledger.now() + 86_400_000 });
+    const agent = base.actAs(agentAddr);
+    await agent.connect({ as: agentAddr });
+    const s: Snapshot = { version: 2, owner, businessName: 'B', agentAddress: null, invoices: [] };
+    const v = await readView({ chain: base.actAs(owner), agent, recentChangeMs: 72 * 3_600_000, gasMin: null }, s);
+    expect(v!.agentHere).toBe(true);
+  });
+});

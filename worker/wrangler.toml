@@ -23,5 +23,6 @@ binding = "MEDIA"
 bucket_name = "lanner-media"
 
 # Secrets (set via API, never in this file):
-#   SESSION_SECRET, ANTHROPIC_API_KEY (intake only)
+#   SESSION_SECRET, GROQ_API_KEY, GEMINI_API_KEY (intake: Groq first, Gemini fallback)
+# Optional vars: GROQ_MODEL, GEMINI_MODEL, INTAKE_PER_MIN, INTAKE_ANON_PER_MIN
 # Never set here: AGENT_PRIVATE_KEY — the Worker never signs.

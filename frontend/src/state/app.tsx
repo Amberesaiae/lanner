@@ -247,7 +247,7 @@ export function AppProvider({ services, children }: { services: Services; childr
         return after(agent.registerAgent(`agent://lanner/payables/${snap.current.owner}`));
       },
       async fundAgent() {
-        const to = snap.current.agentAddress;
+        const to = snap.current.agentAddress ?? (snap.current.owner ? (await chain.intentOf(snap.current.owner))?.agent : null);
         if (!to || !services.agentGas) throw new Unsupported('Topping up the agent from here');
         await asOwner();
         return after(chain.sendNative(to, services.agentGas.topUp));

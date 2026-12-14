@@ -165,7 +165,9 @@ export function parseConfig(env: Env): AppConfig {
     },
     rules: { recentChangeMs: num('VITE_RECENT_CHANGE_HOURS', DEFAULTS.recentChangeHours, 0) * 3_600_000 },
     agentMode,
-    intakeApi: get('VITE_INTAKE_API') ?? null,
+    // Default on: the deployed Worker routes /api/intake (Groq/Gemini keys are server-side).
+    // Set VITE_INTAKE_API=off for rules-only, or to another URL. Failure falls back to rules.
+    intakeApi: get('VITE_INTAKE_API') === 'off' ? null : (get('VITE_INTAKE_API') ?? '/api/intake'),
     dataStore: get('VITE_DATA_STORE') === 'remote' ? 'remote' : 'local',
     walletUi,
     walletConnectProjectId: get('VITE_WALLETCONNECT_PROJECT_ID') ?? null,

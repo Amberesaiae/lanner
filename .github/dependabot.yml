@@ -1,0 +1,36 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /frontend
+      - /worker/test/intake-deps
+      - /worker/test/intake-deps/ref
+      - /crates/lanner-server/parity
+      - /parity/workerd-smoke
+      - /crates/lanner-auth/tests/ref
+      - /crates/lanner-chain/parity
+      - /crates/lanner-domain/parity
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-dependencies:
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo-dependencies:
+        patterns:
+          - "*"

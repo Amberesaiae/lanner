@@ -97,3 +97,14 @@ describe('scenarios', () => {
     expect(l).toMatch(/^0x[0-9a-fA-F]{40}$/);
   });
 });
+
+describe('demo agent acts on open', () => {
+  it('busy: a routine invoice inside the limits is queued for the agent, holds stay held', async () => {
+    const svc = await createServices(cfg({ VITE_DEMO_SCENARIO: 'busy' }), { storage: new MemStorage(), search: '' });
+    const snap = await svc.repo.load();
+    const ready = snap.invoices.filter((i) => i.status === 'ready');
+    expect(ready).toHaveLength(1);
+    expect(ready[0]!.amount).toBeLessThan(1_000_000_000n); // under the 1,000 per-invoice cap
+    expect(snap.invoices.filter((i) => i.status === 'held').length).toBeGreaterThanOrEqual(5);
+  });
+});

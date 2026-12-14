@@ -76,7 +76,7 @@ The full diagram, component table, payment sequence and what runs where are in [
 | `contracts/` | `PayeeRegistry`, `LannerRouter`, `IdentityRegistry` (ERC-8004-style), plus `PayeeProofs` (ML-DSA-65 anchor) and `LannerRouterV2` (`payTo`), both not deployed yet; Foundry tests (25, including attack tests). EVM target `paris` |
 | `deployments/44005.json` | The one record of the network and the deployed addresses. Scripts read it |
 | `frontend/` | The app (React, TypeScript, viem, wagmi). Demo mode on a simulated ledger, or chain mode on the deployed contracts |
-| `worker/` | The Cloudflare Worker behind the live demo: static app, policy API (`policy.ts`, parity-tested against `lanner-policy`; a `lanner-policy-wasm` drop-in is built), D1 audit log. An intake handler is ported but not routed yet |
+| `worker/` | The Cloudflare Worker behind the live demo: static app, policy API (`policy.ts`, parity-tested against `lanner-policy`; a `lanner-policy-wasm` drop-in is built), D1 audit log, `POST /api/intake` (Groq first, Gemini fallback; open to everyone, rate-limited) and `GET /api/agent/status`. The paying agent is the browser key each owner authorises on-chain; the Worker never signs |
 | `crates/` | The Rust engine: wire types, hold rules, chain adapter, sign-in, storage, intake, post-quantum payee confirmation, Axum server |
 | `scripts/aevum-proof.sh` | Reruns the on-chain flows below and records every transaction |
 | `docs/` | Architecture, threat model, privacy note, deploy guide, audit scope, demo script, [roadmap and business](docs/business.md) |

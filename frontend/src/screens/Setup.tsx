@@ -49,11 +49,11 @@ export function Setup() {
           },
           {
             title: 'Choose your agent', n: 2, state: step > 2 ? 'done' : step === 2 ? 'now' : 'todo',
-            sub: step === 2 ? 'The wallet your payables agent signs with. It can pay inside your limits, and nothing else.' : step > 2 ? agent : undefined,
+            sub: step === 2 ? (services.demo ? 'The wallet your payables agent signs with. It can pay inside your limits, and nothing else.' : 'Your agent wallet was made for you in this browser. It can pay inside your limits, and nothing else. After you sign, it needs a little tQDAY for fees — free from faucet.qday.info, or top it up from your wallet on the agent screen.') : step > 2 ? agent : undefined,
             extra: step === 2 && (
               <div style={{ marginTop: 12 }}>
                 <Field id="agent" label="Agent wallet" className="mono-in" placeholder="0x…" value={agent} onChange={(e) => setAgent(e.target.value.trim())} readOnly={!!demoAgent}
-                  hint={agent && !agentOk ? 'That isn’t a valid address.' : demoAgent ? 'A built-in demo agent.' : undefined} />
+                  hint={agent && !agentOk ? 'That isn’t a valid address.' : services.demo ? 'A built-in demo agent.' : demoAgent ? 'Made for you in this browser. It can only pay inside the limits you sign next.' : undefined} />
               </div>
             ),
           },

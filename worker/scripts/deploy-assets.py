@@ -18,7 +18,7 @@ ACCT = "1b4bfa61b77648c5bb6ad2dfc6f29b69"
 BASE = "https://api.cloudflare.com/client/v4"
 # Repo layout: this script lives at worker/scripts/deploy-assets.py.
 # DIST: Vite build output (run `npm --prefix frontend run build` first).
-# WORKER_DIST: type-stripped modules of worker/src/*.ts (index.js + policy.js).
+# WORKER_DIST: type-stripped modules of worker/src/*.ts (index.js + policy.js + intake.js + intake-session.js).
 # Both overridable via env for one-off runs.
 _HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.environ.get("LANNER_DIST") or os.path.normpath(os.path.join(_HERE, "..", "..", "frontend", "dist"))
@@ -95,6 +95,12 @@ with open(os.path.join(WORKER_DIST, "index.js"), "rb") as f:
     index_js = f.read()
 with open(os.path.join(WORKER_DIST, "policy.js"), "rb") as f:
     policy_js = f.read()
+extra_modules = {}
+for _name in ("intake.js", "intake-session.js"):
+    _path = os.path.join(WORKER_DIST, _name)
+    if os.path.exists(_path):
+        with open(_path, "rb") as f:
+            extra_modules[_name] = f.read()
 metadata = {
     "main_module": "index.js",
     "compatibility_date": "2026-12-01",
@@ -118,6 +124,8 @@ def field(name, content, filename=None, ctype="application/octet-stream"):
 field("metadata", json.dumps(metadata).encode(), ctype="application/json")
 field("index.js", index_js, filename="index.js", ctype="application/javascript+module")
 field("policy.js", policy_js, filename="policy.js", ctype="application/javascript+module")
+for _name, _content in extra_modules.items():
+    field(_name, _content, filename=_name, ctype="application/javascript+module")
 body = b"".join(parts) + f"--{boundary}--\r\n".encode()
 req = urllib.request.Request(f"{BASE}/accounts/{ACCT}/workers/scripts/lanner", data=body, method="PUT")
 req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")

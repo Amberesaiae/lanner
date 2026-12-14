@@ -10,6 +10,8 @@ import { copyText, useTask } from '../lib/hooks';
 import { parseAmount } from '../domain/amounts';
 import { describeError } from '../domain/errors';
 import { short } from '../domain/format';
+import { FLAG_COPY, mergeDrafts, parseEmail, type IntakeDraft } from '../domain/intake';
+import { extractWithModel } from '../adapters/intake/model';
 import type { Address } from '../domain/types';
 
 const dateInput = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -21,6 +23,30 @@ export function RequestSheet({ onClose }: { onClose: () => void }) {
   const { busy, error, run } = useTask();
   const real = services.chain.kind === 'viem';
   const [f, setF] = useState({ payee: '', address: '', claimed: '', amount: '', memo: '', due: dateInput(now + 7 * 86_400_000) });
+  const [email, setEmail] = useState('');
+  const [reading, setReading] = useState(false);
+  const [draft, setDraft] = useState<IntakeDraft | null>(null);
+  // Paste a supplier email: rules read it in the browser, and the model endpoint
+  // (/api/intake, Groq/Gemini server-side) fills gaps. The draft only prefills this
+  // form — a wallet in the email becomes a claim to compare, never a destination.
+  const readEmail = async () => {
+    if (email.trim().length < 12 || reading) return;
+    setReading(true);
+    try {
+      const rules = parseEmail(email);
+      const model = services.config.intakeApi ? await extractWithModel(services.config.intakeApi, email) : null;
+      const d = mergeDrafts(email, rules, model);
+      setDraft(d);
+      setF((cur) => ({
+        ...cur,
+        payee: d.payeeName ?? cur.payee,
+        amount: d.amount ?? cur.amount,
+        memo: d.memo ?? (d.invoiceNumber ? `Invoice ${d.invoiceNumber}` : cur.memo),
+        claimed: d.claimedWallet ?? cur.claimed,
+        due: d.dueAt && d.dueAt > now ? dateInput(d.dueAt) : cur.due,
+      }));
+    } finally { setReading(false); }
+  };
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const amount = parseAmount(f.amount, token.decimals);
   const addrOk = f.address === '' ? !real : isAddress(f.address);
@@ -42,6 +68,24 @@ export function RequestSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Request an invoice" onClose={onClose}>
       <form className="stack" style={{ marginTop: 16 }} onSubmit={submit}>
+        <div>
+          <label htmlFor="rq-email" className="t-lbl">Paste a supplier email (optional)</label>
+          <textarea id="rq-email" value={email} onChange={(e) => setEmail(e.target.value)} rows={4} placeholder="Paste the invoice email here and Lanner fills the form. Nothing in an email can change where money goes."
+            style={{ width: '100%', marginTop: 6, border: '1.5px solid var(--line-strong)', borderRadius: 12, padding: '10px 12px', font: '500 14px/1.45 var(--f-app)', background: 'var(--paper)', color: 'var(--ink)', resize: 'vertical' }} />
+          <div style={{ marginTop: 8 }}>
+            <Button type="button" variant="sand" size="md" disabled={email.trim().length < 12} loading={reading} onClick={readEmail}>Read the email</Button>
+          </div>
+          {draft && (
+            <div role="status" style={{ marginTop: 10 }}>
+              <p className="t-body" style={{ fontSize: 13, color: 'var(--fg2)' }}>
+                {draft.source === 'model' ? 'Read with the model’s help. Check every field before creating the link.' : 'Read by rules in your browser. Check every field before creating the link.'}
+              </p>
+              {draft.flags.map((fl) => (
+                <p key={fl} className="t-body" style={{ fontSize: 13, marginTop: 6 }}><b>{FLAG_COPY[fl].title}.</b> {FLAG_COPY[fl].body}</p>
+              ))}
+            </div>
+          )}
+        </div>
         <Field id="rq-payee" label="Payee" placeholder="Name on the invoice" value={f.payee} onChange={set('payee')} autoComplete="off" />
         <Field id="rq-amt" label={`Amount (${token.symbol})`} inputMode="decimal" placeholder="0.00" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.,]/g, '') })} hint={f.amount && !amount ? `Use up to ${token.decimals} decimals.` : undefined} />
         <Field id="rq-memo" label="What it’s for" value={f.memo} onChange={set('memo')} />

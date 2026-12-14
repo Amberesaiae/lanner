@@ -140,11 +140,13 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       b.at(c.now - 2 * H);
       b.held('northline', 'Freight, Nov', 860, 'wallet-mismatch', { claimedWallet: lookalike(payout('northline')), dueAt: c.now + 3 * D });
       b.invoice('efua', 'Brand refresh', 780, { payee: null, dueAt: c.now + 5 * D });
+      // Routine and inside the limits: the agent pays this one itself as soon as the app opens.
+      b.invoice('kwame', 'Print run — November', 260, { status: 'ready', dueAt: c.now + 2 * D });
       return b.finish({ onboarded: true });
     },
   },
   busy: {
-    id: 'busy', label: 'Busy week', description: 'Every kind of hold: new payee, over limit, recent wallet change, pending recovery.',
+    id: 'busy', label: 'Busy week', description: 'The agent pays a routine invoice as you watch, and holds the rest: new payee, over limit, recent wallet change, pending recovery.',
     build(c) {
       const b = onboardedBase(c);
       b.at(c.now - 28 * H); b.register('efua'); b.register('yaw'); b.register('abena');
@@ -158,6 +160,10 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       b.held('yaw', 'Podcast mix', 210, 'recent-change', { dueAt: c.now + 2 * D });
       b.held('abena', 'Uniforms', 380, 'recovery-pending', { dueAt: c.now + 4 * D });
       b.invoice('stella', 'Proofread', 180, { payee: null, dueAt: c.now + 7 * D });
+      // Routine and inside the limits: the agent pays this one itself as soon as the app opens,
+      // so a first-time visitor sees it act instead of only reading history. The holds above stay held.
+      b.at(c.now - 1 * H);
+      b.invoice('ama', 'Studio retainer — November', 240, { status: 'ready', dueAt: c.now + 2 * D });
       return b.finish({ onboarded: true });
     },
   },

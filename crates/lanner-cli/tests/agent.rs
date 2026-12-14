@@ -73,20 +73,42 @@ fn create(rpc: &str, name: &str, ctor: &[&str]) -> String {
     send(rpc, K0, &a)["contractAddress"].as_str().unwrap().to_owned()
 }
 
+
+/// Spawn Anvil on an OS-assigned port and read the port it actually bound.
+/// (Binding a probe listener, dropping it, then handing the port to Anvil races
+/// parallel tests: another Anvil can take the port, answer the readiness probe,
+/// then exit — the flake behind CI runs #7/#14/#18/#22.)
+fn spawn_anvil(extra: &[&str]) -> (Anvil, String) {
+    use std::io::{BufRead, BufReader};
+    let mut child = Command::new(tool("anvil"))
+        .args(["--port", "0"])
+        .args(extra)
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("anvil (Foundry) is required");
+    let stdout = child.stdout.take().unwrap();
+    let mut reader = BufReader::new(stdout);
+    let mut rpc = None;
+    let mut line = String::new();
+    for _ in 0..200 {
+        line.clear();
+        if reader.read_line(&mut line).unwrap_or(0) == 0 { break; }
+        if let Some(addr) = line.trim().strip_prefix("Listening on ") {
+            rpc = Some(format!("http://{}", addr.trim()));
+            break;
+        }
+    }
+    // Drain stdout so Anvil never blocks on a full pipe.
+    std::thread::spawn(move || { for _ in reader.lines() {} });
+    let rpc = rpc.expect("anvil did not report a listening address");
+    (Anvil(child), rpc)
+}
+
 impl Net {
     /// A fresh chain: owner funded and authorising the agent (5 per invoice, 20 a day), payee registered
     /// to A2 and approved, and one earlier payment by the owner (the agent only pays known payees).
     fn start(tag: &str) -> Net {
-        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
-        let child = Command::new(tool("anvil")).args(["--port", &port.to_string(), "--silent", "--hardfork", "shanghai"]).stdout(Stdio::null()).spawn().expect("anvil (Foundry) is required");
-        let anvil = Anvil(child);
-        for _ in 0..100 {
-            if std::net::TcpStream::connect(("127.0.0.1", port)).is_ok() {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(100));
-        }
-        let rpc = format!("http://127.0.0.1:{port}");
+        let (anvil, rpc) = spawn_anvil(&["--hardfork", "shanghai"]);
         let r = rpc.as_str();
         let token = create(r, "MockERC20", &[]);
         let registry = create(r, "PayeeRegistry", &[]);

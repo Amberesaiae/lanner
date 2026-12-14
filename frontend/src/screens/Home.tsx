@@ -49,7 +49,8 @@ export function Home() {
   const left = cap > view.spentToday ? cap - view.spentToday : 0n;
   const usedCells = cap > 0n ? Math.min(CELLS, Math.round(Number((view.spentToday * 10_000n) / cap) / 10_000 * CELLS)) : 0;
   const signedWallets = Object.values(view.payees).filter((p) => p?.chain.payoutWallet).length;
-  const status = !view.intent ? 'No agent limits' : view.paused ? 'Agent paused' : 'Agent active';
+  const gasLow = view.agentGas !== null && services.agentGas !== null && view.agentGas < services.agentGas.min;
+  const status = !view.intent ? 'No agent limits' : view.paused ? 'Agent paused' : view.chainNow > view.intent.expiry ? 'Limits expired' : gasLow ? 'Agent out of gas' : !view.agentHere ? 'Agent not here' : 'Agent active';
   const [whole, cents] = fmt.amount(view.balance).split('.');
   const closeSheet = () => { setSheet(null); if (params.has('sheet')) setParams({}, { replace: true }); };
   const pause = async () => {
@@ -68,7 +69,7 @@ export function Home() {
           <h1>{snapshot.businessName}</h1>
           {account && <button className="addr" aria-label={`Copy wallet address ${account}`} onClick={() => navigator.clipboard?.writeText(account).catch(() => undefined)}><Icon name="wallet" size={12} />{short(account)}</button>}
         </div>
-        <span className="net"><i className={view.intent && !view.paused ? 'on' : ''} />{status}</span>
+        <span className="net"><i className={status === 'Agent active' ? 'on' : ''} />{status}</span>
       </div>
 
       <div className="pad" style={{ marginTop: 18 }}>
@@ -119,7 +120,7 @@ export function Home() {
         <div className="aicard">
           <div className="aic-top">
             <span className="mascot"><img src="/art/lanner-falcon.png" alt="" /></span>
-            <div><b>Lanner AI {view.paused ? 'is paused' : needs.length ? `held ${needs.length} for you` : 'is on watch'}</b><small>{view.agentId !== null ? `ERC-8004 #${view.agentId}` : 'No identity yet'}{view.intent ? ` · up to ${fmt.whole(view.intent.maxPerInvoice)} per invoice` : ''}</small></div>
+            <div><b>Lanner AI {view.paused ? 'is paused' : gasLow ? 'is out of gas' : needs.length ? `held ${needs.length} for you` : 'is on watch'}</b><small>{view.agentId !== null ? `ERC-8004 #${view.agentId}` : 'No identity yet'}{view.intent ? ` · up to ${fmt.whole(view.intent.maxPerInvoice)} per invoice` : ''}</small></div>
           </div>
           {view.intent && <button className="aic-pause" onClick={pause}>{view.paused ? 'Resume Lanner AI' : 'Pause Lanner AI'}</button>}
         </div>

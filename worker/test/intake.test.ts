@@ -37,7 +37,7 @@ beforeEach(() => {
   geminiCalls = [];
   groqHang = false;
   gem = { kind: 'ok', out: draft };
-  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'log').mockImplementation(() => {}).mockClear();
   anthropicCalls = 0;
   model = { kind: 'ok', out: draft };
   vi.stubGlobal('fetch', async (input: any, init?: any) => {
@@ -112,16 +112,24 @@ describe('handleIntake', () => {
     expect(groqCalls).toHaveLength(0);
   });
 
-  it('bad, missing or expired session gives 401; cross-site origin gives 403', async () => {
-    expect((await handleIntake(req({}, JSON.stringify({ text: EMAIL })), env())).status).toBe(401);
-    expect((await handleIntake(req({ cookie: 'sp_session=abc.def' }, JSON.stringify({ text: EMAIL })), env())).status).toBe(401);
-    const forged = cookie().replace(/.$/, (ch) => (ch === 'A' ? 'B' : 'A'));
-    expect((await handleIntake(req({ cookie: forged }, JSON.stringify({ text: EMAIL })), env())).status).toBe(401);
-    expect((await handleIntake(req({ cookie: cookie(1) }, JSON.stringify({ text: EMAIL })), env())).status).toBe(401);
+  it('open to everyone: no, bad or expired session still reads the email; cross-site origin gives 403', async () => {
+    // The Worker mints no sessions, so requiring one made intake unreachable for
+    // every live user. Anonymous callers are rate-limited per IP instead.
+    const anon = { 'cf-connecting-ip': '203.0.113.7' };
+    expect((await handleIntake(req(anon, JSON.stringify({ text: EMAIL })), env())).status).toBe(200);
+    expect((await handleIntake(req({ ...anon, cookie: 'sp_session=abc.def' }, JSON.stringify({ text: EMAIL })), env())).status).toBe(200);
+    expect((await handleIntake(req({ ...anon, cookie: cookie(1) }, JSON.stringify({ text: EMAIL })), env())).status).toBe(200);
     const x = await snap(await handleIntake(req({ cookie: cookie(), origin: 'http://evil' }, JSON.stringify({ text: EMAIL })), env()));
     expect(x.status).toBe(403);
     expect(JSON.parse(x.body)).toEqual({ error: 'Cross-site request refused.' });
-    expect(groqCalls).toHaveLength(0);
+  });
+
+  it('rate limits anonymous callers per IP', async () => {
+    const e = env({ INTAKE_ANON_PER_MIN: '2' });
+    const h = { 'cf-connecting-ip': '203.0.113.99' };
+    const codes = [];
+    for (let i = 0; i < 3; i++) codes.push((await handleIntake(req(h, JSON.stringify({ text: EMAIL })), e)).status);
+    expect(codes).toEqual([200, 200, 429]);
   });
 
   it('oversize body is 413, text over 20,000 chars is 413, short text is 400', async () => {
@@ -271,9 +279,9 @@ describe('handleIntake', () => {
     });
   });
 
-  it('missing SESSION_SECRET gives 500 JSON instead of crashing', async () => {
-    const r = await snap(await handleIntake(req({ cookie: cookie() }, JSON.stringify({ text: EMAIL })), env({ SESSION_SECRET: undefined })));
-    expect(r).toMatchObject({ status: 500, body: '{"error":"Something went wrong. Nothing was changed."}' });
+  it('missing SESSION_SECRET still serves anonymous intake instead of crashing', async () => {
+    const r = await snap(await handleIntake(req({ 'cf-connecting-ip': '203.0.113.8' }, JSON.stringify({ text: EMAIL })), env({ SESSION_SECRET: undefined })));
+    expect(r.status).toBe(200);
   });
 
   it('rate limits per signed-in address', async () => {
@@ -285,14 +293,11 @@ describe('handleIntake', () => {
   });
 });
 
-describe('parity with the Vercel handler (same session, same mocked model output)', () => {
+describe('parity with the Vercel handler (same session, same mocked model output; sessionless cases diverge on purpose — intake is open to everyone here)', () => {
   const cases: { name: string; headers: (c: string) => Record<string, string>; body: string; model?: Model; noKey?: boolean }[] = [
     { name: 'happy', headers: (c) => ({ cookie: c }), body: JSON.stringify({ text: EMAIL }) },
     { name: 'happy with extra model keys', headers: (c) => ({ cookie: c }), body: JSON.stringify({ text: EMAIL }), model: { kind: 'ok', out: { ...draft, extra: 'drop me' } } },
     { name: 'null fields and flags', headers: (c) => ({ cookie: c }), body: JSON.stringify({ text: EMAIL }), model: { kind: 'ok', out: { payeeName: null, amount: null, wallet: '0x' + 'a'.repeat(40), invoiceNumber: null, memo: null, dueDate: '2026-12-31', flags: ['urgency', 'several-wallets'] } } },
-    { name: 'no session', headers: () => ({}), body: JSON.stringify({ text: EMAIL }) },
-    { name: 'bad session', headers: () => ({ cookie: 'sp_session=abc.def' }), body: JSON.stringify({ text: EMAIL }) },
-    { name: 'expired session', headers: (c) => ({ cookie: c }), body: JSON.stringify({ text: EMAIL }) },
     { name: 'cross-site', headers: (c) => ({ cookie: c, origin: 'http://evil' }), body: JSON.stringify({ text: EMAIL }) },
     { name: 'same origin', headers: (c) => ({ cookie: c, origin: 'http://localhost' }), body: JSON.stringify({ text: EMAIL }) },
     { name: 'oversize body', headers: (c) => ({ cookie: c }), body: JSON.stringify({ text: 'x'.repeat(100_000) }) },
