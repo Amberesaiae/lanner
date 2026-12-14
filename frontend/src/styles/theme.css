@@ -76,7 +76,7 @@
 /* Surfaces that are always yellow or photographic keep the light palette. */
 .sent, .welcome {
   --ink: #111111; --solid: #111111; --on-solid: #ffffff; --band: #111111; --on-band: #ffffff; --on-band-quiet: #f5d76e; --quiet: #55554f; --shadow: rgba(17, 17, 17, 0.25);
-  --paper: #ffffff; --line: #e6e6e1; --focus: #111111; --amber-ink: #7a5200; --deep: #3d3300;
+  --paper: #ffffff; --paper-2: #f3f3f0; --line: #e6e6e1; --focus: #111111; --amber-ink: #7a5200; --deep: #3d3300;
 }
 /* Legacy names kept as aliases so older markup follows the roles. */
 :root {

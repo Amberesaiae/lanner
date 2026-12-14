@@ -208,7 +208,7 @@ a { color: inherit; text-decoration: none; }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--paper); color: var(--ink); border-radius: 32px 32px 0 0; padding: 14px 20px calc(var(--safe-b) + 28px); max-height: 92%; overflow-y: auto; animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 0 auto 16px; }
 .sheet-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.x { width: 44px; height: 44px; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; color: var(--ink); flex: none; }
+.x { width: 44px; height: 44px; border-radius: 50%; background: var(--paper-2); border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); flex: none; }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 .toast { position: absolute; left: 20px; right: 20px; top: calc(var(--safe-t) + 14px); z-index: 40; background: var(--band); color: var(--on-band); border-radius: 18px; padding: 12px 16px; font: 600 14px/1.4 var(--f-app); display: flex; gap: 10px; align-items: center; animation: drop 0.25s; }
@@ -252,7 +252,7 @@ a { color: inherit; text-decoration: none; }
 /* Install action: absolute pill so appearing/disappearing never shifts layout. */
 .install-pwa { position: absolute; top: calc(var(--safe-t) + 92px); right: 16px; z-index: 5; display: flex; align-items: center; gap: 2px; background: #ffffff; color: #111; border-radius: 999px; padding: 4px 6px 4px 12px; box-shadow: 0 4px 16px rgba(0,0,0,.18); }
 .install-pwa-main { display: inline-flex; align-items: center; gap: 5px; font: 700 13px var(--f-app); color: #111; background: none; border: 0; padding: 6px 2px; cursor: pointer; }
-.install-pwa-x { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: #555; background: none; border: 0; cursor: pointer; }
+.install-pwa-x { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -6px -4px -6px 0; border-radius: 50%; color: #111; background: none; border: 0; cursor: pointer; }
 .install-pwa-hint { position: absolute; top: calc(100% + 8px); right: 0; width: 200px; margin: 0; background: #111; color: #fff; font: 500 13px/1.45 var(--f-app); padding: 10px 12px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 .splash { position: absolute; inset: 0; background: var(--page); color: var(--ink); display: grid; place-items: center; animation: fade 0.3s; }
 .splash .nm { position: absolute; bottom: 64px; text-align: center; }

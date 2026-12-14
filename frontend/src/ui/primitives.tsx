@@ -168,7 +168,7 @@ export function Sheet({ title, onClose, children }: { title?: string; onClose: (
         <div className="sheet-h">
           {title ? <h2 className="t-h2">{title}</h2> : <span />}
           <button className="x" onClick={onClose} aria-label="Close">
-            <Icon name="x" size={16} />
+            <Icon name="x" size={20} />
           </button>
         </div>
         {children}
