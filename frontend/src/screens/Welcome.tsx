@@ -13,7 +13,7 @@ const SLIDES: Slide[] = [
   { scenery: '/art/lanner-scenery-3.webp', title: 'The right wallet. Every time.', body: 'Every payment leaves a receipt anyone can verify.' },
 ];
 
-const AUTO_MS = 3800;
+const AUTO_MS = 3000;
 
 export function Welcome() {
   const { onboarded, services } = useApp();
@@ -34,7 +34,7 @@ export function Welcome() {
   // Decode every scenery image up front so a slide never paints half-decoded.
   useEffect(() => { SLIDES.forEach((x) => { const im = new Image(); im.src = x.scenery; void im.decode?.().catch(() => undefined); }); }, []);
 
-  useEffect(() => { const t = setTimeout(() => setSplash(false), 900); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => setSplash(false), 500); return () => clearTimeout(t); }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') setI((n) => Math.min(n + 1, SLIDES.length - 1));
@@ -92,8 +92,6 @@ export function Welcome() {
         const dx = e.clientX - startX.current; startX.current = null; setDragX(0);
         if (Math.abs(dx) > 50) setI((n) => Math.max(0, Math.min(SLIDES.length - 1, n + (dx < 0 ? 1 : -1))));
       }}
-      onMouseEnter={() => { if (typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches) hold('hover', true); }}
-      onMouseLeave={() => hold('hover', false)}
       onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) hold('focus', true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold('focus', false); }}>
       <div className="welcome-track" aria-live="off"

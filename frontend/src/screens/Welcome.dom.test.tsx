@@ -18,9 +18,9 @@ describe('welcome auto-slide', () => {
     fireEvent.pointerUp(window);
 
     // Released: advances after a fresh interval, then to the last slide.
-    act(() => { vi.advanceTimersByTime(3_800); });
+    act(() => { vi.advanceTimersByTime(3_000); });
     expect(screen.getByText(/an ai agent pays your bills/i)).toBeInTheDocument();
-    act(() => { vi.advanceTimersByTime(3_800); });
+    act(() => { vi.advanceTimersByTime(3_000); });
     expect(screen.getByText(/the right wallet/i)).toBeInTheDocument();
 
     // Final slide: no looping past the CTA.

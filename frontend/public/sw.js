@@ -2,7 +2,7 @@
    Navigations: network-first, cached shell fallback (offline boot).
    Static assets: cache-as-served (stale-while-revalidate).
    API calls are NEVER intercepted or cached. */
-const CACHE = 'lanner-shell-v1';
+const CACHE = 'lanner-shell-v2'; // bump on every deploy so old shells are purged on activate
 const SHELL = [
   '/',
   '/index.html',
@@ -67,7 +67,10 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(request);
+        const fresh = await Promise.race([
+          fetch(request, { cache: 'no-cache' }),
+          new Promise((_, reject) => setTimeout(reject, 3000)),
+        ]);
         const cache = await caches.open(CACHE);
         cache.put('/index.html', fresh.clone());
         return fresh;
