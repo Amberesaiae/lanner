@@ -66,7 +66,8 @@ function RecoverySheet({ payee, onClose }: { payee: Address; onClose: () => void
 }
 
 function BadLink() {
-  return <ErrorState title="This invoice link isn’t valid" body="Ask the business to send it again. The link has to be copied in full." />;
+  const nav = useNavigate();
+  return (<div className="screen py"><div className="pad"><IconButton icon="back" label="Back" onClick={() => nav('/welcome')} /></div><ErrorState title="This invoice link isn’t valid" body="Ask the business to send it again. The link has to be copied in full." /></div>);
 }
 
 /** The payee's view of what they are asked to sign (flow F2/F3). */
@@ -99,7 +100,7 @@ export function Invite() {
   const toPay = payout || (connected ? app.account ?? '' : '');
   return (
     <div className="screen py">
-      <div className="py-top"><div className="brand">Lanner</div><div className="sp" /><div className="py-net"><i />{app.services.config.network.name}</div></div>
+      <div className="py-top"><IconButton icon="back" label="Back" onClick={() => { if ((window.history.state?.idx ?? 0) > 0) nav(-1); else nav('/welcome'); }} /><div className="brand">Lanner</div><div className="sp" /><div className="py-net"><i />{app.services.config.network.name}</div></div>
       <div className="py-from">
         <Avatar name={invite.business || '?'} size="xl" />
         <div><small>{mismatch ? 'Wallet change requested by' : 'Payment request from'}</small><b>{invite.business}</b></div>
@@ -251,6 +252,7 @@ export function Paid() {
   const [whole, cents] = app.fmt.amount(p.amount).split('.');
   return (
     <div className="screen has-foot py-paid">
+      <div className="pad"><IconButton icon="back" label="Back" onClick={() => { if ((window.history.state?.idx ?? 0) > 0) nav(-1); else nav('/welcome'); }} /></div>
       <div className="art"><Art name="success-paid" width={240} float /></div>
       <div className="mid">
         <div className="k">You received</div>

@@ -13,7 +13,7 @@ const SLIDES: Slide[] = [
   { scenery: '/art/lanner-scenery-3.webp', title: 'The right wallet. Every time.', body: 'Every payment leaves a receipt anyone can verify.' },
 ];
 
-const AUTO_MS = 4500;
+const AUTO_MS = 3800;
 
 export function Welcome() {
   const { onboarded, services } = useApp();
@@ -30,6 +30,9 @@ export function Welcome() {
     () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const startX = useRef<number | null>(null);
+  const [dragX, setDragX] = useState(0);
+  // Decode every scenery image up front so a slide never paints half-decoded.
+  useEffect(() => { SLIDES.forEach((x) => { const im = new Image(); im.src = x.scenery; void im.decode?.().catch(() => undefined); }); }, []);
 
   useEffect(() => { const t = setTimeout(() => setSplash(false), 900); return () => clearTimeout(t); }, []);
   useEffect(() => {
@@ -51,7 +54,7 @@ export function Welcome() {
 
   // Release a touch/pointer hold even if the pointer ends outside the slide.
   useEffect(() => {
-    const release = () => { startX.current = null; hold('pointer', false); };
+    const release = () => { startX.current = null; setDragX(0); hold('pointer', false); };
     window.addEventListener('pointerup', release);
     window.addEventListener('pointercancel', release);
     return () => {
@@ -79,36 +82,43 @@ export function Welcome() {
       </div>
     );
 
-  const s = SLIDES[i]!;
   return (
-    <div className="welcome" style={{ backgroundImage: `url(${s.scenery})` }}
+    <div className="welcome"
       role="region" aria-roledescription="carousel" aria-label="Welcome to Lanner"
       onPointerDown={(e) => { startX.current = e.clientX; hold('pointer', true); }}
+      onPointerMove={(e) => { if (startX.current != null) setDragX(e.clientX - startX.current); }}
       onPointerUp={(e) => {
         if (startX.current == null) return;
-        const dx = e.clientX - startX.current; startX.current = null;
+        const dx = e.clientX - startX.current; startX.current = null; setDragX(0);
         if (Math.abs(dx) > 50) setI((n) => Math.max(0, Math.min(SLIDES.length - 1, n + (dx < 0 ? 1 : -1))));
       }}
       onMouseEnter={() => { if (typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches) hold('hover', true); }}
       onMouseLeave={() => hold('hover', false)}
       onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) hold('focus', true); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold('focus', false); }}>
+      <div className="welcome-track" aria-live="off"
+        style={{ transform: `translate3d(calc(${-i * 100}% + ${dragX}px), 0, 0)`, transition: dragX ? 'none' : undefined }}>
+        {SLIDES.map((x, n) => (
+          <section key={x.scenery} className="welcome-panel" style={{ backgroundImage: `url(${x.scenery})` }} aria-hidden={n !== i}>
+            <div className="claim"><h1 className="t-h1">{x.title}</h1><p>{x.body}</p></div>
+          </section>
+        ))}
+      </div>
       <InstallPrompt />
-      <div style={{ textAlign: 'center' }}><Chip>Lanner Business</Chip></div>
-      <div className="dots" style={{ marginTop: 14 }} role="tablist" aria-label="Slides">
+      <div className="welcome-ui" style={{ textAlign: 'center' }}><Chip>Lanner Business</Chip></div>
+      <div className="dots welcome-ui" style={{ marginTop: 14 }} role="tablist" aria-label="Slides">
         {SLIDES.map((_, n) => (
           <button key={n} onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} aria-selected={n === i} role="tab" style={{ padding: 6, margin: -6 }}>
             <i className={n === i ? 'on' : ''} style={{ display: 'block' }} />
           </button>
         ))}
       </div>
-      <div className="hero" aria-hidden="true" />
-      <div className="claim" aria-live="off"><h1 className="t-h1">{s.title}</h1><p>{s.body}</p></div>
-      <div className="acts">
+      <div aria-hidden="true" />
+      <div className="acts welcome-ui">
         <Button variant="ink" onClick={() => setAuth(true)}>Log in</Button>
         <Button onClick={() => setAuth(true)}>{onboarded ? 'Open app' : 'Create account'}</Button>
       </div>
-      <Link className="alt" to="/pay">I’m getting paid</Link>
+      <Link className="alt welcome-ui" to="/pay">I’m getting paid</Link>
       {auth && <AuthSheet onClose={() => setAuth(false)} />}
       <span className="sr">{services.config.network.name}</span>
     </div>

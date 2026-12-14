@@ -1,6 +1,7 @@
 import '../styles/payee.css';
 import '../styles/pq.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { IconButton } from '../ui/primitives';
 import { useApp } from '../state/app';
 import { payeeProofsAddress } from '../pq/ui';
 
@@ -23,13 +24,15 @@ const ROWS = [
 ] as const;
 
 export function Contracts() {
+  const nav = useNavigate();
+  const back = () => { if ((window.history.state?.idx ?? 0) > 0) nav(-1); else nav('/'); };
   const { config } = useApp().services;
   const explorer = config.network.explorerUrl ?? (config.network.chainId === DEPLOYED.chainId ? DEPLOYED.explorerUrl : undefined);
   const addr = (k: (typeof ROWS)[number]['key']) => config.contracts[k] ?? (config.network.chainId === DEPLOYED.chainId ? DEPLOYED[k] : undefined);
   const proofs = payeeProofsAddress();
   return (
     <div className="screen py">
-      <div className="py-top"><Link to="/" className="brand">Lanner</Link><div className="sp" /><span className="py-net">Contracts</span></div>
+      <div className="py-top"><IconButton icon="back" label="Back" onClick={back} /><Link to="/" className="brand">Lanner</Link><div className="sp" /><span className="py-net">Contracts</span></div>
       <div style={{ padding: '0 20px 24px' }}>
       <h1 className="t-title" style={{ fontSize: 30 }}>Contracts</h1>
       <p className="t-body">What Lanner runs on {config.network.name} (chain {config.network.chainId}).</p>

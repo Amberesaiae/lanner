@@ -1,7 +1,7 @@
 import '../styles/payee.css';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button } from '../ui/primitives';
+import { Button, IconButton } from '../ui/primitives';
 import { Icon } from '../ui/Icon';
 import { WalletFace } from '../ui/WalletFace';
 import { ErrorState, Loading, useToast } from '../ui/shell';
@@ -18,6 +18,7 @@ export function PublicReceipt() {
   const { hash = '' } = useParams();
   const app = useApp();
   const nav = useNavigate();
+  const back = () => { if ((window.history.state?.idx ?? 0) > 0) nav(-1); else nav('/'); };
   const toast = useToast();
   const [r, setR] = useState<PaymentReceipt | null | 'loading'>('loading');
   const [hist, setHist] = useState<WalletEvent[]>([]);
@@ -34,7 +35,7 @@ export function PublicReceipt() {
   }, [app.services.chain, hash]);
 
   if (r === 'loading') return <Loading label="Loading receipt" />;
-  if (!r) return <ErrorState title="No receipt for this payment" body="The link may be wrong, or the transaction isn’t a Lanner payment." />;
+  if (!r) return (<div className="screen py"><div className="py-top"><IconButton icon="back" label="Back" onClick={back} /><Link to="/" className="brand">Lanner</Link></div><ErrorState title="No receipt for this payment" body="The link may be wrong, or the transaction isn’t a Lanner payment." /></div>);
 
   const local = app.snapshot.invoices.find((i) => i.paid?.txHash === r.txHash);
   const id = fromInvoiceRef(r.invoiceRef);
@@ -49,7 +50,7 @@ export function PublicReceipt() {
   const copyLink = async () => toast.say((await copyText(here)) ? 'Receipt link copied' : 'Copy failed');
   return (
     <div className="screen py">
-      <div className="py-top"><Link to="/" className="brand">Lanner</Link><div className="sp" /><span className="py-net">Public receipt</span></div>
+      <div className="py-top"><IconButton icon="back" label="Back" onClick={back} /><Link to="/" className="brand">Lanner</Link><div className="sp" /><span className="py-net">Public receipt</span></div>
       <div className="pr-hero">
         <div className="pr-ver"><Icon name="shield" size={16} />Verified on {app.services.config.network.name}</div>
         <div className="py-fig num">{whole}{cents !== undefined && <small>.{cents}</small>}</div>
