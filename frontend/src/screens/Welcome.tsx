@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button, Chip, Sheet } from '../ui/primitives';
 import { useApp } from '../state/app';
 import { useTask } from '../lib/hooks';
+import { InstallPrompt } from '../ui/InstallPrompt';
 
 interface Slide { scenery: string; title: string; body: string }
 
@@ -12,11 +13,22 @@ const SLIDES: Slide[] = [
   { scenery: '/art/lanner-scenery-3.webp', title: 'The right wallet. Every time.', body: 'Every payment leaves a receipt anyone can verify.' },
 ];
 
+const AUTO_MS = 4500;
+
 export function Welcome() {
   const { onboarded, services } = useApp();
   const [splash, setSplash] = useState(true);
   const [i, setI] = useState(0);
   const [auth, setAuth] = useState(false);
+  const [held, setHeld] = useState(false);
+  const holds = useRef<Set<string>>(new Set());
+  const hold = (reason: string, on: boolean) => {
+    if (on) holds.current.add(reason); else holds.current.delete(reason);
+    setHeld(holds.current.size > 0);
+  };
+  const [reducedMotion, setReducedMotion] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const startX = useRef<number | null>(null);
 
   useEffect(() => { const t = setTimeout(() => setSplash(false), 900); return () => clearTimeout(t); }, []);
@@ -28,6 +40,35 @@ export function Welcome() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Release a touch/pointer hold even if the pointer ends outside the slide.
+  useEffect(() => {
+    const release = () => { startX.current = null; hold('pointer', false); };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, []);
+
+  // Auto-advance: fresh interval after every slide change or resume, so
+  // interaction never causes an instant jump. Stops on the final slide.
+  useEffect(() => {
+    if (splash || auth || held || reducedMotion || i >= SLIDES.length - 1) return;
+    const t = setTimeout(() => {
+      if (!document.hidden) setI((n) => Math.min(n + 1, SLIDES.length - 1));
+    }, AUTO_MS);
+    return () => clearTimeout(t);
+  }, [splash, auth, held, reducedMotion, i]);
 
   if (splash)
     return (
@@ -41,12 +82,18 @@ export function Welcome() {
   const s = SLIDES[i]!;
   return (
     <div className="welcome" style={{ backgroundImage: `url(${s.scenery})` }}
-      onPointerDown={(e) => (startX.current = e.clientX)}
+      role="region" aria-roledescription="carousel" aria-label="Welcome to Lanner"
+      onPointerDown={(e) => { startX.current = e.clientX; hold('pointer', true); }}
       onPointerUp={(e) => {
         if (startX.current == null) return;
         const dx = e.clientX - startX.current; startX.current = null;
         if (Math.abs(dx) > 50) setI((n) => Math.max(0, Math.min(SLIDES.length - 1, n + (dx < 0 ? 1 : -1))));
-      }}>
+      }}
+      onMouseEnter={() => { if (typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches) hold('hover', true); }}
+      onMouseLeave={() => hold('hover', false)}
+      onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) hold('focus', true); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hold('focus', false); }}>
+      <InstallPrompt />
       <div style={{ textAlign: 'center' }}><Chip>Lanner Business</Chip></div>
       <div className="dots" style={{ marginTop: 14 }} role="tablist" aria-label="Slides">
         {SLIDES.map((_, n) => (
@@ -56,7 +103,7 @@ export function Welcome() {
         ))}
       </div>
       <div className="hero" aria-hidden="true" />
-      <div className="claim"><h1 className="t-h1">{s.title}</h1><p>{s.body}</p></div>
+      <div className="claim" aria-live="off"><h1 className="t-h1">{s.title}</h1><p>{s.body}</p></div>
       <div className="acts">
         <Button variant="ink" onClick={() => setAuth(true)}>Log in</Button>
         <Button onClick={() => setAuth(true)}>{onboarded ? 'Open app' : 'Create account'}</Button>
