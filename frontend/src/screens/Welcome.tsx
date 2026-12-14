@@ -106,7 +106,7 @@ export function Welcome() {
       <div className="welcome-ui" style={{ textAlign: 'center' }}><Chip>Lanner Business</Chip></div>
       <div className="dots welcome-ui" style={{ marginTop: 14 }} role="tablist" aria-label="Slides">
         {SLIDES.map((_, n) => (
-          <button key={n} onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} aria-selected={n === i} role="tab" style={{ padding: 6, margin: -6 }}>
+          <button key={n} onClick={() => setI(n)} aria-label={`Slide ${n + 1}`} aria-selected={n === i} role="tab" className="dotbtn">
             <i className={n === i ? 'on' : ''} style={{ display: 'block' }} />
           </button>
         ))}

@@ -10,7 +10,6 @@ import type { Address } from '../domain/types';
 
 const DAY = 86_400_000;
 const dateInput = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const input: React.CSSProperties = { width: 110, height: 36, border: '1.5px solid var(--sand)', borderRadius: 12, padding: '0 10px', font: '700 15px var(--f-app)', textAlign: 'right', background: '#fff', color: 'var(--ink)' };
 
 function Row({ icon, label, children }: { icon: IconName; label: string; children: React.ReactNode }) {
   return (
@@ -68,10 +67,10 @@ export function LimitsSheet({ agent, onClose, onSigned, focus }: { agent?: Addre
       <div style={{ display: 'grid', placeItems: 'center', marginTop: -8 }}><Art name="success-agent-approved" width={150} /></div>
       <h2 className="t-h2" style={{ textAlign: 'center', marginTop: 8 }}>{focus === 'allowance' ? 'Raise what the router can spend' : 'Set what your agent can spend'}</h2>
       <Group flush style={{ marginTop: 16, padding: '2px 16px' }}>
-        <Row icon="invoices" label="Per invoice"><input aria-label="Max per invoice" inputMode="decimal" style={input} value={perInvoice} onChange={(e) => setPerInvoice(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
-        <Row icon="clock" label="Per day"><input aria-label="Max per day" inputMode="decimal" style={input} value={perDay} onChange={(e) => setPerDay(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
-        <Row icon="wallet" label="Allowance"><input aria-label="Spending allowance" inputMode="decimal" style={input} value={allowance} onChange={(e) => setAllowance(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
-        <Row icon="calendar" label="Expires"><input aria-label="Limits expire on" type="date" style={{ ...input, width: 140 }} value={expiry} min={dateInput(now + DAY)} onChange={(e) => setExpiry(e.target.value)} /></Row>
+        <Row icon="invoices" label="Per invoice"><input aria-label="Max per invoice" inputMode="decimal" className="lim-in" value={perInvoice} onChange={(e) => setPerInvoice(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
+        <Row icon="clock" label="Per day"><input aria-label="Max per day" inputMode="decimal" className="lim-in" value={perDay} onChange={(e) => setPerDay(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
+        <Row icon="wallet" label="Allowance"><input aria-label="Spending allowance" inputMode="decimal" className="lim-in" value={allowance} onChange={(e) => setAllowance(e.target.value.replace(/[^\d.]/g, ''))} /></Row>
+        <Row icon="calendar" label="Expires"><input aria-label="Limits expire on" type="date" className="lim-in date" value={expiry} min={dateInput(now + DAY)} onChange={(e) => setExpiry(e.target.value)} /></Row>
         <Row icon="shield" label="Only signed payees"><span className="chip yellow" style={{ height: 24 }}>Always on</span></Row>
       </Group>
       {!lockedAgent && (
@@ -79,10 +78,10 @@ export function LimitsSheet({ agent, onClose, onSigned, focus }: { agent?: Addre
           <Field id="agent-addr" label="Agent wallet" className="mono-in" placeholder="0x…" value={agentAddr} onChange={(e) => setAgentAddr(e.target.value.trim())} hint={agentAddr && !isAddress(agentAddr) ? 'That isn’t a valid address.' : 'The wallet your payables agent signs with.'} />
         </div>
       )}
-      <div style={{ marginTop: 14, background: 'var(--black)', color: '#fff', borderRadius: 22, padding: '16px 18px', font: '500 14px/1.5 var(--f-app)' }}>
+      <div style={{ marginTop: 14, background: 'var(--band)', color: 'var(--on-band)', borderRadius: 22, padding: '16px 18px', font: '500 14px/1.5 var(--f-app)' }}>
         Your agent can pay up to <b style={{ color: 'var(--yellow)' }}>{a ? formatAmount(a, dec, 0) : '0'} {token.symbol} per invoice</b> and <b style={{ color: 'var(--yellow)' }}>{d ? formatAmount(d, dec, 0) : '0'} a day</b>, until {Number.isFinite(exp) ? dayShort(exp) : '…'}, only to payees who registered their own wallet.
       </div>
-      <div style={{ marginTop: 12, font: '500 13.5px/1.55 var(--f-app)', color: 'var(--muted)' }}>
+      <div style={{ marginTop: 12, font: '500 13.5px/1.55 var(--f-app)', color: 'var(--quiet)' }}>
         <b style={{ color: 'var(--ink)' }}>What you will sign — two wallet prompts, no money moves now.</b><br />
         1. <b>Allow the router to spend</b> up to your allowance of {token.symbol}. This is permission, not a payment; nothing leaves your wallet today.<br />
         2. <b>Sign the limits</b> above: your agent may pay only inside them, only to payees who registered their own wallet, until the expiry. You can pause or revoke any time.<br />

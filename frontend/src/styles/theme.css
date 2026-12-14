@@ -27,6 +27,7 @@
   --shadow: rgba(17, 17, 17, 0.25);
   --glass: rgba(255, 255, 255, 0.92);
   --board-bg: #f5c518;
+  --on-board: #2b2b27;
   --dot: rgba(17, 17, 17, 0.2);
   --device-ring: #d8d8d2;
   --used: #deded8;
@@ -58,6 +59,7 @@
   --shadow: rgba(0, 0, 0, 0.5);
   --glass: rgba(23, 24, 27, 0.92);
   --board-bg: #08090a;
+  --on-board: #c9c9c2;
   --dot: rgba(242, 242, 238, 0.25);
   --device-ring: #2a2c30;
   --used: #3a3c41;
@@ -70,7 +72,8 @@
     --amber-line: #d9a400; --amber-ink: #f0c14a; --deep: #e6e6df; --solid: #f2f2ee;
     --on-solid: #0e0f11; --band: #1d1f23; --band-2: #2b2d32; --on-band: #f2f2ee; --on-band-quiet: #c9c9c2; --focus: #f2f2ee;
     --scrim: rgba(0, 0, 0, 0.6); --shadow: rgba(0, 0, 0, 0.5); --glass: rgba(23, 24, 27, 0.92);
-    --board-bg: #08090a; --dot: rgba(242, 242, 238, 0.25); --device-ring: #2a2c30; --used: #3a3c41;
+    --board-bg: #08090a;
+  --on-board: #c9c9c2; --dot: rgba(242, 242, 238, 0.25); --device-ring: #2a2c30; --used: #3a3c41;
   }
 }
 /* Surfaces that are always yellow or photographic keep the light palette. */
@@ -97,11 +100,18 @@
   --fg3: var(--quiet-2);
   --board: var(--board-bg);
 }
-.sent, .welcome { --sand: #f5d76e; --black: #111111; --white: #ffffff; }
+.sent, .welcome {
+  color-scheme: light;
+  --sand: #f5d76e; --black: #111111; --white: #ffffff;
+  --canvas: #ffffff; --sand2: #f3f3f0; --black2: #262626; --warn: #e07b00;
+  --fg2: #55554f; --fg3: #66665f; --board: #f5c518; --on-board: #2b2b27;
+  --page: #ffffff; --yellow: #f5c518; --on-yellow: #111111;
+}
 /* Demoted (neutral) summary surfaces: secondary text follows the theme. */
 .ls-sum, .ls-rsum, .py-sign, .py-chip, .pr-hero { --deep: var(--quiet); --amber-ink: var(--quiet); }
 /* Yellow surfaces keep dark text in both schemes. */
 .btn.yellow, .chip.yellow, .seg em, .qa.main b, .vb, .tab.on .pillico, .signed .wc-tag, .unsigned .wc-tag,
-.sd.done, .py-paid, .ib.yellow, .sent {
+.sd.done, .ib.yellow, .sent {
   --ink: #111111; --deep: #3d3300; --amber-ink: #6b4700; --quiet: #5c5546; --quiet-2: #5c5546; --focus: #111111;
+  --fg2: #5c5546; --fg3: #5c5546;
 }

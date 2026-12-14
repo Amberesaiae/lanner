@@ -75,4 +75,4 @@
 .ls-sf { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--canvas, var(--paper)); margin-left: -8px; }
 .ls-sf:first-child { margin-left: 0; }
 .ls-amt .dec { font-variant-numeric: tabular-nums; }
-.ls-tx { background: var(--paper-2); border-radius: 999px; padding: 4px 8px; }
+.ls-tx { background: var(--paper-2); border-radius: 999px; padding: 4px 10px; display: inline-flex; align-items: center; min-height: 44px; }
