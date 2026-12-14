@@ -181,8 +181,12 @@ export function AppProvider({ services, children }: { services: Services; childr
     return {
       refresh,
       async connectOwner() {
-        const a = await chain.connect();
         const cur = snap.current.owner;
+        // Demo: the wallet is simulated, so sign in AS the stored owner.
+        // Connecting as a fresh derived account then rejecting it as the
+        // "wrong account" stranded first-time users behind a banner they
+        // could do nothing about (Amber, 2026-12-14).
+        const a = await chain.connect(services.demo && cur ? { as: cur } : {});
         if (cur && !sameAddress(cur, a)) { await chain.connect({ as: cur }).catch(() => undefined); throw new WrongAccount(cur); }
         if (!cur) await mutate((s) => ({ ...s, owner: a }));
         setAccount(a);

@@ -211,7 +211,7 @@ a { color: inherit; text-decoration: none; }
 .x { width: 44px; height: 44px; border-radius: 50%; background: var(--paper-2); border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); flex: none; }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
-.toast { position: absolute; left: 20px; right: 20px; top: calc(var(--safe-t) + 14px); z-index: 40; background: var(--band); color: var(--on-band); border-radius: 18px; padding: 12px 16px; font: 600 14px/1.4 var(--f-app); display: flex; gap: 10px; align-items: center; animation: drop 0.25s; }
+.toast { overflow-wrap: anywhere; position: absolute; left: 20px; right: 20px; top: calc(var(--safe-t) + 14px); z-index: 40; background: var(--band); color: var(--on-band); border-radius: 18px; padding: 12px 16px; font: 600 14px/1.4 var(--f-app); display: flex; gap: 10px; align-items: center; animation: drop 0.25s; }
 .toast .i { color: var(--yellow); }
 @keyframes drop { from { transform: translateY(-14px); opacity: 0; } }
 .field { display: grid; gap: 6px; }
@@ -266,7 +266,7 @@ a { color: inherit; text-decoration: none; }
 .rail a.on { background: var(--white); font-weight: 700; box-shadow: 0 0 0 1px var(--line); }
 
 /* ── Notices, progress, states ────────────────────── */
-.notice { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 22px; background: var(--amber-bg); border: 1.5px dashed var(--amber-line); margin: 0 20px 10px; }
+.notice { overflow-wrap: anywhere; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 22px; background: var(--amber-bg); border: 1.5px dashed var(--amber-line); margin: 0 20px 10px; }
 .notice.info { background: var(--white); border: 0; box-shadow: 0 0 0 1px var(--line); }
 .notice b { font: 700 14px var(--f-app); display: block; }
 .notice span { font: 500 12.5px/1.4 var(--f-app); color: var(--fg2); display: block; margin-top: 2px; }
@@ -280,7 +280,7 @@ a { color: inherit; text-decoration: none; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 .state { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 28px; gap: 10px; justify-items: center; }
 .state .t-body { max-width: 290px; }
-.inline-err { font: 600 13px/1.4 var(--f-app); color: var(--amber-ink); background: var(--amber-bg); border-radius: 14px; padding: 10px 14px; margin-top: 12px; }
+.inline-err { overflow-wrap: anywhere; font: 600 13px/1.4 var(--f-app); color: var(--amber-ink); background: var(--amber-bg); border-radius: 14px; padding: 10px 14px; margin-top: 12px; }
 .linkish { text-decoration: underline; font: 600 13px var(--f-app); }
 select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); padding: 0 10px; font: 500 13px var(--f-app); width: 100%; }
 .rail-min p { font-size: 15px; max-width: 260px; }
@@ -303,8 +303,8 @@ select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--line-s
 .toast.rich { padding: 10px 14px; gap: 12px; align-items: center; border-radius: 22px; box-shadow: 0 10px 24px var(--shadow); }
 .toast.rich .t-ico { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--paper); color: var(--ink); overflow: hidden; }
 .toast.rich .t-tx { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.toast.rich .t-tx b { font: 600 14px var(--f-app); }
-.toast.rich .t-tx small { font: 400 12px var(--f-app); color: var(--on-band-quiet); }
+.toast.rich .t-tx b { font: 600 14px var(--f-app); overflow-wrap: anywhere; }
+.toast.rich .t-tx small { font: 400 12px var(--f-app); color: var(--on-band-quiet); overflow-wrap: anywhere; }
 .toast.rich a, .toast.rich button { font: 700 13px var(--f-app); color: var(--yellow); background: none; border: 0; cursor: pointer; padding: 6px 2px; }
 .toast.rich.amber { background: var(--amber-bg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--amber-line), 0 10px 24px rgba(122, 82, 0, 0.18); }
 .toast.rich.amber .t-tx small { color: var(--amber-ink); }
@@ -397,6 +397,6 @@ select.sel { height: 36px; border-radius: 12px; border: 1.5px solid var(--line-s
 .sent-foot { display: grid; gap: 10px; margin-top: 16px; }
 .sent .btn.line { background: transparent; border-color: #111; color: #111; }
 
-.foot-warn { margin: 0; font: 600 13px var(--f-app); color: var(--amber-ink); background: var(--amber-bg); border-radius: 12px; padding: 8px 12px; text-align: center; }
+.foot-warn { overflow-wrap: anywhere; margin: 0; font: 600 13px var(--f-app); color: var(--amber-ink); background: var(--amber-bg); border-radius: 12px; padding: 8px 12px; text-align: center; }
 .screen.has-foot { padding-bottom: 240px; }
 

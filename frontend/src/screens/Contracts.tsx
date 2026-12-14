@@ -3,18 +3,10 @@ import '../styles/pq.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { IconButton } from '../ui/primitives';
 import { useApp } from '../state/app';
+import { AEVUM_DEPLOYED } from '../config';
 import { payeeProofsAddress } from '../pq/ui';
 
-/** Published deployment on Aevum testnet (deployments/44005.json). Config addresses win when set. */
-const DEPLOYED = {
-  chainId: 44005,
-  explorerUrl: 'https://explorer-test.qday.info',
-  token: '0x456569838f1d43009A91ebA4263147Afd7233483',
-  payeeRegistry: '0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed',
-  router: '0x5CD6c7332Ef056675b4de053eA419bC9311dC15d',
-  identityRegistry: '0xC3c723dD4873A60f52c33C4179dD9906097D95a8',
-  compiler: 'solc 0.8.24 · EVM paris · optimizer 200 runs',
-} as const;
+const DEPLOYED = { ...AEVUM_DEPLOYED, compiler: 'solc 0.8.24 · EVM paris · optimizer 200 runs' } as const;
 
 const ROWS = [
   { key: 'payeeRegistry', name: 'PayeeRegistry', what: 'Which wallet each payee signed' },

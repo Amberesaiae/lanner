@@ -98,6 +98,7 @@ with open(os.path.join(WORKER_DIST, "policy.js"), "rb") as f:
 metadata = {
     "main_module": "index.js",
     "compatibility_date": "2026-12-01",
+    "keep_bindings": ["secret_text"],
     "bindings": [
         {"type": "d1", "name": "DB", "id": "bb111dff-6742-4916-a1b0-9b2fa727fd3e"},
         {"type": "r2_bucket", "name": "MEDIA", "bucket_name": "lanner-media"},

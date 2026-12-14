@@ -19,7 +19,7 @@ export function Welcome() {
   const { onboarded, services } = useApp();
   const [splash, setSplash] = useState(true);
   const [i, setI] = useState(0);
-  const [auth, setAuth] = useState(false);
+  const [auth, setAuth] = useState(() => new URLSearchParams(location.search).get('auth') === '1');
   const [held, setHeld] = useState(false);
   const holds = useRef<Set<string>>(new Set());
   const hold = (reason: string, on: boolean) => {
@@ -134,12 +134,22 @@ function AuthSheet({ onClose }: { onClose: () => void }) {
   };
   return (
     <Sheet title="Create your account" onClose={onClose}>
-      <p className="t-body" style={{ marginTop: 6 }}>Sign in with the wallet you pay from.</p>
+      <p className="t-body" style={{ marginTop: 6 }}>{services.demo
+        ? 'One tap signs you in with a demo wallet. No real money moves.'
+        : 'Sign in with the wallet you pay from.'}</p>
       <div className="stack" style={{ marginTop: 20 }}>
-        <Button icon="wallet" loading={busy} onClick={go}>Connect wallet</Button>
-        <Button variant="line" icon="link" disabled>WalletConnect · soon</Button>
-        <Button variant="line" icon="mail" disabled>Continue with email · soon</Button>
+        <Button icon="wallet" loading={busy} onClick={go}>{services.demo ? 'Connect demo wallet' : 'Connect wallet'}</Button>
+        {services.demo
+          ? <Button variant="line" icon="link" onClick={() => { localStorage.setItem('lanner.mode', 'chain'); location.assign('/welcome?mode=chain&auth=1'); }}>Connect a real wallet on Aevum Testnet</Button>
+          : <Button variant="line" icon="link" onClick={() => { localStorage.setItem('lanner.mode', 'demo'); location.assign('/welcome?mode=demo&auth=1'); }}>Use the demo instead</Button>}
       </div>
+      {!services.demo && (
+        <p className="t-lbl" style={{ marginTop: 14, lineHeight: 1.5 }}>
+          Real wallet, test network: payments use tUSD8 and fees use tQDAY, both free test tokens.
+          No test tokens yet? Get tQDAY from <a href="https://faucet.qday.info" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline', fontWeight: 700 }}>faucet.qday.info</a>.
+          No wallet installed? Use the demo instead — nothing to install.
+        </p>
+      )}
       {error && <p className="inline-err" role="alert">{error}</p>}
       <p className="t-lbl" style={{ textAlign: 'center', marginTop: 18, lineHeight: 1.5, color: 'var(--fg3)' }}>
         Runs on {network.name} · chain {network.chainId}.{services.demo && <><br />Demo build: the wallet and chain are simulated.</>}

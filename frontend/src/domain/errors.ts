@@ -1,3 +1,5 @@
+import { short } from './format';
+
 /** Every contract revert the app understands. Both chain adapters raise exactly these. */
 export type RevertCode =
   | 'IntentNotFound' | 'IntentExpired' | 'NotAuthorized' | 'OwnerPaused' | 'PayeeNotRegistered'
@@ -49,9 +51,9 @@ export function describeError(e: unknown): string {
     }
   }
   if (e instanceof UserRejected) return 'You cancelled in your wallet. Nothing was sent.';
-  if (e instanceof NoWallet) return 'No wallet found. Install or unlock a wallet and try again.';
+  if (e instanceof NoWallet) return 'No wallet found in this browser. Install or unlock a wallet (for example MetaMask), or use the demo instead.';
   if (e instanceof WrongNetwork) return `Switch your wallet to ${e.expected}.`;
-  if (e instanceof WrongAccount) return `Connect the account ${e.message.replace('Connect ', '')}.`;
+  if (e instanceof WrongAccount) return `This business belongs to account ${short(e.expected)}. Switch to that account in your wallet, then try again.`;
   if (e instanceof Unsupported) return e.message;
   return 'Something went wrong. Nothing was sent.';
 }

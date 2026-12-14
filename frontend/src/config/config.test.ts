@@ -17,12 +17,11 @@ describe('parseConfig', () => {
     expect(c).toMatchObject({ scenario: 'busy', pollMs: 0, network: { chainId: 7, name: 'X', explorerUrl: 'https://e.io' }, demoToken: { decimals: 8 } });
     expect(c.rules.recentChangeMs).toBe(3_600_000);
   });
-  it('requires the RPC and contract addresses in chain mode, and says which', () => {
-    const i = issues({ VITE_DATA_SOURCE: 'chain' });
-    expect(i.join('\n')).toMatch(/VITE_RPC_URL/);
-    expect(i.join('\n')).toMatch(/VITE_ROUTER_ADDRESS/);
-    expect(i.join('\n')).toMatch(/VITE_TOKEN_ADDRESS/);
-    expect(i.join('\n')).toMatch(/VITE_PAYEE_REGISTRY_ADDRESS/);
+  it('defaults chain mode to the deployed Aevum contracts (hybrid entry)', () => {
+    const c = parseConfig({ VITE_DATA_SOURCE: 'chain' });
+    expect(c.network.rpcUrl).toBe('https://rpc-test.qday.info');
+    expect(c.contracts.router).toBe('0x5CD6c7332Ef056675b4de053eA419bC9311dC15d');
+    expect(c.contracts.token).toBe('0x456569838f1d43009A91ebA4263147Afd7233483');
     expect(parseConfig(chainEnv).source).toBe('chain');
   });
   it('rejects malformed values instead of guessing', () => {
@@ -34,7 +33,7 @@ describe('parseConfig', () => {
     expect(issues({ VITE_CHAIN_ID: 'abc' })[0]).toMatch(/number/);
     expect(issues({ VITE_EXPLORER_URL: 'ftp://x' })[0]).toMatch(/http/);
   });
-  it('reports every problem at once', () => expect(issues({ VITE_DATA_SOURCE: 'chain', VITE_CHAIN_ID: 'x' }).length).toBeGreaterThan(3));
+  it('reports every problem at once', () => expect(issues({ VITE_DATA_SOURCE: 'chain', VITE_CHAIN_ID: 'x', VITE_ROUTER_ADDRESS: 'nope' }).length).toBeGreaterThan(1));
   it('builds explorer links only when an explorer is configured', () => {
     expect(explorerTx(parseConfig({}), '0xabc')).toBeNull();
     expect(explorerTx(parseConfig({ VITE_EXPLORER_URL: 'https://e.io' }), '0xabc')).toBe('https://e.io/tx/0xabc');

@@ -77,6 +77,12 @@
 .sent, .welcome {
   --ink: #111111; --solid: #111111; --on-solid: #ffffff; --band: #111111; --on-band: #ffffff; --on-band-quiet: #f5d76e; --quiet: #55554f; --shadow: rgba(17, 17, 17, 0.25);
   --paper: #ffffff; --paper-2: #f3f3f0; --line: #e6e6e1; --focus: #111111; --amber-ink: #7a5200; --deep: #3d3300;
+  /* Pin the WHOLE light set: partial pinning left dark --amber-bg behind
+     light-pinned --amber-ink (unreadable error banner) and dark --quiet-2
+     on light --paper-2 (washed-out disabled buttons). */
+  --quiet-2: #66665f; --line-strong: #8f8f86; --amber: #e07b00; --amber-bg: #fff6d9; --amber-line: #d9a400;
+  --band-2: #262626; --scrim: rgba(17, 17, 17, 0.45); --glass: rgba(255, 255, 255, 0.92);
+  --dot: rgba(17, 17, 17, 0.2); --used: #deded8; --device-ring: #d8d8d2;
 }
 /* Legacy names kept as aliases so older markup follows the roles. */
 :root {

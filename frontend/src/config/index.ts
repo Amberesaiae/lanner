@@ -62,6 +62,18 @@ export const DEFAULTS = {
   demoToken: { symbol: 'tUSD8', decimals: 6 },
 } as const;
 
+/** Deployed Aevum Testnet contracts (deployments/44005.json) — single source for config defaults + Contracts screen. */
+export const AEVUM_DEPLOYED = {
+  chainId: 44005,
+  rpcUrl: 'https://rpc-test.qday.info',
+  explorerUrl: 'https://explorer-test.qday.info',
+  deployBlock: 5374957,
+  token: '0x456569838f1d43009A91ebA4263147Afd7233483' as Address,
+  router: '0x5CD6c7332Ef056675b4de053eA419bC9311dC15d' as Address,
+  payeeRegistry: '0x1E7866FB781F85E66196cC354D58Dc4165Ca93ed' as Address,
+  identityRegistry: '0xC3c723dD4873A60f52c33C4179dD9906097D95a8' as Address,
+} as const;
+
 type Env = Record<string, string | undefined>;
 const isAddress = (v: string): v is Address => /^0x[0-9a-fA-F]{40}$/.test(v);
 
@@ -113,13 +125,15 @@ export function parseConfig(env: Env): AppConfig {
   const gasTopUp = amount('VITE_AGENT_GAS_TOPUP', DEFAULTS.agentGas.topUp);
   if (Number(gasTopUp) < Number(gasMin)) issues.push('VITE_AGENT_GAS_TOPUP must be at least VITE_AGENT_GAS_MIN');
 
-  const walletUi = (get('VITE_WALLET_UI') ?? 'connectkit') as AppConfig['walletUi'];
+  const walletUi = (get('VITE_WALLET_UI') ?? 'injected') as AppConfig['walletUi'];
   if (walletUi !== 'connectkit' && walletUi !== 'injected') issues.push(`VITE_WALLET_UI must be "connectkit" or "injected" (got "${walletUi}")`);
 
   const chain = source === 'chain';
-  const rpcUrl = get('VITE_RPC_URL');
-  if (chain && !rpcUrl) issues.push('VITE_RPC_URL is required when VITE_DATA_SOURCE=chain');
-  const explorerUrl = get('VITE_EXPLORER_URL')?.replace(/\/+$/, '');
+  // Hybrid entry: demo is the default live mode; the real-wallet path
+  // switches to chain at runtime, so chain settings default to the
+  // deployed Aevum Testnet contracts (deployments/44005.json).
+  const rpcUrl = get('VITE_RPC_URL') ?? (chain ? AEVUM_DEPLOYED.rpcUrl : undefined);
+  const explorerUrl = (get('VITE_EXPLORER_URL') ?? (chain ? AEVUM_DEPLOYED.explorerUrl : undefined))?.replace(/\/+$/, '');
   if (explorerUrl && !/^https?:\/\//.test(explorerUrl)) issues.push('VITE_EXPLORER_URL must start with http:// or https://');
 
   const chainId = num('VITE_CHAIN_ID', DEFAULTS.network.chainId, 1);
@@ -128,10 +142,10 @@ export function parseConfig(env: Env): AppConfig {
   if (Number(perDay) < Number(perInvoice)) issues.push('VITE_DEFAULT_LIMIT_PER_DAY must be at least VITE_DEFAULT_LIMIT_PER_INVOICE');
 
   const contracts = {
-    token: addr('VITE_TOKEN_ADDRESS', chain),
-    router: addr('VITE_ROUTER_ADDRESS', chain),
-    payeeRegistry: addr('VITE_PAYEE_REGISTRY_ADDRESS', chain),
-    identityRegistry: addr('VITE_IDENTITY_REGISTRY_ADDRESS', false),
+    token: addr('VITE_TOKEN_ADDRESS', false) ?? (chain ? AEVUM_DEPLOYED.token : undefined),
+    router: addr('VITE_ROUTER_ADDRESS', false) ?? (chain ? AEVUM_DEPLOYED.router : undefined),
+    payeeRegistry: addr('VITE_PAYEE_REGISTRY_ADDRESS', false) ?? (chain ? AEVUM_DEPLOYED.payeeRegistry : undefined),
+    identityRegistry: addr('VITE_IDENTITY_REGISTRY_ADDRESS', false) ?? (chain ? AEVUM_DEPLOYED.identityRegistry : undefined),
   };
 
   if (issues.length) throw new ConfigError(issues);
@@ -142,7 +156,7 @@ export function parseConfig(env: Env): AppConfig {
     scenario,
     network: { chainId, name, rpcUrl, explorerUrl, nativeSymbol: get('VITE_NATIVE_SYMBOL') ?? DEFAULTS.network.nativeSymbol },
     contracts,
-    deployBlock: BigInt(num('VITE_DEPLOY_BLOCK', 0)),
+    deployBlock: BigInt(num('VITE_DEPLOY_BLOCK', chain ? AEVUM_DEPLOYED.deployBlock : 0)),
     defaults: {
       perInvoice,
       perDay,

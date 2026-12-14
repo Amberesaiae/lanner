@@ -15,7 +15,7 @@ describe('onboarding', () => {
     const { services } = await mount('fresh', '/welcome');
     await ready(/get paid in stablecoins/i);
     await u.click(screen.getByRole('button', { name: 'Create account' }));
-    await u.click(await screen.findByRole('button', { name: /connect wallet/i }));
+    await u.click(await screen.findByRole('button', { name: /connect demo wallet/i }));
     await u.type(await screen.findByLabelText('Business name'), 'Acme Ltd');
     await u.click(screen.getByRole('button', { name: 'Continue' }));
     expect(screen.getByLabelText('Agent wallet')).toHaveValue(services.agent!.account()!);
@@ -33,7 +33,7 @@ describe('onboarding', () => {
     const u = userEvent.setup();
     await mount('fresh', '/welcome');
     await u.click(await screen.findByRole('button', { name: 'Create account' }));
-    await u.click(await screen.findByRole('button', { name: /connect wallet/i }));
+    await u.click(await screen.findByRole('button', { name: /connect demo wallet/i }));
     await u.type(await screen.findByLabelText('Business name'), 'Acme');
     await u.click(screen.getByRole('button', { name: 'Continue' }));
     await u.click(screen.getByRole('button', { name: 'Continue' }));
@@ -48,7 +48,7 @@ describe('onboarding', () => {
     const u = userEvent.setup();
     await mount('fresh', '/welcome', { env: { VITE_DEFAULT_LIMIT_PER_INVOICE: '75', VITE_DEFAULT_LIMIT_PER_DAY: '300' } });
     await u.click(await screen.findByRole('button', { name: 'Create account' }));
-    await u.click(await screen.findByRole('button', { name: /connect wallet/i }));
+    await u.click(await screen.findByRole('button', { name: /connect demo wallet/i }));
     await u.type(await screen.findByLabelText('Business name'), 'Acme');
     await u.click(screen.getByRole('button', { name: 'Continue' }));
     await u.click(screen.getByRole('button', { name: 'Continue' }));
