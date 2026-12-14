@@ -58,7 +58,7 @@ beforeEach(() => {
     if (groq) {
       const body = JSON.parse(init.body);
       groqCalls.push({ url, body, auth: new Headers(init.headers).get('authorization') });
-    } else if (url.includes('anthropic.com')) anthropicCalls++;
+    } else if (url.startsWith('https://api.anthropic.com/')) anthropicCalls++;
     else throw new Error(`unexpected fetch ${url}`);
     const m = model;
     if (m.kind === 'net') throw new TypeError('fetch failed');
