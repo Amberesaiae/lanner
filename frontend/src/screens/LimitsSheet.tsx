@@ -82,14 +82,20 @@ export function LimitsSheet({ agent, onClose, onSigned, focus }: { agent?: Addre
       <div style={{ marginTop: 14, background: 'var(--black)', color: '#fff', borderRadius: 22, padding: '16px 18px', font: '500 14px/1.5 var(--f-app)' }}>
         Your agent can pay up to <b style={{ color: 'var(--yellow)' }}>{a ? formatAmount(a, dec, 0) : '0'} {token.symbol} per invoice</b> and <b style={{ color: 'var(--yellow)' }}>{d ? formatAmount(d, dec, 0) : '0'} a day</b>, until {Number.isFinite(exp) ? dayShort(exp) : '…'}, only to payees who registered their own wallet.
       </div>
+      <div style={{ marginTop: 12, font: '500 13.5px/1.55 var(--f-app)', color: 'var(--muted)' }}>
+        <b style={{ color: 'var(--ink)' }}>What you will sign — two wallet prompts, no money moves now.</b><br />
+        1. <b>Allow the router to spend</b> up to your allowance of {token.symbol}. This is permission, not a payment; nothing leaves your wallet today.<br />
+        2. <b>Sign the limits</b> above: your agent may pay only inside them, only to payees who registered their own wallet, until the expiry. You can pause or revoke any time.<br />
+        If you cancel in your wallet, nothing is sent and you can try again.
+      </div>
       {step > 0 && (
         <div className="txlist" aria-live="polite">
-          <div className={`tx ${step >= 1 ? 'on' : ''} ${step > 1 ? 'done' : ''}`}><span className={`sd ${step > 1 ? 'done' : 'now'}`}>{step > 1 ? <Icon name="tick" size={13} /> : '1'}</span>Allow the router to spend</div>
-          <div className={`tx ${step >= 2 ? 'done' : ''}`}><span className={`sd ${step >= 2 ? 'done' : 'todo'}`}>{step >= 2 ? <Icon name="tick" size={13} /> : '2'}</span>Sign the limits</div>
+          <div className={`tx ${step >= 1 ? 'on' : ''} ${step > 1 ? 'done' : ''}`}><span className={`sd ${step > 1 ? 'done' : 'now'}`}>{step > 1 ? <Icon name="tick" size={13} /> : '1'}</span>Allow the router to spend — confirm in your wallet</div>
+          <div className={`tx ${step >= 2 ? 'done' : ''}`}><span className={`sd ${step >= 2 ? 'done' : 'todo'}`}>{step >= 2 ? <Icon name="tick" size={13} /> : '2'}</span>Sign the limits — confirm in your wallet</div>
         </div>
       )}
       {!valid && problems[0] && <p className="inline-err" role="alert">{problems[0]}</p>}
-      {error && <p className="inline-err" role="alert">{error}</p>}
+      {error && <p className="inline-err" role="alert">{error} Nothing is stuck — check the values and tap Sign limits to try again.</p>}
       <div style={{ marginTop: 20 }}><Button loading={busy} disabled={!valid} onClick={sign}>Sign limits</Button></div>
     </Sheet>
   );

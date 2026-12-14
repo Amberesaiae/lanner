@@ -29,6 +29,8 @@ export interface ChainPort {
   account(): Address | null;
   connect(opts?: ConnectOptions): Promise<Address>;
   disconnect(): void;
+  /** Silently re-attach an already-authorised wallet (no prompt), if the adapter supports it. */
+  restore?(): Promise<void>;
   onAccountChange(cb: (a: Address | null) => void): () => void;
   /** Fires after any state change this adapter can see. */
   onChange(cb: () => void): () => void;

@@ -93,6 +93,7 @@ export class ViemChain implements ChainPort {
   account() { return this.o.wallet.account(); }
   async connect(opts: ConnectOptions = {}) { return this.o.wallet.connect(opts); }
   disconnect() { this.o.wallet.disconnect(); }
+  async restore() { await this.o.wallet.restore?.(); }
   onAccountChange(cb: (a: Address | null) => void) { return this.o.wallet.onAccountChange(cb); }
   onChange(cb: () => void) {
     return this.pub.watchBlockNumber({ onBlockNumber: () => cb(), poll: true, pollingInterval: this.o.pollingIntervalMs ?? 4_000 });

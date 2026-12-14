@@ -54,7 +54,7 @@ async function createChain(config: AppConfig): Promise<Services> {
   const chain = await ViemChain.create({ network: config.network, publicClient, wallet, deployBlock: config.deployBlock, addresses });
   const repo = config.dataStore === 'remote'
     ? new (await import('./adapters/repo/remote')).RemoteRepository('/api', config.network.chainId)
-    : new LocalRepository(`${config.storageKey}.snapshot`);
+    : new LocalRepository(`${config.storageKey}.snapshot`, localStorage, true);
   if (config.agentMode !== 'browser') return { config, chain, agent: null, agentGas: null, resetAgentKey: null, repo, demo: null, Shell };
 
   // The agent's own key, made and kept by this browser. It can only do what the owner's signed intent

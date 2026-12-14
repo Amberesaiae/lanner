@@ -57,7 +57,7 @@ export function Setup() {
               </div>
             ),
           },
-          { title: 'Sign its spending limits', n: 3, state: step === 3 ? 'now' : 'todo', sub: step === 3 ? 'Per invoice, per day, an allowance and an expiry.' : undefined },
+          { title: 'Sign its spending limits', n: 3, state: step === 3 ? 'now' : 'todo', sub: step === 3 ? 'Your wallet will ask you to confirm twice: first allow the router to spend up to your allowance (permission only, no money moves), then sign the limits your agent must stay inside.' : undefined },
         ]} />
         {snapshot.agentAddress && step === 3 && <div style={{ marginTop: 16 }}><WalletChip label="Agent wallet" address={snapshot.agentAddress} display={short(snapshot.agentAddress, 8, 6)} /></div>}
       </div>

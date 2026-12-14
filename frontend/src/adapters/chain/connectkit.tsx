@@ -41,9 +41,12 @@ export class WagmiWallet implements WalletAccess {
   async restore() {
     if (getAccount(this.config).isConnected) return;
     const id = await this.config.storage?.getItem('recentConnectorId');
-    const c = id ? this.config.connectors.find((x) => x.id === id) : undefined;
+    const ordered = [...this.config.connectors].sort((a, b) => (b.id === id ? 1 : 0) - (a.id === id ? 1 : 0));
     // An already-authorised wallet answers without a prompt; anything else waits for the picker.
-    if (c && (await c.isAuthorized().catch(() => false))) await connect(this.config, { connector: c }).catch(() => undefined);
+    // (recentConnectorId is not always persisted, so try every connector.)
+    for (const c of ordered) {
+      if (await c.isAuthorized().catch(() => false)) { await connect(this.config, { connector: c }).catch(() => undefined); break; }
+    }
   }
   account(): Address | null { const a = getAccount(this.config).address; return a ? getAddress(a) : null; }
   client() { return this.account() ? this.wc : null; }

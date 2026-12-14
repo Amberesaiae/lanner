@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { runCycle } from '../agent/cycle';
-import { ChainRevert, NoWallet, Unsupported, WrongAccount } from '../domain/errors';
+import { ChainRevert, NoWallet, Unsupported } from '../domain/errors';
 import { nextInvoiceId, sameAddress, toInvoiceRef } from '../domain/invoice';
 import { encodeInvite } from '../domain/share';
 import type { Address, Hex, Intent, Invoice, Snapshot, TokenInfo, TxResult, PayeeChain, WalletEvent } from '../domain/types';
@@ -148,6 +148,15 @@ export function AppProvider({ services, children }: { services: Services; childr
       if (!live) return;
       snap.current = s; setSnapshot(s);
       try {
+        if (!services.demo) {
+          await chain.restore?.().catch(() => undefined);
+          const a = chain.account();
+          if (a && repo.useOwner && !location.pathname.startsWith('/pay')) {
+            const own = await repo.useOwner(a);
+            const next = own.owner && sameAddress(own.owner, a) ? own : { ...emptySnapshot(), owner: a };
+            snap.current = next; setSnapshot(next);
+          }
+        }
         if (services.demo && s.owner) {
           await chain.connect({ as: s.owner });
           if (agent && s.agentAddress) await agent.connect({ as: s.agentAddress });
@@ -157,7 +166,21 @@ export function AppProvider({ services, children }: { services: Services; childr
       await refresh();
       if (live) setPhase('ready');
     })();
-    const offAcct = chain.onAccountChange((a) => { setAccount(a); });
+    const offAcct = chain.onAccountChange((a) => {
+      setAccount(a);
+      // Real wallet switched in the wallet app: load THAT wallet's own data
+      // (empty for a fresh one), never keep showing the previous account's.
+      // (Not on /pay: there the connected account is the payee, not the owner.)
+      if (!services.demo && a && !location.pathname.startsWith('/pay') && !sameAddress(snap.current.owner, a)) {
+        void (async () => {
+          const s = repo.useOwner ? await repo.useOwner(a) : emptySnapshot();
+          const next = s.owner && sameAddress(s.owner, a) ? s : { ...emptySnapshot(), owner: a };
+          snap.current = next; setSnapshot(next); setView(null);
+          await repo.save(next);
+          await refresh();
+        })();
+      }
+    });
     const offChain = chain.onChange(() => void refresh());
     const offRepo = repo.subscribe((s) => { snap.current = s; setSnapshot(s); void refresh(); });
     const onFocus = () => void refresh();
@@ -187,15 +210,29 @@ export function AppProvider({ services, children }: { services: Services; childr
         // "wrong account" stranded first-time users behind a banner they
         // could do nothing about (Amber, 2026-12-14).
         const a = await chain.connect(services.demo && cur ? { as: cur } : {});
-        if (cur && !sameAddress(cur, a)) { await chain.connect({ as: cur }).catch(() => undefined); throw new WrongAccount(cur); }
-        if (!cur) await mutate((s) => ({ ...s, owner: a }));
+        if (services.demo) {
+          if (!cur) await mutate((s) => ({ ...s, owner: a }));
+        } else {
+          // Real wallet: load this wallet's OWN saved data. A fresh wallet
+          // starts from empty states — never the demo seed, never another
+          // account's invoices, payees or receipts.
+          const s = repo.useOwner ? await repo.useOwner(a) : snap.current;
+          const next = s.owner && sameAddress(s.owner, a) ? s : { ...emptySnapshot(), owner: a };
+          snap.current = next; setSnapshot(next); setView(null);
+          await repo.save(next);
+        }
         setAccount(a);
         await refresh();
         return a;
       },
       async signOut() {
         chain.disconnect(); agent?.disconnect();
-        await repo.clear(); snap.current = emptySnapshot(); setSnapshot(snap.current); setView(null); setAccount(null);
+        // Real mode: signing out forgets the session, not the data — the same
+        // wallet reconnecting gets its own business back. Demo reseeds.
+        if (services.demo) await repo.clear();
+        else if (repo.forgetOwner) repo.forgetOwner();
+        else await repo.clear(); // remote: deletes the server session only
+        snap.current = emptySnapshot(); setSnapshot(snap.current); setView(null); setAccount(null);
       },
       saveBusiness: (name) => mutate((s) => ({ ...s, businessName: name.trim() })),
       async authorise(a) {

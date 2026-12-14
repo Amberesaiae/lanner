@@ -20,6 +20,7 @@ export interface WalletAccess {
   client(): WalletClient | null;
   connect(o: ConnectOptions): Promise<Address>;
   disconnect(): void;
+  restore?(): Promise<void>;
   onAccountChange(cb: (a: Address | null) => void): () => void;
   ensureChain(): Promise<void>;
   /** What to pass as `account` for typed-data signing as `address` (a local account in tests, the address otherwise). */
@@ -56,6 +57,15 @@ export class InjectedWallet implements WalletAccess {
   signerFor(a: Address) { return a; }
   onAccountChange(cb: (a: Address | null) => void) { this.listeners.add(cb); return () => this.listeners.delete(cb); }
   disconnect() { this.acct = null; this.listeners.forEach((l) => l(null)); }
+
+  /** eth_accounts never prompts: returns the account only if already authorised. */
+  async restore() {
+    if (!this.eth || this.acct) return;
+    try {
+      const accounts = (await this.eth.request({ method: 'eth_accounts' })) as string[];
+      if (accounts[0]) { this.acct = getAddress(accounts[0]); this.listeners.forEach((l) => l(this.acct)); }
+    } catch { /* no authorised wallet: the picker/connect button handles it */ }
+  }
 
   async connect(o: ConnectOptions) {
     if (!this.eth) throw new NoWallet();

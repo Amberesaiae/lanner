@@ -130,7 +130,12 @@ function AuthSheet({ onClose }: { onClose: () => void }) {
   const { network } = services.config;
   const go = async () => {
     const r = await run(actions.connectOwner);
-    if (r.ok) nav(snapshot.businessName && snapshot.agentAddress ? '/home' : '/setup', { replace: true });
+    if (r.ok) {
+      // Read the just-connected wallet's own snapshot (the closure above is
+      // pre-connect): a returning real wallet goes home, a fresh one to setup.
+      const s = await services.repo.load().catch(() => snapshot);
+      nav(s.businessName && s.agentAddress ? '/home' : '/setup', { replace: true });
+    }
   };
   return (
     <Sheet title="Create your account" onClose={onClose}>

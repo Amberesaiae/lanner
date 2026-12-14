@@ -65,7 +65,8 @@ export default function App({ services }: { services: Services }) {
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, []);
-  return (
+  const Shell = services.Shell;
+  const inner = (
     <AppProvider services={services}>
       <div className="stage">
         <Rail />
@@ -75,4 +76,7 @@ export default function App({ services }: { services: Services }) {
       </div>
     </AppProvider>
   );
+  // Chain mode: ConnectKit/wagmi providers + the bridge that silently
+  // restores an already-authorised wallet and opens the picker on connect.
+  return Shell ? <Shell>{inner}</Shell> : inner;
 }
