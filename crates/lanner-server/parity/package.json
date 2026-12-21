@@ -5,7 +5,7 @@
   "description": "Runs the real Cloudflare Worker (worker/src/index.ts + policy.ts) in local workerd and records every response and the audit table. Local only.",
   "dependencies": {
     "esbuild": "^0.28.2",
-    "miniflare": "^4.20260730.0"
+    "miniflare": "^5.20261216.0"
   },
   "overrides": {
     "undici": "^7.30.1",
