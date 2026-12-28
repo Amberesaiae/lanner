@@ -19,7 +19,7 @@ lanner-abi = { path = "../lanner-abi", optional = true }
 # Tests always build the alloy adapter, so `cargo test --workspace` runs the Anvil suite.
 lanner-chain = { path = ".", features = ["evm"] }
 alloy = { version = "1", default-features = false, features = ["node-bindings", "provider-http", "reqwest", "signer-local", "rpc-types", "network"] }
-pollster = "0.4"
+pollster = "1.0"
 proptest = "1"
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "time"] }
